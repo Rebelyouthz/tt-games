@@ -12,7 +12,7 @@ export default function Page() {
   const [media, setMedia] = useState("")
   const [bark, setBark] = useState("")
   const [tag, setTag] = useState("default")
-  if (!studio.owner) return <div className="plate max-w-xl p-8"><h1 className="text-4xl">Desk</h1><p className="mt-3 text-muted">This desk is Timmy's. The first seat on this machine holds the key until an owner email is set.</p></div>
+  if (!studio.owner) return <div className="plate max-w-xl p-8"><h1 className="text-4xl">Desk</h1><p className="mt-3 text-muted">This desk belongs to the studio. The first seat on this machine holds the key until an owner email is set.</p></div>
   return (
     <div className="max-w-2xl space-y-6">
       <h1 className="text-5xl">Desk</h1>

@@ -10,7 +10,7 @@ export default function Page() {
   const checkout = async (sku: string) => {
     const response = await fetch("/api/shop/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sku }) })
     const data = await response.json()
-    if (data.url) window.location.href = data.url
+    if (data.url) window.location.assign(data.url)
     else setNote(data.error || "Stripe test mode is not connected. The shelf is still here.")
   }
   return (

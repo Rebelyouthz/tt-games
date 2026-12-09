@@ -46,45 +46,43 @@ function Gauge({ meter, accent }: { meter: Meter; accent: string }) {
 
 export function PlaySheet({ id, accent }: { id: string; accent: string }) {
   const sheet = playSheets.find((item) => item.id === id)
-  if (!sheet) {
-    return (
-      <section className="plate p-4">
-        <h2 className="text-2xl">How it plays</h2>
-        <p className="mt-3 max-w-3xl leading-relaxed">
-          HnT stays without meters. The copies opened on this machine were not the current build, and the bad take is not on this page.
-        </p>
-      </section>
-    )
-  }
+  if (!sheet) return null
   return (
-    <section className="space-y-4">
-      <h2 className="text-2xl">How it plays</h2>
-      {sheet.how.map((line) => (
-        <p key={line.slice(0, 32)} className="max-w-3xl leading-relaxed">{line}</p>
-      ))}
-      <div className="grid gap-4 md:grid-cols-[1fr_280px]">
-        <div className="plate space-y-4 p-4">
+    <section className="grid gap-10 lg:grid-cols-[1fr_1.1fr]" aria-labelledby={`how-${id}`}>
+      <div className="space-y-5">
+        <p className="kicker">From the source</p>
+        <h2 id={`how-${id}`} className="title-sm">
+          How it <span className="italic-serif" style={{ color: accent }}>plays</span>
+        </h2>
+        {sheet.how.map((line) => (
+          <p key={line.slice(0, 32)} className="prose-measure leading-relaxed text-muted">
+            {line}
+          </p>
+        ))}
+      </div>
+      <div className="grid gap-4 md:grid-cols-[1fr_auto]">
+        <div className="plate space-y-5 p-6">
           {sheet.bars.map((meter) => (
             <Bar key={meter.label} meter={meter} accent={accent} />
           ))}
         </div>
-        <div className="plate p-4">
+        <div className="plate space-y-4 p-6">
           {sheet.gauges.map((meter) => (
             <Gauge key={meter.label} meter={meter} accent={accent} />
           ))}
         </div>
-      </div>
-      <div className="plate p-4">
-        <p className="text-xs tracking-[0.14em] text-gold uppercase">Genre, a reading</p>
-        <p className="mt-2 text-sm">{sheet.genre.label}</p>
-        <div className="relative mt-3 h-2 bg-black/50">
-          <div className="absolute top-1/2 h-4 w-1 -translate-y-1/2 bg-[var(--ember)]" style={{ left: `${sheet.genre.at * 100}%` }} />
+        <div className="plate p-6 md:col-span-2">
+          <p className="kicker">Genre, a reading</p>
+          <p className="mt-2 text-sm">{sheet.genre.label}</p>
+          <div className="relative mt-4 h-1.5 bg-black/50">
+            <div className="absolute top-1/2 h-4 w-1 -translate-y-1/2" style={{ left: `${sheet.genre.at * 100}%`, background: accent }} />
+          </div>
+          <div className="mt-2 flex justify-between text-xs text-muted">
+            <span>Melee</span>
+            <span>Bullet-hell</span>
+          </div>
+          <p className="mt-3 text-xs text-muted">{sheet.genre.note}</p>
         </div>
-        <div className="mt-1 flex justify-between text-xs text-muted">
-          <span>Melee</span>
-          <span>Bullet-hell</span>
-        </div>
-        <p className="mt-2 text-xs text-muted">{sheet.genre.note}</p>
       </div>
     </section>
   )

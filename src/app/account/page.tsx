@@ -37,6 +37,8 @@ export default function Page() {
   useEffect(() => {
     try {
       const raw = localStorage.getItem("tt-look-preview")
+      // One-time hydration from localStorage after the server render.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (raw) setPreview({ ...defaultLook, ...JSON.parse(raw) })
     } catch {
       /* preview stays plain */

@@ -2,6 +2,7 @@
 
 import { playClick } from "@/lib/audio"
 import { motion } from "motion/react"
+import Image from "next/image"
 import Link from "next/link"
 
 export function cn(...parts: Array<string | false | null | undefined>) {
@@ -45,7 +46,7 @@ export function Gate({ texture, accent, video, still, label }: { texture: string
     <div className={cn("gate", `texture-${texture}`)} style={{ boxShadow: `inset 0 0 80px ${accent}22` }}>
       <i /><i /><b /><b />
       {video ? <video className="absolute inset-0 h-full w-full object-cover" src={video} poster={still} controls playsInline /> : null}
-      {!video && still ? <img className="absolute inset-0 h-full w-full object-cover" src={still} alt="" /> : null}
+      {!video && still ? <Image className="object-cover" src={still} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" /> : null}
       {!video && !still ? (
         <div className="absolute inset-0 grid place-items-center p-6 text-center">
           <div>

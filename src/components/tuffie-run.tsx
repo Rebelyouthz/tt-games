@@ -2,7 +2,7 @@
 
 import { useStudio } from "@/components/studio"
 import { Plate } from "@/components/ui"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 
 type Mode = "nest" | "storm"
 type Weapon = "spit" | "ring" | "fan"
@@ -25,7 +25,9 @@ export function TuffieRun() {
   const [runId, setRunId] = useState(0)
   const pick = useRef<(choice: string) => void>(() => {})
   const bank = useRef(studio.bankRun)
-  bank.current = studio.bankRun
+  useLayoutEffect(() => {
+    bank.current = studio.bankRun
+  }, [studio.bankRun])
 
   useEffect(() => {
     if (!runId) return

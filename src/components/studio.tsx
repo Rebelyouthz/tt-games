@@ -26,7 +26,7 @@ import {
   tryHatch,
 } from "@/lib/model"
 import type { Look, Pet, Profile, Root, StatKey } from "@/lib/types"
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 
 type CombatReward = {
   xp: number
@@ -202,13 +202,17 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   const [look, setLook] = useState(0)
   const fx = useRef(false)
   const rootRef = useRef(root)
-  rootRef.current = root
+  useLayoutEffect(() => {
+    rootRef.current = root
+  }, [root])
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem("tt-games-v1")
       if (raw) {
         const parsed = JSON.parse(raw) as Root
+        // One-time hydration from localStorage after the server render.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         if (parsed?.version === 1) setRoot(settleRoot(repair(parsed), stockholmDate(), Date.now()))
       }
     } catch {

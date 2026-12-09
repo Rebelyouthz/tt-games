@@ -9,9 +9,21 @@ export function isMuted() {
   return mutedCache
 }
 
+const muteListeners = new Set<() => void>()
+
+export function subscribeMuted(fn: () => void) {
+  muteListeners.add(fn)
+  return () => {
+    muteListeners.delete(fn)
+  }
+}
+
 export function setMuted(muted: boolean) {
   mutedCache = muted
-  localStorage.setItem("tt-mute", muted ? "1" : "0")
+  try {
+    localStorage.setItem("tt-mute", muted ? "1" : "0")
+  } catch {}
+  muteListeners.forEach((fn) => fn())
 }
 
 export function play(src: string) {

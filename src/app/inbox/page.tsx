@@ -9,7 +9,7 @@ export default function Page() {
   return (
     <div className="space-y-4">
       <h1 className="text-5xl">Inbox</h1>
-      <p className="text-sm text-muted">Welcome notes and studio updates land here. Mail to other people's addresses waits on a domain.</p>
+      <p className="text-sm text-muted">Welcome notes and studio updates land here. Mail to other people’s addresses waits on a domain.</p>
       {profile.inbox.map((item) => (
         <article key={item.id} className="plate p-4" onClick={() => readInbox(item.id)}>
           <h2 className="text-xl">{item.title}</h2>
