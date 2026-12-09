@@ -228,7 +228,7 @@ export const entries: Entry[] = [
     summary:
       "The rain never stopped in Kista. Something else started instead. You are a pawn that fell off the board. Rooks hunt in straight lines, knights jump in L-shapes, and the King sits in H2O-Core, still broadcasting. Survive, grow stronger, and take the king.",
     standout: "Chess pieces as a horde. Learn how each one moves, or get taken.",
-    loop: "/media/loops/overlev",
+    loop: "/media/loops/overlev-swarm",
     story: [
       "Kista City. The rain never stopped in Kista. Something else started instead.",
       "Tunnelbanan. The trains stand still. The things in the dark no longer move slowly. Körsbärsdalen. The flowers still bloom. They smell of blood now.",

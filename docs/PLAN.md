@@ -22,7 +22,10 @@ This plan replaces the earlier one. Its goals stay the same (every game, roadmap
 | Showreel | Films, loops, vertical highlights and the YouTube archive |
 | Roadmap | Every dated milestone, filterable by game, plus each game's long plan |
 | Studio | Who makes the games, how, and the devlog |
-| Your Tuffie | The account. A molten companion hatches from an egg and grows as you follow the games: visiting, wishlisting, liking, watching trailers and reading the devlog. Saved in this browser |
+| Your Tuffie | The account. A molten companion hatches from an egg and grows as you follow the games: visiting, wishlisting, liking, watching trailers and reading letters. Saved in this browser |
+| Inbox | Studio letters for Tuffie owners: what shipped and what is next. A new letter ships with each update; the header shows how many are unread |
+| Trailers and highlights | A short trailer per game (gameplay first, three feature beats, title and call to action) and vertical highlights in the format they get posted in |
+| Press kit | Fact sheets, logo, key art, screenshots and films, free to use in coverage |
 | Interaction | Molten menu curtain and card fan, pouring buttons, the molten cursor with labels, heated display type |
 
 ## Phase 2 — when the free services are connected
@@ -30,7 +33,7 @@ This plan replaces the earlier one. Its goals stay the same (every game, roadmap
 | Area | Needs |
 | --- | --- |
 | Accounts that follow you between devices | Supabase (free): Google sign-in and a `fans` table for the Tuffie, wishlist and likes |
-| The wall (community posts) and studio letters (inbox) | Supabase tables with moderation |
+| The wall (community posts) and personal messages | Supabase tables with moderation |
 | Desk (edit roadmap, devlog and media without a deploy) | Supabase plus an owner role |
 | Support pack | Stripe in test mode first; live only when there is something to sell |
 | Newsletter and Discord | A provider and an invite link |

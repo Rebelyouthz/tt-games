@@ -50,6 +50,17 @@ const clock = `(() => {
 const games = {
   pixi: {
     url: "https://rebelyouthz.github.io/waterdroppixi-2026-10-02/",
+    // Toasts use backdrop-filter, which the software renderer paints as black boxes.
+    css: ".toast-host { display: none !important; }",
+    /** Close "While you were out" and other reward screens. */
+    async dismiss(p) {
+      const btn = p.locator(".reward-overlay button, .modal-overlay button:has-text('CONTINUE')").first()
+      if (await btn.isVisible().catch(() => false)) {
+        await btn.click().catch(() => {})
+        return true
+      }
+      return false
+    },
     async enter(p, run) {
       await run(3000)
       await p.getByText("Emberkin").first().click().catch(() => {})
@@ -129,6 +140,7 @@ async function pickCards(p) {
       await p.waitForTimeout(15)
     }
   }
+  if (g.css) await p.addStyleTag({ content: g.css })
   await g.enter(p, run)
 
   const frames = Math.round(Number(seconds) * fps)
@@ -140,6 +152,7 @@ async function pickCards(p) {
     for (const k of act.keys) if (!held.has(k)) { await p.keyboard.down(k); held.add(k) }
     if (act.dash) await p.keyboard.press("Space")
     if (act.aim) await p.mouse.move(act.aim[0] * +W, act.aim[1] * +H)
+    if (i % 15 === 0 && g.dismiss && (await g.dismiss(p))) process.stdout.write(`dismissed a screen at ${(t / 1000).toFixed(1)}s\n`)
     if (i % 15 === 0 && (await pickCards(p))) process.stdout.write(`picked a card at ${(t / 1000).toFixed(1)}s\n`)
     await p.evaluate((s) => window.__vtStep(s), dt)
     await p.screenshot({ path: path.join(out, `f${String(i).padStart(5, "0")}.jpg`), type: "jpeg", quality: 92 })

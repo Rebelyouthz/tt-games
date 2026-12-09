@@ -1,3 +1,5 @@
+import { Shorts } from "@/components/shorts"
+import { shorts } from "@/data/shorts"
 import { MoltenText } from "@/components/fx"
 import { GameActions, HeroActions, RoadmapRows, StickyCta, VisitTracker } from "@/components/game-actions"
 import { Gallery } from "@/components/gallery"
@@ -60,12 +62,25 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
             <li className="chip bg-black/40 backdrop-blur">{entry.engine}</li>
             <li className="chip bg-black/40 backdrop-blur">Updated {prettyDate(entry.updated)}</li>
           </ul>
-          <HeroActions id={id} play={pitch?.play} />
+          <HeroActions id={id} play={pitch?.play} more={pitch?.trailer ? { href: "#trailer", label: "Watch the trailer" } : undefined} />
         </div>
       </header>
 
       {pitch ? <Glance pitch={pitch} /> : null}
       {pitch ? <Features pitch={pitch} accent={entry.accent} title={entry.title} /> : null}
+      {shorts.some((s) => s.game === id) ? (
+        <section className="section border-t border-[var(--line)]" aria-labelledby="highlights">
+          <div className="wrap">
+            <p className="kicker" style={{ color: entry.accent }}>
+              Highlights
+            </p>
+            <h2 id="highlights" className="title-md mt-5 mb-10">
+              In <span className="italic-serif" style={{ color: entry.accent }}>nine by sixteen</span>
+            </h2>
+            <Shorts games={[id]} link={false} />
+          </div>
+        </section>
+      ) : null}
 
       {/* Summary + facts */}
       <section className="section">

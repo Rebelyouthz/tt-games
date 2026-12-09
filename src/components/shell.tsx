@@ -29,7 +29,7 @@ const deck = [
   { id: "unremembered", href: "/games/unremembered", art: "/media/unremembered-title.jpg" },
   { id: "hnt", href: "/games/hnt", art: "/media/hnt-hideout.jpg" },
   { id: "core", href: "/games/waterdrop", art: "/media/waterdrop/poster.webp" },
-  { id: "overlev", href: "/games/overlev", art: "/media/loops/overlev.webp" },
+  { id: "overlev", href: "/games/overlev", art: "/media/loops/overlev-swarm.webp" },
 ].flatMap((card) => {
   const entry = entries.find((e) => e.id === card.id)
   return entry ? [{ ...card, title: entry.title, chapter: entry.chapter ?? "", accent: entry.accent }] : []
@@ -324,6 +324,7 @@ function Footer() {
             <li><Link href="/studio" className="hover:text-paper">About</Link></li>
             <li><Link href="/teaser" className="hover:text-paper">Shelf</Link></li>
             <li><Link href="/apps" className="hover:text-paper">Applications</Link></li>
+            <li><Link href="/press" className="hover:text-paper">Press kit</Link></li>
           </ul>
         </div>
         <div>
@@ -350,7 +351,7 @@ function Footer() {
 /* ───────────── Frame ───────────── */
 
 /** Pages that lay out their own full-bleed sections; the rest get the standard column. */
-const cinematic = (path: string) => path === "/" || ["/games", "/reel", "/roadmap", "/studio", "/tuffie", "/inbox"].some((p) => path === p || path.startsWith(`${p}/`))
+const cinematic = (path: string) => path === "/" || ["/games", "/reel", "/roadmap", "/studio", "/tuffie", "/inbox", "/press"].some((p) => path === p || path.startsWith(`${p}/`))
 
 function Frame({ children }: { children: React.ReactNode }) {
   const path = usePathname()
@@ -369,6 +370,7 @@ function Frame({ children }: { children: React.ReactNode }) {
     { href: "/inbox", label: "Inbox" },
     { href: "/teaser", label: "Shelf" },
     { href: "/apps", label: "Applications" },
+    { href: "/press", label: "Press kit" },
   ]
 
   return (

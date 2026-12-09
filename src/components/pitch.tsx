@@ -1,4 +1,4 @@
-import { LoopVideo } from "@/components/media"
+import { Film, LoopVideo } from "@/components/media"
 import type { Pitch } from "@/data/pitch"
 import Image from "next/image"
 
@@ -27,6 +27,11 @@ export function Features({ pitch, accent, title }: { pitch: Pitch; accent: strin
         <h2 id="features-title" className="title-md prose-measure mt-5 max-w-[24ch]">
           {pitch.hook}
         </h2>
+        {pitch.trailer ? (
+          <div id="trailer" className="reveal-clip mt-14 scroll-mt-[calc(var(--header-h)+2rem)]">
+            <Film base={pitch.trailer} title={`${title}, trailer`} meta={pitch.trailerLength ? `Silent · ${pitch.trailerLength}` : "Silent"} />
+          </div>
+        ) : null}
         <ol className="mt-16 grid gap-20 md:mt-24 md:gap-28">
           {pitch.features.map((f, i) => (
             <li key={f.title} className="reveal-up grid items-center gap-8 md:grid-cols-[1.35fr_1fr] md:gap-14">

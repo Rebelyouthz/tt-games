@@ -797,10 +797,21 @@
   ::view-transition-old(site-header) { display: none; }
   ::view-transition-new(site-header) { animation: none; }
 
-  ::view-transition-old(.page) { animation: vt-out 0.28s var(--ease-in-out) both; }
-  ::view-transition-new(.page) { animation: vt-in 0.5s var(--ease-out) 0.08s both; }
-  @keyframes vt-out { to { opacity: 0; filter: blur(4px); } }
-  @keyframes vt-in { from { opacity: 0; transform: translateY(18px); } }
+  /* Page change: the new page pours down over the old one with the drip edge of the mark,
+     while the old page sinks back into the dark. Both snapshots are opaque (main has a background). */
+  ::view-transition-old(.page) { animation: vt-sink 0.95s cubic-bezier(0.4, 0, 0.2, 1) both; }
+  ::view-transition-new(.page) {
+    -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% max(0px, var(--pour)) no-repeat, var(--drip-lg) 3rem var(--pour) / 14rem 7rem repeat-x;
+    mask: linear-gradient(#000 0 0) 0 0 / 100% max(0px, var(--pour)) no-repeat, var(--drip-lg) 3rem var(--pour) / 14rem 7rem repeat-x;
+    animation: vt-pour 0.95s cubic-bezier(0.5, 0.05, 0.3, 1) both;
+  }
+  @keyframes vt-sink { to { opacity: 0.35; filter: brightness(0.45); transform: translateY(2.5rem) scale(0.985); } }
+  @keyframes vt-pour { from { --pour: -7rem; } to { --pour: calc(100vh + 7rem); } }
+  main#main {
+    background:
+      radial-gradient(1200px 600px at 50% -10%, oklch(0.8 0.11 78 / 0.06), transparent 65%),
+      var(--bg);
+  }
 
   ::view-transition-group(.morph) { animation-duration: 0.55s; animation-timing-function: var(--ease-out); }
 
@@ -1132,4 +1143,27 @@
     .sticky-cta { transition: opacity 0.2s; }
   }
 
+
+  /* ───────────────────────── Highlights rail ───────────────────────── */
+
+  .shorts {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: clamp(12.5rem, 22vw, 17rem);
+    gap: 1.25rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    padding-bottom: 0.75rem;
+  }
+  .shorts > li { scroll-snap-align: start; }
+
+}
+
+/* Animatable length for the page pour (see ::view-transition-new(.page)). */
+@property --pour {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
 }

@@ -14,6 +14,9 @@ export type Pitch = {
   grow: { title: string; text: string }[]
   glance: { label: string; value: string }[]
   play?: { href: string; label: string }
+  /** Base path of the game's trailer: `${trailer}.av1.mp4`, `.mp4`, `.webp`. */
+  trailer?: string
+  trailerLength?: string
 }
 
 export const pitches: Pitch[] = [
@@ -96,7 +99,7 @@ export const pitches: Pitch[] = [
       {
         title: "Chess pieces as a horde",
         text: "Rooks hunt in straight lines, knights jump in L-shapes. Learn how each one moves, or get taken.",
-        media: { kind: "loop", src: "/media/loops/overlev" },
+        media: { kind: "loop", src: "/media/loops/overlev-swarm" },
       },
       {
         title: "Six zones of Kista after midnight",

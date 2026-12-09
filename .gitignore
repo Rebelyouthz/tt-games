@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# full-HD shorts for posting, made by scripts/reel/shorts.cjs
+/.shorts-post

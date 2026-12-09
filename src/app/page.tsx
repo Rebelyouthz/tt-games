@@ -1,3 +1,4 @@
+import { Shorts } from "@/components/shorts"
 import { CrateStory } from "@/components/crate-story"
 import { HeroShader } from "@/components/hero-shader"
 import { Film } from "@/components/media"
@@ -104,6 +105,10 @@ export default function Page() {
           </div>
           <div className="reveal-clip">
             <Film base="/media/film/reel" title="TT Games, Showreel 2026" meta="Silent · 0:38" />
+          </div>
+          <div className="mt-16">
+            <p className="kicker mb-6">Highlights</p>
+            <Shorts />
           </div>
         </div>
       </section>

@@ -1,3 +1,4 @@
+import { Shorts } from "@/components/shorts"
 import { MoltenText } from "@/components/fx"
 import { Film, LoopVideo, YouTube } from "@/components/media"
 import { youtube, channel } from "@/data/waterdrop"
@@ -14,7 +15,7 @@ const loops = [
   { base: "/media/loops/unremembered", title: "Unremembered", note: "Ash on the road out of Reedwake", href: "/games/unremembered" },
   { base: "/media/loops/hnt", title: "HnT", note: "Three nights ago, at the hideout", href: "/games/hnt" },
   { base: "/media/loops/remnant", title: "Remnant", note: "Waves near the crash debris", href: "/games/waterdrop#remnant" },
-  { base: "/media/loops/overlev", title: "Överlev", note: "Kista City, wave one", href: "/games/overlev" },
+  { base: "/media/loops/overlev-swarm", title: "Överlev", note: "Kista City, a sevenfold megakill", href: "/games/overlev" },
 ]
 
 export default function Page() {
@@ -46,6 +47,16 @@ export default function Page() {
           </div>
           <Film base="/media/film/crate" title="Once Upon a Crate" meta="Motion comic · 0:44" />
         </div>
+      </section>
+
+      <section className="wrap section border-t border-[var(--line)]" aria-labelledby="highlights">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+          <h2 id="highlights" className="title-md">
+            High<span className="italic-serif text-gold">lights</span>
+          </h2>
+          <p className="max-w-md text-muted">Vertical cuts for TikTok, Shorts and Reels. The crop follows the action, the way clipping tools follow a face.</p>
+        </div>
+        <Shorts />
       </section>
 
       <section className="wrap section border-t border-[var(--line)]" aria-labelledby="loops">
