@@ -50,8 +50,9 @@ const clock = `(() => {
 const games = {
   pixi: {
     url: "https://rebelyouthz.github.io/waterdroppixi-2026-10-02/",
-    // Toasts use backdrop-filter, which the software renderer paints as black boxes.
-    css: ".toast-host { display: none !important; }",
+    // The software renderer paints anything with backdrop-filter as a black box, so the filter
+    // is switched off for the capture; toasts are hidden so they never cover the action.
+    css: "*, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } .toast-host { display: none !important; }",
     /** Close "While you were out" and other reward screens. */
     async dismiss(p) {
       const btn = p.locator(".reward-overlay button, .modal-overlay button:has-text('CONTINUE')").first()
@@ -59,7 +60,20 @@ const games = {
         await btn.click().catch(() => {})
         return true
       }
-      return false
+      // A.I.D.A. story dialogue: answer with the first option, or tap to continue.
+      return p.evaluate(() => {
+        for (const el of document.querySelectorAll("body *")) {
+          if (el.children.length > 30 || !/A\.I\.D\.A\./.test(el.textContent || "")) continue
+          const r = el.getBoundingClientRect()
+          if (r.width < 240 || r.height < 80 || r.height > innerHeight * 0.8) continue
+          const b = [...el.querySelectorAll("button, [role=button]")].find((x) => x.getBoundingClientRect().width > 0)
+          if (b) {
+            b.click()
+            return true
+          }
+        }
+        return false
+      })
     },
     async enter(p, run) {
       await run(3000)
