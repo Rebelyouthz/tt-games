@@ -18,7 +18,7 @@ const teasers = {
     title: "Waterdrop Survivor",
     cta: "Play free in your browser",
     accent: "#8fd4ff",
-    src: `${capture}/pixi/pixi.mp4`,
+    src: `${capture}/pixi3/pixi.mp4`,
     beats: [
       { auto: 3.6, caption: "One drop of water.", sub: "A broken station. A very big swarm." },
       { image: `${media}/waterdrop-forms.jpg`, dur: 3.4, caption: "Choose your form.", sub: "Six forms. A.I.D.A. awakens." },
@@ -68,24 +68,39 @@ const dur = (f) => +execFileSync("ffprobe", ["-v", "error", "-show_entries", "fo
 const cover = "scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos,crop=1920:1080,setsar=1,fps=30"
 const mid = (args, out) => ff([...args, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "8", "-pix_fmt", "yuv420p", "-r", String(FPS), out])
 
-/** Motion energy per half second, to find the busiest stretches of a capture. */
+/**
+ * Motion energy per half second, to find the busiest stretches of a capture, and which half
+ * seconds are unusable: more than 1% pure black in the middle of the frame means a panel the
+ * software renderer could not draw, or a loading screen.
+ */
 function energy(src) {
-  const gw = 96
-  const gh = 54
-  const raw = ff(["-i", src, "-vf", `fps=2,scale=${gw}:${gh},format=gray`, "-f", "rawvideo", "-"])
+  const gw = 160
+  const gh = 90
+  const raw = ff(["-i", src, "-vf", `fps=2,scale=${gw}:${gh}:flags=neighbor,format=gray`, "-f", "rawvideo", "-"])
   const n = Math.floor(raw.length / (gw * gh))
-  const e = [0]
-  for (let i = 1; i < n; i++) {
+  const e = []
+  const bad = []
+  for (let i = 0; i < n; i++) {
     let s = 0
-    for (let k = 0; k < gw * gh; k++) s += Math.abs(raw[i * gw * gh + k] - raw[(i - 1) * gw * gh + k])
+    let black = 0
+    let count = 0
+    for (let y = 9; y < 81; y++) {
+      for (let x = 16; x < 144; x++) {
+        const v = raw[i * gw * gh + y * gw + x]
+        count++
+        if (v <= 1) black++
+        if (i > 0) s += Math.abs(v - raw[(i - 1) * gw * gh + y * gw + x])
+      }
+    }
     e.push(s)
+    bad.push(black / count > 0.01)
   }
-  return e
+  return { e, bad }
 }
 
 /** Pick non-overlapping windows with the most motion, in time order. */
 function pickWindows(src, lengths) {
-  const e = energy(src)
+  const { e, bad } = energy(src)
   const total = dur(src)
   const taken = []
   for (const len of lengths) {
@@ -93,7 +108,8 @@ function pickWindows(src, lengths) {
     for (let s = 3; s + len < total - 1; s += 0.5) {
       if (taken.some((t) => s < t.s + t.len + 1.5 && t.s < s + len + 1.5)) continue
       const a = Math.floor(s * 2)
-      const b = Math.floor((s + len) * 2)
+      const b = Math.ceil((s + len) * 2)
+      if (bad.slice(a, b + 1).some(Boolean)) continue
       const sum = e.slice(a, b).reduce((x, y) => x + y, 0)
       if (!best || sum > best.sum) best = { s, len, sum }
     }
@@ -179,7 +195,9 @@ async function make(id) {
   const base = path.join(film, `${id}-teaser`)
   ff(["-i", master, "-c:v", "libsvtav1", "-preset", "5", "-crf", "36", "-g", "240", "-pix_fmt", "yuv420p10le", "-movflags", "+faststart", `${base}.av1.mp4`])
   ff(["-i", master, "-c:v", "libx264", "-preset", "slow", "-crf", "24", "-profile:v", "high", "-pix_fmt", "yuv420p", "-movflags", "+faststart", `${base}.mp4`])
-  ff(["-ss", "0.9", "-i", master, "-frames:v", "1", "-c:v", "libwebp", "-quality", "78", `${base}.webp`])
+  // Poster: gameplay from the first beat before its caption, so it never collides with the player's own title.
+  const first = `${segs[0]}.raw.mp4`
+  ff(["-ss", String((dur(first) * 0.55).toFixed(2)), "-i", first, "-frames:v", "1", "-c:v", "libwebp", "-quality", "78", `${base}.webp`])
   console.log(`${id}: ${off.toFixed(1)}s`)
 }
 

@@ -58,6 +58,8 @@ export const pitches: Pitch[] = [
       { label: "Players", value: "Single player" },
       { label: "Release", value: "Not announced" },
     ],
+    trailer: "/media/film/unremembered-teaser",
+    trailerLength: "0:14",
   },
   {
     id: "hnt",
@@ -91,6 +93,8 @@ export const pitches: Pitch[] = [
       { label: "Players", value: "1–2, couch or online" },
       { label: "Release", value: "Trailer next, then a demo" },
     ],
+    trailer: "/media/film/hnt-teaser",
+    trailerLength: "0:12",
   },
   {
     id: "overlev",
@@ -139,12 +143,12 @@ export const pitches: Pitch[] = [
       {
         title: "Six weapons, seven enemies, two bosses",
         text: "The first weapon is a rib snapped off the station. Everything else you earn in the swarm.",
-        media: { kind: "image", src: "/media/waterdrop/poster.webp", alt: "Waterdrop Survivor key art: the drop with a revolver and a cigar" },
+        media: { kind: "loop", src: "/media/loops/pixi" },
       },
       {
         title: "A camp and a skill tree",
         text: "Between runs the camp is still there, and the skill tree keeps what you learned.",
-        media: { kind: "loop", src: "/media/loops/remnant" },
+        media: { kind: "image", src: "/media/waterdrop/poster.webp", alt: "Waterdrop Survivor key art: the drop with a revolver and a cigar" },
       },
     ],
     grow: [
@@ -159,6 +163,8 @@ export const pitches: Pitch[] = [
       { label: "Price", value: "Free" },
     ],
     play: { href: "https://rebelyouthz.github.io/waterdroppixi-2026-10-02/", label: "Play in your browser" },
+    trailer: "/media/film/waterdrop-teaser",
+    trailerLength: "0:16",
   },
 ]
 

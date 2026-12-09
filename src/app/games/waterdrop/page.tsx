@@ -3,8 +3,9 @@ import { CommitChart } from "@/components/commit-chart"
 import { GameActions, HeroActions, StickyCta, VisitTracker } from "@/components/game-actions"
 import { EraNav } from "@/components/era-nav"
 import { Gallery } from "@/components/gallery"
-import { LoopVideo, YouTube } from "@/components/media"
+import { Film, LoopVideo, YouTube } from "@/components/media"
 import { PlanSteps } from "@/components/plan-steps"
+import { Shorts } from "@/components/shorts"
 import { getEntry, lineage, plans } from "@/data/catalog"
 import { getPitch } from "@/data/pitch"
 import { channel, eras, phoneAlpha, stats, youtube, type Era } from "@/data/waterdrop"
@@ -169,7 +170,7 @@ export default function Page() {
             <p className="lede mt-8 text-muted">
               One drop of water, trying to get home. Built in a phone browser in February, rebuilt in 3D, flattened to canvas, moved to PixiJS, blueprinted for Godot and reborn as Remnant. This page is the whole experiment, first build to last, with the videos from the very first week.
             </p>
-            <HeroActions id="core" play={corePitch?.play} more={{ href: "#phone-alpha", label: "From the first build" }} />
+            <HeroActions id="core" play={corePitch?.play} more={{ href: "#trailer", label: "Watch the trailer" }} />
             <dl className="mt-10 grid max-w-xl grid-cols-4 gap-4 border-y border-[var(--line)] py-6">
               {stats.map((s) => (
                 <div key={s.label}>
@@ -187,6 +188,18 @@ export default function Page() {
           </div>
         </div>
       </header>
+
+      {/* Trailer and highlight of the playable build */}
+      {corePitch?.trailer ? (
+        <section id="trailer" className="wrap scroll-mt-[calc(var(--header-h)+2rem)] pb-16" aria-label="Trailer">
+          <div className="grid items-start gap-6 lg:grid-cols-[1fr_auto]">
+            <div className="reveal-clip">
+              <Film base={corePitch.trailer} title="Waterdrop Survivor, trailer" meta={corePitch.trailerLength ? `Silent · ${corePitch.trailerLength}` : "Silent"} />
+            </div>
+            <Shorts games={["core"]} link={false} className="lg:w-[17rem]" />
+          </div>
+        </section>
+      ) : null}
 
       <EraNav items={eras.map((e) => ({ anchor: e.anchor, label: e.title.split(":")[0], span: e.span }))} />
 

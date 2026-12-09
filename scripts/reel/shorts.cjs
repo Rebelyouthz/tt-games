@@ -21,7 +21,7 @@ const jobs = [
   { id: "hnt", src: `${media}/hnt-highlight.mp4`, start: 0, dur: 6.5, hook: "Dad and son vs.|a therapy invoice.", title: "HnT", sub: "Co-op beat ’em up · 14 maps", accent: "#ffb877" },
   { id: "remnant", src: `${media}/remnant-highlight.mp4`, start: 0, dur: 8, hook: "The lake remembers|what you were.", title: "Waterdrop Survivor: Remnant", sub: "Chapter 2 · Echoes of the Crash", accent: "#bff3cf" },
   { id: "overlev", src: `${capture}/overlev/overlev.mp4`, start: null, dur: 14, hook: "You’re the pawn.|The rooks hunt in straight lines.", title: "Överlev", sub: "Survive the night · take the King", accent: "#ffe08a" },
-  { id: "waterdrop", src: `${capture}/pixi/pixi.mp4`, start: null, dur: 14, hook: "One drop of water.|One very big swarm.", title: "Waterdrop Survivor", sub: "Free in your browser", accent: "#8fd4ff" },
+  { id: "waterdrop", src: `${capture}/pixi3/pixi.mp4`, start: null, dur: 7, hook: "One drop of water.|One very big swarm.", title: "Waterdrop Survivor", sub: "Free in your browser", accent: "#8fd4ff" },
 ]
 
 const W = 1080
@@ -45,17 +45,23 @@ function motion(src, start, dur) {
   for (let i = 1; i < n; i++) {
     let e = 0
     let cx = 0
+    let black = 0
+    let count = 0
     // Ignore the outer HUD band (top and bottom 12%) so health bars do not steer the crop.
     for (let y = Math.floor(gh * 0.12); y < gh * 0.88; y++) {
       for (let x = 0; x < gw; x++) {
-        const d = Math.abs(raw[i * gw * gh + y * gw + x] - raw[(i - 1) * gw * gh + y * gw + x])
+        const v = raw[i * gw * gh + y * gw + x]
+        count++
+        if (v <= 1) black++
+        const d = Math.abs(v - raw[(i - 1) * gw * gh + y * gw + x])
         if (d > 12) {
           e += d
           cx += d * x
         }
       }
     }
-    frames.push({ t: i / 10, e, cx: e ? cx / e / gw : 0.5 })
+    // More than 1% pure black: a panel the software renderer could not draw, or a loading screen.
+    frames.push({ t: i / 10, e, cx: e ? cx / e / gw : 0.5, bad: black / count > 0.01 })
   }
   return frames
 }
@@ -66,7 +72,9 @@ function busiestWindow(src, dur) {
   let best = 2
   let bestSum = -1
   for (let s = 2; s + dur <= d - 0.5; s += 0.5) {
-    const sum = f.filter((x) => x.t >= s && x.t < s + dur).reduce((a, x) => a + x.e, 0)
+    const win = f.filter((x) => x.t >= s - 0.2 && x.t < s + dur + 0.2)
+    if (win.some((x) => x.bad)) continue
+    const sum = win.reduce((a, x) => a + x.e, 0)
     if (sum > bestSum) {
       bestSum = sum
       best = s

@@ -6,4 +6,5 @@ export const shorts: Short[] = [
   { id: "hnt", game: "hnt", title: "HnT", href: "/games/hnt" },
   { id: "remnant", game: "remnant", title: "Remnant", href: "/games/waterdrop#remnant" },
   { id: "overlev", game: "overlev", title: "Överlev", href: "/games/overlev" },
+  { id: "waterdrop", game: "core", title: "Waterdrop Survivor", href: "/games/waterdrop" },
 ]
