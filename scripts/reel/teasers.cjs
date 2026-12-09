@@ -144,7 +144,8 @@ async function make(id) {
     const seg = path.join(dir, `seg${i}.mp4`)
     if (beat.image) {
       const n = Math.round(beat.dur * FPS)
-      mid(["-loop", "1", "-t", String(beat.dur), "-i", beat.image, "-filter_complex", `[0]scale=7680:4320:force_original_aspect_ratio=increase:flags=lanczos,crop=7680:4320,zoompan=z='1.0+0.06*on/${n}':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':d=${n}:s=1920x1080:fps=${FPS},setsar=1`], `${seg}.raw.mp4`)
+      // One input frame: zoompan turns it into exactly n frames (looping the input would repeat the whole zoom per frame).
+      mid(["-i", beat.image, "-filter_complex", `[0]scale=7680:4320:force_original_aspect_ratio=increase:flags=lanczos,crop=7680:4320,zoompan=z='1.0+0.06*on/${n}':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':d=${n}:s=1920x1080:fps=${FPS},setsar=1`], `${seg}.raw.mp4`)
     } else {
       const w = beat.auto ? windows.shift() : { s: beat.start, len: beat.dur }
       mid(["-ss", String(w.s), "-t", String(w.len), "-i", t.src, "-vf", cover], `${seg}.raw.mp4`)
