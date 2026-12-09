@@ -19,7 +19,6 @@ export type Entry = {
   tagline: string
   summary: string
   standout: string
-  focus: { label: string; value: number }[]
   facts: { label: string; value: string }[]
   repo: string | null
   logo?: string
@@ -59,12 +58,6 @@ export const entries: Entry[] = [
       "Act III, A Face Borrowed Twice. Contradicting witnesses in the Tepe Sands and the Mirewood. A dinner where the guest without a childhood is the clue. Ash's revolt in the intro starts to look like a late attempt to stop something he helped build.",
       "Act IV, The Bell at Home. A feast in rooms you built, with fish you caught and pets you trained. Then the bell rings. Act V, What We Choose to Keep: the expedition to the White Silence and four endings. Remember, Forget, Become, or the Eighth Time.",
     ],
-    focus: [
-      { label: "World", value: 78 },
-      { label: "Melee", value: 86 },
-      { label: "Pixel", value: 90 },
-      { label: "Story", value: 70 },
-    ],
     facts: [
       { label: "Engine", value: "Godot 4.7, GDScript" },
       { label: "Controls", value: "WASD, left click light, right click heavy" },
@@ -99,12 +92,6 @@ export const entries: Entry[] = [
       "The homework is to collect coping evidence and file it in blood. If they file it, the Son keeps his tutoring license and the Father keeps the fridge. Dock Street is still hiring.",
       "Then the Intake Lot, the Fire Escapes, Group Circle, Neon Exchange, the Waiting Room, Rail Bridge, City Hall, Copay Orchard, Sleet Hour, Raven Grid, Ledger Dive and Invoice Pier. The last fight is The Family Plan, on the Processing Floor. The armor comes off first.",
     ],
-    focus: [
-      { label: "Co-op", value: 92 },
-      { label: "Films", value: 84 },
-      { label: "Maps", value: 96 },
-      { label: "Pixel", value: 80 },
-    ],
     facts: [
       { label: "Engine", value: "Godot 4.7, GDScript" },
       { label: "Players", value: "Solo, couch, or host and join" },
@@ -132,12 +119,6 @@ export const entries: Entry[] = [
     summary:
       "The public canvas build of the series. The menu asks you to choose a form: Pure Drop, Emberkin, Voidwalker, Runebearer, Eye-bound or Spectre. A.I.D.A. awakens. The first weapon is a rib snapped off the station.",
     standout: "Six forms, six weapons, seven enemies, two bosses, a camp and a skill tree.",
-    focus: [
-      { label: "Weapons", value: 76 },
-      { label: "Camp", value: 82 },
-      { label: "Browser", value: 94 },
-      { label: "Bosses", value: 64 },
-    ],
     facts: [
       { label: "Stack", value: "React, PixiJS" },
       { label: "Opens with", value: "Choose your form" },
@@ -171,12 +152,6 @@ export const entries: Entry[] = [
       "Chapter 2 is Echoes of the Crash. Survive eight waves near the crash debris. Between runs the camp is still there: quest hall, rune tree, and a gate into a resource run.",
       "A.I.D.A. asks for timber and stone. Through the gate, chop and mine, then carry it back. A raised rune tree pays skill points.",
     ],
-    focus: [
-      { label: "Atmosphere", value: 80 },
-      { label: "Camp", value: 72 },
-      { label: "Waves", value: 66 },
-      { label: "Story", value: 58 },
-    ],
     facts: [
       { label: "Title", value: "Waterdrop Survivor Remnant" },
       { label: "Chapter", value: "2, Echoes of the Crash" },
@@ -202,12 +177,6 @@ export const entries: Entry[] = [
     summary:
       "The Godot build that calls itself the one which should finish. The blueprint wants weighted movement, a camp of twelve, ten bosses and a real ending. In the repo today: the project scaffold, the stat system, and an open phase 1.",
     standout: "Native PC, not another browser pass. The player controller is the next cut.",
-    focus: [
-      { label: "Native", value: 84 },
-      { label: "Combat", value: 46 },
-      { label: "Camp", value: 40 },
-      { label: "Ending", value: 22 },
-    ],
     facts: [
       { label: "Repository", value: "waterdrop-survivor-v4 (private)" },
       { label: "Blueprint", value: "6 Jul 2026" },
@@ -233,12 +202,6 @@ export const entries: Entry[] = [
     summary:
       "A sentient waterdrop in an alien-contaminated lake, trying to get back to the collective. Sandbox 2.0 is a 3D camp, a crash site, an obelisk, and an AI named A.I.D.A. Its own build, not a copy of the canvas game.",
     standout: "3D camp and arena. Version 0.810 alpha in the repo's own notes.",
-    focus: [
-      { label: "3D", value: 88 },
-      { label: "Camp", value: 74 },
-      { label: "Combat", value: 80 },
-      { label: "Story", value: 68 },
-    ],
     facts: [
       { label: "Repository", value: "RasmusVersion" },
       { label: "Last push", value: "24 Jun 2026" },
@@ -270,12 +233,6 @@ export const entries: Entry[] = [
       "Kista City. The rain never stopped in Kista. Something else started instead.",
       "Tunnelbanan. The trains stand still. The things in the dark no longer move slowly. Körsbärsdalen. The flowers still bloom. They smell of blood now.",
       "Kyrkogården. These graves are open, from the inside. Industrin. The machines are still running. Nobody knows who starts them. H2O-Core. The source. Everything led here. Survive.",
-    ],
-    focus: [
-      { label: "Pace", value: 88 },
-      { label: "Chess", value: 80 },
-      { label: "Camp", value: 62 },
-      { label: "Zones", value: 70 },
     ],
     facts: [
       { label: "Made with", value: "Instinct" },

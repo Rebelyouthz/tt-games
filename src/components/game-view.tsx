@@ -1,9 +1,11 @@
 import { MoltenText } from "@/components/fx"
-import { GameActions, RoadmapRows, VisitTracker } from "@/components/game-actions"
+import { GameActions, HeroActions, RoadmapRows, StickyCta, VisitTracker } from "@/components/game-actions"
 import { Gallery } from "@/components/gallery"
 import { LoopVideo } from "@/components/media"
+import { Features, Glance, Grow } from "@/components/pitch"
 import { PlanSteps } from "@/components/plan-steps"
 import { entries, getEntry, plans, type Entry } from "@/data/catalog"
+import { getPitch } from "@/data/pitch"
 import { prettyDate } from "@/lib/dates"
 import Image from "next/image"
 import Link from "next/link"
@@ -20,6 +22,7 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
   const entry = getEntry(id)
   if (!entry) return null
   const plan = plans.find((p) => p.gameId === id)
+  const pitch = getPitch(id)
   const stills = [entry.still, ...(entry.stills ?? [])].filter(Boolean) as string[]
   const nextId = order[(order.indexOf(id) + 1) % order.length]
   const next = getEntry(nextId) ?? entries[0]
@@ -28,7 +31,7 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
       <VisitTracker ids={[id]} />
 
       {/* Hero */}
-      <header className="relative isolate flex min-h-[100svh] items-end overflow-hidden">
+      <header data-hero className="relative isolate flex min-h-[100svh] items-end overflow-hidden">
         <ViewTransition name={`game-${id}`} share="morph">
           <div className="absolute inset-0 -z-10">
             {entry.loop ? (
@@ -57,8 +60,12 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
             <li className="chip bg-black/40 backdrop-blur">{entry.engine}</li>
             <li className="chip bg-black/40 backdrop-blur">Updated {prettyDate(entry.updated)}</li>
           </ul>
+          <HeroActions id={id} play={pitch?.play} />
         </div>
       </header>
+
+      {pitch ? <Glance pitch={pitch} /> : null}
+      {pitch ? <Features pitch={pitch} accent={entry.accent} title={entry.title} /> : null}
 
       {/* Summary + facts */}
       <section className="section">
@@ -130,26 +137,7 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
 
       {extra}
 
-      <section className="section border-t border-[var(--line)]">
-        <div className="wrap space-y-16">
-          <div>
-            <p className="kicker">Where the work is</p>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {entry.focus.map((item) => (
-                <div key={item.label} className="panel p-5">
-                  <p className="flex justify-between text-sm">
-                    <span>{item.label}</span>
-                    <span className="mono text-muted">{item.value}</span>
-                  </p>
-                  <div className="mt-4 h-1 bg-black/50">
-                    <div className="h-full origin-left" style={{ width: `${item.value}%`, background: entry.accent }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+      {pitch ? <Grow pitch={pitch} accent={entry.accent} /> : null}
 
       {/* Roadmap */}
       <section id="roadmap" className="section border-t border-[var(--line)]" aria-labelledby="roadmap-title">
@@ -182,6 +170,7 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
           </span>
         </div>
       </Link>
+      <StickyCta id={id} play={pitch?.play} />
     </article>
   )
 }

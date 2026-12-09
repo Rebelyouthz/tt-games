@@ -145,9 +145,14 @@ export default function Page() {
                 </li>
               ))}
             </ol>
-            <Link href="/games/waterdrop" className="btn mt-10">
-              Follow the drop <span className="arrow" aria-hidden>→</span>
-            </Link>
+            <div className="mt-10 flex flex-wrap gap-3">
+              <a href="https://rebelyouthz.github.io/waterdroppixi-2026-10-02/" target="_blank" rel="noreferrer" className="btn btn-solid" data-cursor="Play">
+                ▶ Play it now
+              </a>
+              <Link href="/games/waterdrop" className="btn">
+                Follow the drop <span className="arrow" aria-hidden>→</span>
+              </Link>
+            </div>
           </div>
           <div className="relative mx-auto flex items-end gap-5">
             <div className="phone -rotate-6 max-md:hidden">

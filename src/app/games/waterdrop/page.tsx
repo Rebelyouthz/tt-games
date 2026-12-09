@@ -1,11 +1,12 @@
 import { MoltenText } from "@/components/fx"
 import { CommitChart } from "@/components/commit-chart"
-import { GameActions, VisitTracker } from "@/components/game-actions"
+import { GameActions, HeroActions, StickyCta, VisitTracker } from "@/components/game-actions"
 import { EraNav } from "@/components/era-nav"
 import { Gallery } from "@/components/gallery"
 import { LoopVideo, YouTube } from "@/components/media"
 import { PlanSteps } from "@/components/plan-steps"
 import { getEntry, lineage, plans } from "@/data/catalog"
+import { getPitch } from "@/data/pitch"
 import { channel, eras, phoneAlpha, stats, youtube, type Era } from "@/data/waterdrop"
 import type { Metadata } from "next"
 import Image from "next/image"
@@ -143,6 +144,8 @@ function media(era: Era): ReactNode {
   }
 }
 
+const corePitch = getPitch("core")
+
 export default function Page() {
   const editionIds = ["core", "remnant", "v4", "sandbox"]
   return (
@@ -151,7 +154,7 @@ export default function Page() {
       <div className="progress" aria-hidden />
 
       {/* Hero */}
-      <header className="relative isolate overflow-hidden pt-[calc(var(--header-h)+3rem)] pb-16">
+      <header data-hero className="relative isolate overflow-hidden pt-[calc(var(--header-h)+3rem)] pb-16">
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(70%_60%_at_75%_35%,oklch(0.66_0.13_232/.2),transparent_70%),radial-gradient(50%_50%_at_10%_90%,oklch(0.52_0.18_27/.12),transparent_70%)]" />
         <div className="wrap grid items-center gap-14 lg:grid-cols-[1.15fr_1fr]">
           <div>
@@ -166,6 +169,7 @@ export default function Page() {
             <p className="lede mt-8 text-muted">
               One drop of water, trying to get home. Built in a phone browser in February, rebuilt in 3D, flattened to canvas, moved to PixiJS, blueprinted for Godot and reborn as Remnant. This page is the whole experiment, first build to last, with the videos from the very first week.
             </p>
+            <HeroActions id="core" play={corePitch?.play} more={{ href: "#phone-alpha", label: "From the first build" }} />
             <dl className="mt-10 grid max-w-xl grid-cols-4 gap-4 border-y border-[var(--line)] py-6">
               {stats.map((s) => (
                 <div key={s.label}>
@@ -284,6 +288,7 @@ export default function Page() {
           </div>
         </div>
       </section>
+      <StickyCta id="core" play={corePitch?.play} />
     </div>
   )
 }

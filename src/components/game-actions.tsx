@@ -95,3 +95,68 @@ export function RoadmapRows({ gameIds, accent }: { gameIds: string[]; accent?: s
     </ol>
   )
 }
+
+/** The calls to action in a game's hero: play if there is a build, wishlist always. */
+export function HeroActions({ id, play, more = { href: "#features", label: "See it in action" } }: { id: string; play?: { href: string; label: string }; more?: { href: string; label: string } }) {
+  const fan = useFan()
+  const title = titleOf(id)
+  const wished = fan.wishlist.includes(id)
+  return (
+    <div className="mt-9 flex flex-wrap items-center gap-3">
+      {play ? (
+        <a className="btn btn-solid" href={play.href} target="_blank" rel="noreferrer" data-cursor="Play">
+          ▶ {play.label}
+        </a>
+      ) : null}
+      <button type="button" className={play ? "btn bg-black/30 backdrop-blur" : "btn btn-solid"} aria-pressed={wished} onClick={() => toggleWishlist(id, title)}>
+        <Gem on={wished} /> {wished ? "Wishlisted" : "Wishlist"}
+      </button>
+      <a className="btn bg-black/30 backdrop-blur" href={more.href}>
+        {more.label} <span aria-hidden>↓</span>
+      </a>
+    </div>
+  )
+}
+
+/**
+ * A slim bar that rises from the bottom once the hero has scrolled away, so the next step
+ * (play, wishlist) is always one tap from wherever the visitor is reading.
+ */
+export function StickyCta({ id, play }: { id: string; play?: { href: string; label: string } }) {
+  const fan = useFan()
+  const [shown, setShown] = useState(false)
+  useEffect(() => {
+    const hero = document.querySelector("[data-hero]")
+    const foot = document.querySelector("footer")
+    if (!hero) return
+    let pastHero = false
+    let atFoot = false
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.target === hero) pastHero = !e.isIntersecting && e.boundingClientRect.top < 0
+        if (e.target === foot) atFoot = e.isIntersecting
+      }
+      setShown(pastHero && !atFoot)
+    })
+    io.observe(hero)
+    if (foot) io.observe(foot)
+    return () => io.disconnect()
+  }, [])
+  const title = titleOf(id)
+  const wished = fan.wishlist.includes(id)
+  return (
+    <div className="sticky-cta" data-shown={shown} inert={!shown}>
+      <p className="min-w-0 truncate font-[family-name:var(--font-display)] text-lg">{title}</p>
+      <div className="flex shrink-0 gap-2">
+        {play ? (
+          <a className="btn btn-solid min-h-10 px-4 py-2" href={play.href} target="_blank" rel="noreferrer">
+            ▶ Play
+          </a>
+        ) : null}
+        <button type="button" className={play ? "btn min-h-10 px-4 py-2" : "btn btn-solid min-h-10 px-4 py-2"} aria-pressed={wished} onClick={() => toggleWishlist(id, title)}>
+          <Gem on={wished} /> {wished ? "Wishlisted" : "Wishlist"}
+        </button>
+      </div>
+    </div>
+  )
+}
