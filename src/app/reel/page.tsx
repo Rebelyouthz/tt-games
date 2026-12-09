@@ -1,3 +1,4 @@
+import { MoltenText } from "@/components/fx"
 import { Film, LoopVideo, YouTube } from "@/components/media"
 import { youtube, channel } from "@/data/waterdrop"
 import type { Metadata } from "next"
@@ -22,7 +23,10 @@ export default function Page() {
       <header className="wrap mb-14">
         <p className="kicker">Cutting room</p>
         <h1 className="title-xl mt-5">
-          Show<span className="italic-serif text-gold">reel</span>
+          <MoltenText text="Show" />
+          <span className="italic-serif text-gold">
+            <MoltenText text="reel" />
+          </span>
         </h1>
         <p className="lede mt-8 text-muted">Everything here was cut for this site from captures of the actual builds, title cards set in the studio type, encoded in AV1 with an H.264 fallback.</p>
       </header>

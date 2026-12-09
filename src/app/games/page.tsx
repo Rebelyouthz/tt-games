@@ -1,3 +1,4 @@
+import { MoltenText } from "@/components/fx"
 import { LoopVideo } from "@/components/media"
 import { entries, prettyDate } from "@/data/catalog"
 import { eras } from "@/data/waterdrop"
@@ -22,7 +23,10 @@ export default function Page() {
         <div>
           <p className="kicker">Games</p>
           <h1 className="title-xl mt-5">
-            The <span className="italic-serif text-gold">shelf</span>
+            <MoltenText text="The" />{" "}
+            <span className="italic-serif text-gold">
+              <MoltenText text="shelf" />
+            </span>
           </h1>
         </div>
         <p className="lede text-muted">Three standalone worlds and one series that has been rebuilt more times than anyone should admit. Every card is a real capture.</p>
@@ -31,7 +35,7 @@ export default function Page() {
       <ul className="wrap grid gap-6 lg:grid-cols-3">
         {singles.map((entry, i) => (
           <li key={entry.id} className={i === 0 ? "min-w-0 lg:col-span-2 lg:row-span-2" : "min-w-0"}>
-            <Link href={`/games/${entry.id}`} className="group relative isolate flex h-full min-h-[420px] flex-col justify-end overflow-hidden border border-[var(--line)] p-7 transition-colors hover:border-[var(--line-strong)] md:p-10">
+            <Link href={`/games/${entry.id}`} data-cursor="Enter" className="group relative isolate flex h-full min-h-[420px] flex-col justify-end overflow-hidden border border-[var(--line)] p-7 transition-colors hover:border-[var(--line-strong)] md:p-10">
               <ViewTransition name={`game-${entry.id}`} share="morph">
                 <div className="absolute inset-0 -z-10 transition-transform duration-[1.2s] ease-[var(--ease-out)] group-hover:scale-[1.04]">
                   {entry.loop ? <LoopVideo base={entry.loop} eager={i === 0} /> : entry.still ? <Image src={entry.still} alt="" fill sizes="(min-width: 1024px) 66vw, 100vw" className="object-cover" /> : null}
@@ -57,7 +61,7 @@ export default function Page() {
       </ul>
 
       <section className="wrap section" aria-labelledby="series">
-        <Link href="/games/waterdrop" className="group relative isolate grid overflow-hidden border border-[var(--line)] transition-colors hover:border-[var(--water)] lg:grid-cols-[1fr_1.1fr]">
+        <Link href="/games/waterdrop" data-cursor="Enter" className="group relative isolate grid overflow-hidden border border-[var(--line)] transition-colors hover:border-[var(--water)] lg:grid-cols-[1fr_1.1fr]">
           <div className="relative min-h-[420px]">
             <Image src="/media/waterdrop/poster.webp" alt="" fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover transition-transform duration-[1.2s] ease-[var(--ease-out)] group-hover:scale-[1.04]" />
           </div>

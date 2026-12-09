@@ -1,3 +1,4 @@
+import { MoltenText } from "@/components/fx"
 import { EntryActions, RoadmapRows, VisitTracker } from "@/components/entry-actions"
 import { Gallery } from "@/components/gallery"
 import { LoopVideo } from "@/components/media"
@@ -43,7 +44,9 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
             {entry.chapter ? `Chapter ${entry.chapter} · ` : ""}
             {entry.kicker}
           </p>
-          <h1 className="title-xl reveal mt-5 max-w-[12ch]">{entry.title}</h1>
+          <h1 className="title-xl reveal mt-5 max-w-[12ch]">
+            <MoltenText text={entry.title} />
+          </h1>
           <p className="italic-serif reveal mt-6 max-w-[30ch] text-[length:var(--step-2)] leading-tight text-paper/90">{entry.tagline}</p>
           <ul className="mt-8 flex flex-wrap gap-2">
             <li className={`chip bg-black/40 backdrop-blur status-${entry.status}`}>

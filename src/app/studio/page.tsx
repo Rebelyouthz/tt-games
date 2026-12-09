@@ -1,3 +1,4 @@
+import { MoltenText } from "@/components/fx"
 import { Devlog } from "@/components/devlog"
 import { channel } from "@/data/waterdrop"
 import type { Metadata } from "next"
@@ -35,9 +36,11 @@ export default function Page() {
         <div>
           <p className="kicker">Studio</p>
           <h1 className="title-xl mt-5">
-            Timmie<wbr />Tooth
+            <MoltenText text={"Timmie\u200BTooth"} />
             <br />
-            <span className="italic-serif text-gold">Games</span>
+            <span className="italic-serif text-gold">
+              <MoltenText text="Games" />
+            </span>
           </h1>
           <p className="lede mt-8 text-muted">
             TT Games is a small studio that makes games at night. Godot for the big worlds, the browser for the fast experiments, and a stubborn habit of building the same idea again until it is right.

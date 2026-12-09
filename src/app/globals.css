@@ -886,4 +886,88 @@
 
   html[data-motion="paused"] .grain,
   html[data-motion="paused"] .marquee-track { animation: none; }
+
+  /* ───────────────────────── Molten cursor (components/fx.tsx) ───────────────────────── */
+
+  html[data-tt-cursor="on"], html[data-tt-cursor="on"] * { cursor: none; }
+  html[data-tt-cursor="on"] :is(input, textarea, select, [contenteditable="true"]) { cursor: auto; }
+
+  .tt-cursor {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .tt-cursor::backdrop { display: none; }
+  .tt-cursor[data-shown="true"] { opacity: 1; }
+  .tt-cursor[data-mode="text"] { opacity: 0; }
+  .tt-cursor-dot, .tt-cursor-ring { position: absolute; left: 0; top: 0; will-change: transform; }
+  .tt-cursor-dot {
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    border-radius: 50%;
+    background: var(--gold-2);
+    box-shadow: 0 0 10px oklch(0.8 0.11 78 / 0.8);
+    transition: opacity 0.2s;
+  }
+  .tt-cursor-blob {
+    --k: 1;
+    position: absolute;
+    left: -1.1rem;
+    top: -1.1rem;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    border: 1px solid oklch(0.8 0.11 78 / 0.5);
+    background: radial-gradient(circle at 35% 30%, oklch(0.89 0.075 85 / 0.14), transparent 65%);
+    scale: var(--k);
+    transition: scale 0.45s var(--ease-out), background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+  }
+  .tt-cursor[data-mode="link"] .tt-cursor-blob { --k: 1.6; background-color: oklch(0.8 0.11 78 / 0.1); border-color: var(--gold); }
+  .tt-cursor[data-mode="label"] .tt-cursor-blob {
+    --k: 2.7;
+    background: radial-gradient(circle at 35% 30%, var(--gold-2), var(--gold) 55%, oklch(0.62 0.16 45));
+    border-color: transparent;
+    box-shadow: 0 0 2.2rem oklch(0.52 0.18 27 / 0.45);
+  }
+  .tt-cursor[data-mode="label"] .tt-cursor-dot { opacity: 0; }
+  .tt-cursor[data-down="true"] .tt-cursor-blob { scale: calc(var(--k) * 0.82); }
+  .tt-cursor-label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    translate: -50% -50%;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--bg-sunk);
+    opacity: 0;
+    scale: 0.6;
+    transition: opacity 0.25s, scale 0.35s var(--ease-out);
+  }
+  .tt-cursor[data-mode="label"] .tt-cursor-label { opacity: 1; scale: 1; }
+
+  /* ───────────────────────── Molten type ───────────────────────── */
+
+  .molten-c {
+    --heat: 0;
+    color: color-mix(in oklab, var(--gold-2) calc(var(--heat) * 100%), currentColor);
+    text-shadow: 0 0 calc(var(--heat) * 0.32em) oklch(0.72 0.17 48 / calc(var(--heat) * 0.85));
+    transition: color 0.35s var(--ease-out), text-shadow 0.35s var(--ease-out);
+  }
+  @media (forced-colors: active) {
+    .molten-c { color: inherit; text-shadow: none; }
+  }
+
 }

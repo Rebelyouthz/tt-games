@@ -1,3 +1,4 @@
+import { MoltenText } from "@/components/fx"
 import { CommitChart } from "@/components/commit-chart"
 import { EntryActions, VisitTracker } from "@/components/entry-actions"
 import { EraNav } from "@/components/era-nav"
@@ -156,9 +157,11 @@ export default function Page() {
           <div>
             <p className="kicker text-water">III · The series · Feb → Nov 2026</p>
             <h1 className="title-xl mt-6">
-              Waterdrop
+              <MoltenText text="Waterdrop" />
               <br />
-              <span className="italic-serif text-water">Survivor</span>
+              <span className="italic-serif text-water">
+                <MoltenText text="Survivor" />
+              </span>
             </h1>
             <p className="lede mt-8 text-muted">
               One drop of water, trying to get home. Built in a phone browser in February, rebuilt in 3D, flattened to canvas, moved to PixiJS, blueprinted for Godot and reborn as Remnant. This page is the whole experiment, first build to last, with the videos from the very first week.

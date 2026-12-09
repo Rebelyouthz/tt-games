@@ -47,7 +47,7 @@ export function Gallery({
       <ul className={className} aria-label={label}>
         {items.map((it, i) => (
           <li key={it.src} className={itemClassName}>
-            <button type="button" onClick={() => open(i)} className={cn("frame group block w-full cursor-zoom-in", aspect)} aria-label={`Open: ${it.alt}`}>
+            <button type="button" data-cursor="View" onClick={() => open(i)} className={cn("frame group block w-full cursor-zoom-in", aspect)} aria-label={`Open: ${it.alt}`}>
               <Image src={it.src} alt={it.alt} fill sizes={sizes} className="object-cover transition duration-700 ease-[var(--ease-out)] group-hover:scale-[1.04]" />
             </button>
             {it.caption ? <p className="mt-2 text-sm text-muted">{it.caption}</p> : null}

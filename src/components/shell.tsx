@@ -1,6 +1,7 @@
 "use client"
 
 import "lenis/dist/lenis.css"
+import { MoltenCursor } from "@/components/fx"
 import { StudioProvider, useStudio } from "@/components/studio"
 import { TuffieSprite } from "@/components/sprite"
 import { barks, entries } from "@/data/catalog"
@@ -468,6 +469,7 @@ function Frame({ children }: { children: React.ReactNode }) {
         Skip to content
       </a>
       <Intro />
+      <MoltenCursor />
       <Header
         onMenu={() => {
           playClick()
