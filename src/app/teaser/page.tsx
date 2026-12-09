@@ -42,7 +42,7 @@ export default function Page() {
               <p className="mt-3 text-muted">{title.blurb}</p>
               <ul className="mt-4 flex flex-wrap gap-2">
                 {title.passes.map((pass) => (
-                  <li key={pass} className="chip">
+                  <li key={pass} className="chip whitespace-normal">
                     {pass}
                   </li>
                 ))}

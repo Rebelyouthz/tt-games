@@ -30,7 +30,7 @@ export default function Page() {
 
       <ul className="wrap grid gap-6 lg:grid-cols-3">
         {singles.map((entry, i) => (
-          <li key={entry.id} className={i === 0 ? "lg:col-span-2 lg:row-span-2" : ""}>
+          <li key={entry.id} className={i === 0 ? "min-w-0 lg:col-span-2 lg:row-span-2" : "min-w-0"}>
             <Link href={`/games/${entry.id}`} className="group relative isolate flex h-full min-h-[420px] flex-col justify-end overflow-hidden border border-[var(--line)] p-7 transition-colors hover:border-[var(--line-strong)] md:p-10">
               <ViewTransition name={`game-${entry.id}`} share="morph">
                 <div className="absolute inset-0 -z-10 transition-transform duration-[1.2s] ease-[var(--ease-out)] group-hover:scale-[1.04]">
@@ -42,7 +42,7 @@ export default function Page() {
                 {entry.chapter ? `${entry.chapter} · ` : ""}
                 {entry.genre}
               </p>
-              <h2 className={`${i === 0 ? "title-lg" : "title-md"} mt-4`}>{entry.title}</h2>
+              <h2 className={`${i === 0 ? "title-lg max-sm:text-[clamp(2.2rem,11vw,3.4rem)]" : "title-md"} mt-4`}>{entry.title}</h2>
               <p className="italic-serif mt-3 max-w-[34ch] text-xl text-paper/85">{entry.tagline}</p>
               <p className="mt-6 flex flex-wrap gap-2">
                 <span className={`chip bg-black/40 backdrop-blur status-${entry.status}`}>

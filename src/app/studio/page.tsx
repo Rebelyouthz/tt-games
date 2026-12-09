@@ -35,7 +35,7 @@ export default function Page() {
         <div>
           <p className="kicker">Studio</p>
           <h1 className="title-xl mt-5">
-            TimmieTooth
+            Timmie<wbr />Tooth
             <br />
             <span className="italic-serif text-gold">Games</span>
           </h1>

@@ -3,28 +3,38 @@
 import "lenis/dist/lenis.css"
 import { StudioProvider, useStudio } from "@/components/studio"
 import { TuffieSprite } from "@/components/sprite"
-import { LoopVideo } from "@/components/media"
-import { barks } from "@/data/catalog"
+import { barks, entries } from "@/data/catalog"
 import { channel } from "@/data/waterdrop"
 import { isMuted, playClick, setMuted, subscribeMuted } from "@/lib/audio"
 import { questFlags } from "@/lib/model"
 import { applyMotion, setMotionPaused, useMotionPaused } from "@/lib/motion"
 import { startSmoothScroll, stopSmoothScroll } from "@/lib/scroll"
+import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, ViewTransition } from "react"
 
-type Preview = { kind: "loop"; base: string } | { kind: "image"; src: string }
-type NavItem = { href: string; label: string; short?: string; preview?: Preview; note?: string }
+type NavItem = { href: string; label: string; short?: string }
 
 const primary: NavItem[] = [
-  { href: "/", label: "Home", preview: { kind: "image", src: "/media/comic/crate-12.jpg" }, note: "The studio, the reel and the shelf" },
-  { href: "/games", label: "Games", preview: { kind: "loop", base: "/media/loops/unremembered" }, note: "Unremembered, HnT, Överlev" },
-  { href: "/games/waterdrop", label: "Waterdrop Survivor", short: "Waterdrop", preview: { kind: "image", src: "/media/waterdrop/poster.webp" }, note: "Every build, first to last" },
-  { href: "/reel", label: "Showreel", short: "Reel", preview: { kind: "loop", base: "/media/loops/hnt" }, note: "Films cut from the games" },
-  { href: "/roadmap", label: "Roadmap", preview: { kind: "loop", base: "/media/loops/remnant" }, note: "What is done, and what is next" },
-  { href: "/studio", label: "Studio", preview: { kind: "image", src: "/brand/tt-logo.webp" }, note: "About TimmieTooth Games" },
+  { href: "/", label: "Home" },
+  { href: "/games", label: "Games" },
+  { href: "/games/waterdrop", label: "Waterdrop Survivor", short: "Waterdrop" },
+  { href: "/reel", label: "Showreel", short: "Reel" },
+  { href: "/roadmap", label: "Roadmap" },
+  { href: "/studio", label: "Studio" },
 ]
+
+/** Every TT Games title, dealt as cards in the menu. */
+const deck = [
+  { id: "unremembered", href: "/games/unremembered", art: "/media/unremembered-title.jpg" },
+  { id: "hnt", href: "/games/hnt", art: "/media/hnt-hideout.jpg" },
+  { id: "core", href: "/games/waterdrop", art: "/media/waterdrop/poster.webp" },
+  { id: "overlev", href: "/games/overlev", art: "/media/loops/overlev.webp" },
+].flatMap((card) => {
+  const entry = entries.find((e) => e.id === card.id)
+  return entry ? [{ ...card, title: entry.title, chapter: entry.chapter ?? "", accent: entry.accent }] : []
+})
 
 const github = "https://github.com/Rebelyouthz"
 
@@ -112,75 +122,73 @@ function Lantern() {
   return <div ref={ref} className="lantern" aria-hidden data-on="false" />
 }
 
-/* ───────────── Full-screen menu: a native modal dialog ───────────── */
+/* ───────────── Full-screen menu: a native modal dialog under a molten curtain ───────────── */
 
 function MenuDialog({ dialog, nav }: { dialog: React.RefObject<HTMLDialogElement | null>; nav: NavItem[] }) {
   const path = usePathname()
-  const [hover, setHover] = useState(0)
-  const [open, setOpen] = useState(false)
-  useEffect(() => {
-    const el = dialog.current
-    if (!el) return
-    const onClose = () => setOpen(false)
-    const observer = new MutationObserver(() => setOpen(el.open))
-    observer.observe(el, { attributes: true, attributeFilter: ["open"] })
-    el.addEventListener("close", onClose)
-    return () => {
-      observer.disconnect()
-      el.removeEventListener("close", onClose)
-    }
-  }, [dialog])
   const close = () => {
     playClick()
     dialog.current?.close()
   }
-  const preview = primary[hover]?.preview
   return (
     <dialog ref={dialog} className="menu" aria-labelledby="menu-title" data-lenis-prevent>
-      <div className="flex h-full flex-col overflow-y-auto">
+      <div className="menu-curtain" data-layer="gold" aria-hidden />
+      <div className="menu-curtain" data-layer="ink" aria-hidden />
+      <div className="menu-body flex flex-col overflow-y-auto">
         <div className="wrap flex h-[var(--header-h)] shrink-0 items-center justify-between">
-          <p id="menu-title" className="kicker">Menu</p>
+          <p id="menu-title" className="kicker">
+            TT Games · Menu
+          </p>
           <form method="dialog">
             <button className="btn" autoFocus>
               Close <span aria-hidden>✕</span>
             </button>
           </form>
         </div>
-        <div className="wrap grid flex-1 items-center gap-10 py-8 lg:grid-cols-[1.25fr_1fr]">
+        <div className="wrap grid flex-1 content-center items-center gap-10 py-8 lg:grid-cols-[1.1fr_1fr]">
           <nav aria-label="Primary">
             <ul>
               {primary.map((item, i) => (
                 <li key={item.href} style={{ ["--i" as string]: i }}>
-                  <Link
-                    href={item.href}
-                    className="menu-link"
-                    aria-current={isCurrent(path, item.href) ? "page" : undefined}
-                    onPointerEnter={() => setHover(i)}
-                    onFocus={() => setHover(i)}
-                    onClick={close}
-                  >
+                  <Link href={item.href} className="menu-link" aria-current={isCurrent(path, item.href) ? "page" : undefined} onClick={close}>
                     <span className="num" aria-hidden>
                       {String(i + 1).padStart(2, "0")}
                     </span>
-                    {item.label}
+                    <span className="gem" aria-hidden />
+                    <span className="label">{item.label}</span>
                   </Link>
                 </li>
               ))}
             </ul>
           </nav>
-          <div className="hidden lg:block" aria-hidden>
-            <div className="frame aspect-[4/5] w-full">
-              {open && preview?.kind === "loop" ? <LoopVideo key={preview.base} base={preview.base} eager /> : null}
-              {open && preview?.kind === "image" ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={preview.src} src={preview.src} alt="" className={`absolute inset-0 h-full w-full ${preview.src.includes("logo") ? "object-contain p-10" : "object-cover"}`} />
-              ) : null}
-              <div className="absolute inset-x-0 bottom-0 z-[2] bg-gradient-to-t from-black/85 to-transparent p-6">
-                <p className="kicker">{String(hover + 1).padStart(2, "0")}</p>
-                <p className="mt-2 text-lg text-paper">{primary[hover]?.note}</p>
-              </div>
-            </div>
-          </div>
+          <section aria-labelledby="deck-title">
+            <h2 id="deck-title" className="kicker mb-5 lg:sr-only">
+              The games
+            </h2>
+            <ul className="fan" style={{ ["--n" as string]: deck.length }}>
+              {deck.map((card, i) => (
+                <li key={card.id}>
+                  <Link
+                    href={card.href}
+                    className="fan-card"
+                    data-cursor="Enter"
+                    style={{ ["--i" as string]: i, ["--accent" as string]: card.accent }}
+                    onClick={close}
+                  >
+                    <Image src={card.art} alt="" fill sizes="(min-width: 1024px) 16rem, 56vw" className="object-cover" />
+                    <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/10" />
+                    <span className="fan-gem" aria-hidden />
+                    <span className="absolute inset-x-0 bottom-0 p-4">
+                      <span aria-hidden className="block font-[family-name:var(--font-display)] text-5xl leading-none font-semibold text-transparent italic [-webkit-text-stroke:1px_var(--accent)]">
+                        {card.chapter}
+                      </span>
+                      <span className="mt-2 block font-[family-name:var(--font-display)] text-2xl leading-tight text-paper">{card.title}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
         <div className="wrap flex shrink-0 flex-wrap items-end justify-between gap-6 border-t border-[var(--line)] py-6">
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
