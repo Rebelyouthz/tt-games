@@ -124,6 +124,8 @@ export const pitches: Pitch[] = [
       { label: "Language", value: "Swedish" },
       { label: "Release", value: "Public play link next" },
     ],
+    trailer: "/media/film/overlev-teaser",
+    trailerLength: "0:16",
   },
   {
     id: "core",

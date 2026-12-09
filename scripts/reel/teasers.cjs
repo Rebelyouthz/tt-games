@@ -176,8 +176,8 @@ async function make(id) {
   const master = path.join(dir, "teaser.mp4")
   mid([...inputs, "-filter_complex", `${fc}[${prev}]fade=in:d=0.25,fade=out:st=${(off - 0.6).toFixed(2)}:d=0.6[v]`, "-map", "[v]"], master)
   const base = path.join(film, `${id}-teaser`)
-  ff(["-i", master, "-c:v", "libsvtav1", "-preset", "5", "-crf", "32", "-g", "240", "-pix_fmt", "yuv420p10le", "-movflags", "+faststart", `${base}.av1.mp4`])
-  ff(["-i", master, "-c:v", "libx264", "-preset", "slow", "-crf", "22", "-profile:v", "high", "-pix_fmt", "yuv420p", "-movflags", "+faststart", `${base}.mp4`])
+  ff(["-i", master, "-c:v", "libsvtav1", "-preset", "5", "-crf", "36", "-g", "240", "-pix_fmt", "yuv420p10le", "-movflags", "+faststart", `${base}.av1.mp4`])
+  ff(["-i", master, "-c:v", "libx264", "-preset", "slow", "-crf", "24", "-profile:v", "high", "-pix_fmt", "yuv420p", "-movflags", "+faststart", `${base}.mp4`])
   ff(["-ss", "0.9", "-i", master, "-frames:v", "1", "-c:v", "libwebp", "-quality", "78", `${base}.webp`])
   console.log(`${id}: ${off.toFixed(1)}s`)
 }
