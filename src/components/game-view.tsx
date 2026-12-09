@@ -1,10 +1,10 @@
 import { MoltenText } from "@/components/fx"
-import { EntryActions, RoadmapRows, VisitTracker } from "@/components/entry-actions"
+import { GameActions, RoadmapRows, VisitTracker } from "@/components/game-actions"
 import { Gallery } from "@/components/gallery"
 import { LoopVideo } from "@/components/media"
-import { PlaySheet } from "@/components/play-sheet"
 import { PlanSteps } from "@/components/plan-steps"
-import { entries, getEntry, plans, prettyDate, type Entry } from "@/data/catalog"
+import { entries, getEntry, plans, type Entry } from "@/data/catalog"
+import { prettyDate } from "@/lib/dates"
 import Image from "next/image"
 import Link from "next/link"
 import { ViewTransition, type ReactNode } from "react"
@@ -68,7 +68,7 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
             <p className="border-l-2 pl-5 text-lg" style={{ borderColor: entry.accent }}>
               {entry.standout}
             </p>
-            <EntryActions id={id} repo={entry.repo} back={`/games/${id}`} />
+            <GameActions id={id} repo={entry.repo} />
           </div>
           <dl className="grid content-start gap-px self-start border border-[var(--line)] bg-[var(--line)]">
             {entry.facts.map((fact) => (
@@ -132,12 +132,11 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
 
       <section className="section border-t border-[var(--line)]">
         <div className="wrap space-y-16">
-          <PlaySheet id={id} accent={entry.accent} />
           <div>
             <p className="kicker">Where the work is</p>
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {entry.focus.map((item) => (
-                <div key={item.label} className="plate p-5">
+                <div key={item.label} className="panel p-5">
                   <p className="flex justify-between text-sm">
                     <span>{item.label}</span>
                     <span className="mono text-muted">{item.value}</span>

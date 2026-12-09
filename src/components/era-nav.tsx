@@ -1,6 +1,6 @@
 "use client"
 
-import { cn } from "@/components/ui"
+import { cn } from "@/lib/cn"
 import { useEffect, useRef, useState } from "react"
 
 /** Sticky chapter rail: highlights the era in the middle of the viewport. */

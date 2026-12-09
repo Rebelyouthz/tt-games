@@ -1,0 +1,76 @@
+/**
+ * Studio letters: the inbox for anyone with a Tuffie. Each update of the site can add one;
+ * what a visitor has read is remembered in their browser. Newest first.
+ */
+
+export type Letter = {
+  id: string
+  date: string
+  title: string
+  /** Short line shown in the list. */
+  teaser: string
+  body: string[]
+  link?: { href: string; label: string }
+}
+
+export const letters: Letter[] = [
+  {
+    id: "site-rebuilt",
+    date: "2026-12-09",
+    title: "A new home for the games",
+    teaser: "The studio site was rebuilt from the ground up, and your Tuffie lives here now.",
+    body: [
+      "Every game, every build of Waterdrop Survivor, the films and the roadmaps now live on one dark, molten site. Nothing from the earlier version was kept.",
+      "The account is your Tuffie. It hatches from an egg and grows as you follow the games: wishlist one, like one, watch a trailer, read these letters. The rules are on its page.",
+      "New letters land here when something ships. The header shows when one is waiting.",
+    ],
+    link: { href: "/tuffie", label: "Meet your Tuffie" },
+  },
+  {
+    id: "overlev-up",
+    date: "2026-12-09",
+    title: "Överlev goes up",
+    teaser: "TimmieTooth × Instinct: a pawn that fell off the board, six zones of Kista and a King in H2O-Core.",
+    body: [
+      "Överlev is a single-file canvas survivor made with Instinct. You are a pawn that fell off the board. Survive the night, build the camp and take the King.",
+      "Six zones run from Kista City to H2O-Core, with a codex and a camp between runs.",
+      "Next: a public play link and a short trailer cut from the capture.",
+    ],
+    link: { href: "/games/overlev", label: "See Överlev" },
+  },
+  {
+    id: "remnant-ch2",
+    date: "2026-11-11",
+    title: "Remnant, Chapter 2: Echoes of the Crash",
+    teaser: "The newest Waterdrop edition: rain, a green-lit camp and eight waves near the crash debris.",
+    body: [
+      "Remnant is the newest Waterdrop Survivor edition. Survive eight waves near the crash debris, then camp, rune tree and a resource run through the gate.",
+      "A.I.D.A. asks for timber and stone. You chop, mine and carry it back.",
+      "Next: Chapter 3, and a capture of the boss.",
+    ],
+    link: { href: "/games/waterdrop#remnant", label: "Remnant on the Waterdrop page" },
+  },
+  {
+    id: "unr-ident",
+    date: "2026-11-04",
+    title: "The studio ident and the opening comic",
+    teaser: "TT Games got its mark, and Unremembered got twelve painted panels before the first sword swing.",
+    body: [
+      "The TT Games ident is done: gold letters, a red channel and drops that keep moving. It opens every game now.",
+      "Unremembered opens on Once Upon a Crate, a twelve-panel comic: a resistance cell, a stolen register, a memory wipe called Stage Four, and the sea giving back what the Order had written off.",
+      "Next: the narrated intro onto the sea shore, the sword, the bag and the map, then the coastal forest.",
+    ],
+    link: { href: "/games/unremembered", label: "See Unremembered" },
+  },
+  {
+    id: "hnt-maps",
+    date: "2026-10-11",
+    title: "HnT: fourteen maps and a film between every act",
+    teaser: "Father and Son, one night, and a very personal invoice.",
+    body: [
+      "HnT reached fourteen maps, with a short film between every act. Co-op beat 'em up, couch or online.",
+      "Next: a trailer, then a demo build link.",
+    ],
+    link: { href: "/games/hnt", label: "See HnT" },
+  },
+]

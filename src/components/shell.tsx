@@ -2,18 +2,16 @@
 
 import "lenis/dist/lenis.css"
 import { MoltenCursor } from "@/components/fx"
-import { StudioProvider, useStudio } from "@/components/studio"
-import { TuffieSprite } from "@/components/sprite"
-import { barks, entries } from "@/data/catalog"
+import { Companion, InboxLink } from "@/components/companion"
+import { entries } from "@/data/catalog"
 import { channel } from "@/data/waterdrop"
 import { isMuted, playClick, setMuted, subscribeMuted } from "@/lib/audio"
-import { questFlags } from "@/lib/model"
 import { applyMotion, setMotionPaused, useMotionPaused } from "@/lib/motion"
 import { startSmoothScroll, stopSmoothScroll } from "@/lib/scroll"
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, ViewTransition } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore, ViewTransition } from "react"
 
 type NavItem = { href: string; label: string; short?: string }
 
@@ -259,6 +257,7 @@ function Header({ onMenu }: { onMenu: () => void }) {
           </ul>
         </nav>
         <div className="ml-auto flex items-center gap-1 md:ml-0">
+          <InboxLink />
           <IconButton label={paused ? "Play motion" : "Pause motion"} pressed={paused} onClick={() => setMotionPaused(!paused)}>
             {paused ? (
               <svg viewBox="0 0 24 24" className="size-4 fill-current" aria-hidden>
@@ -332,8 +331,8 @@ function Footer() {
           <ul className="space-y-2 text-sm text-muted">
             <li><a href={channel.url} target="_blank" rel="noreferrer" className="hover:text-paper">YouTube {channel.handle} ↗</a></li>
             <li><a href={github} target="_blank" rel="noreferrer" className="hover:text-paper">GitHub ↗</a></li>
-            <li><Link href="/wall" className="hover:text-paper">The wall</Link></li>
-            <li><Link href="/account" className="hover:text-paper">Account</Link></li>
+            <li><Link href="/inbox" className="hover:text-paper">Inbox</Link></li>
+            <li><Link href="/tuffie" className="hover:text-paper">Your Tuffie</Link></li>
           </ul>
         </div>
       </div>
@@ -348,96 +347,13 @@ function Footer() {
   )
 }
 
-/* ───────────── Tuffie, the den pet in the corner ───────────── */
-
-function Corner() {
-  const { profile, pet, jump, look } = useStudio()
-  const path = usePathname()
-  const [line, setLine] = useState("")
-  const [idle, setIdle] = useState(false)
-  const [clock, setClock] = useState(0)
-  const last = useRef("")
-  const tag = useMemo(() => {
-    if (!pet) return "default"
-    if (pet.stage === "egg") {
-      const flags = profile ? questFlags(profile) : null
-      const soon = flags ? Object.values(flags).filter(Boolean).length >= 3 || clock > pet.hatchAt - 60 * 60 * 1000 : false
-      return soon ? "hatch_soon" : "egg"
-    }
-    if (pet.hunger < 20) return "hunger_low"
-    if (pet.mood < 20) return "mood_low"
-    if (pet.energy <= 0 && pet.stage !== "newborn") return "energy_empty"
-    if (path.startsWith("/games/waterdrop")) return "game_waterdrop"
-    if (path.includes("/hnt")) return "game_hnt"
-    if (path.includes("/unremembered")) return "game_unremembered"
-    if (path.startsWith("/shop")) return "shop"
-    if (path.startsWith("/roadmap")) return "roadmap"
-    if (path.startsWith("/wall")) return "wall"
-    if (path.startsWith("/tuffie/breed")) return "breed_ready"
-    if (idle) return "idle"
-    return "default"
-  }, [clock, idle, path, pet, profile])
-
-  useEffect(() => {
-    const pool = barks.filter((bark) => bark.tag === tag)
-    const choices = pool.filter((bark) => bark.id !== last.current)
-    const from = choices.length ? choices : pool
-    const pick = from[Math.floor(Math.random() * Math.max(1, from.length))]
-    if (!pick) return
-    last.current = pick.id
-    setLine(pick.text)
-  }, [tag, jump])
-
-  // Minute clock for "hatch soon"; reading Date.now() during render would be impure.
-  useEffect(() => {
-    const tick = () => setClock(Date.now())
-    const first = window.setTimeout(tick, 0)
-    const timer = window.setInterval(tick, 60000)
-    return () => {
-      window.clearTimeout(first)
-      window.clearInterval(timer)
-    }
-  }, [])
-
-  useEffect(() => {
-    let timer = window.setTimeout(() => setIdle(true), 60000)
-    const wake = () => {
-      setIdle(false)
-      window.clearTimeout(timer)
-      timer = window.setTimeout(() => setIdle(true), 60000)
-    }
-    window.addEventListener("pointermove", wake)
-    return () => {
-      window.removeEventListener("pointermove", wake)
-      window.clearTimeout(timer)
-    }
-  }, [])
-
-  if (!profile || !pet) return null
-  return (
-    <Link
-      href="/tuffie"
-      className={`fixed right-4 bottom-4 z-40 w-28 ${profile?.look?.pose === "hop" ? "jump" : ""}`}
-      style={{ transform: `rotate(${look * 16 + (profile?.look?.pose === "lean" ? -10 : 0)}deg)` }}
-      onClick={() => playClick()}
-    >
-      {line ? <span className="plate mb-2 block px-2 py-1 text-center text-xs">{line}</span> : null}
-      {/* Re-keyed on every jump so the CSS hop replays without extra state. */}
-      <span key={jump} className={jump ? "jump block" : "block"}>
-        <TuffieSprite pet={pet} sleeping={idle} />
-      </span>
-    </Link>
-  )
-}
-
 /* ───────────── Frame ───────────── */
 
 /** Pages that lay out their own full-bleed sections; the rest get the standard column. */
-const cinematic = (path: string) => path === "/" || ["/games", "/reel", "/roadmap", "/studio"].some((p) => path === p || path.startsWith(`${p}/`))
+const cinematic = (path: string) => path === "/" || ["/games", "/reel", "/roadmap", "/studio", "/tuffie", "/inbox"].some((p) => path === p || path.startsWith(`${p}/`))
 
 function Frame({ children }: { children: React.ReactNode }) {
   const path = usePathname()
-  const { profile, owner } = useStudio()
   const paused = useMotionPaused()
   const dialog = useRef<HTMLDialogElement>(null)
 
@@ -449,18 +365,10 @@ function Frame({ children }: { children: React.ReactNode }) {
   }, [])
 
   const secondary: NavItem[] = [
+    { href: "/tuffie", label: "Your Tuffie" },
+    { href: "/inbox", label: "Inbox" },
     { href: "/teaser", label: "Shelf" },
     { href: "/apps", label: "Applications" },
-    { href: "/wall", label: "Wall" },
-    ...(profile
-      ? [
-          { href: "/tuffie", label: "Den" },
-          { href: "/shop", label: "Shop" },
-          { href: "/inbox", label: "Inbox" },
-          { href: "/account", label: "Account" },
-        ]
-      : [{ href: "/login", label: "Sign in" }]),
-    ...(owner ? [{ href: "/desk", label: "Desk" }] : []),
   ]
 
   return (
@@ -483,7 +391,7 @@ function Frame({ children }: { children: React.ReactNode }) {
         </main>
       </ViewTransition>
       <Footer />
-      <Corner />
+      <Companion />
       <Lantern />
       <div className="grain" aria-hidden />
     </>
@@ -491,9 +399,5 @@ function Frame({ children }: { children: React.ReactNode }) {
 }
 
 export function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <StudioProvider>
-      <Frame>{children}</Frame>
-    </StudioProvider>
-  )
+  return <Frame>{children}</Frame>
 }

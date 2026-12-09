@@ -1,5 +1,4 @@
 import { apps } from "@/data/shelf"
-import { AppMark } from "@/components/app-mark"
 import type { Metadata } from "next"
 import Link from "next/link"
 
@@ -9,7 +8,6 @@ export default function Page() {
   return (
     <div>
       <header className="flex flex-wrap items-end gap-6">
-        <AppMark className="w-16" />
         <div>
           <p className="kicker">TT Applications</p>
           <h1 className="title-lg mt-3">

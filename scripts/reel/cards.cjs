@@ -8,19 +8,16 @@ const root = path.resolve(__dirname, "../..")
 fs.mkdirSync(out, { recursive: true })
 const img = (p) => "data:image/" + (p.endsWith(".png") ? "png" : p.endsWith(".webp") ? "webp" : "jpeg") + ";base64," + fs.readFileSync(path.join(root, p)).toString("base64")
 const raw = (p) => "data:image/png;base64," + fs.readFileSync(p).toString("base64")
-const cinzel = "data:font/woff;base64," + fs.readFileSync(path.join(root, "public/fonts/cinzel-700.woff")).toString("base64")
 
 const base = `
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=Geist+Mono:wght@400;500&family=Geist:wght@400;600&display=block" rel="stylesheet">
 <style>
-@font-face{font-family:Cinzel;src:url(${cinzel}) format("woff");font-weight:700}
 *{margin:0;box-sizing:border-box}
 html,body{width:1920px;height:1080px;background:transparent;color:#efe6d8;overflow:hidden}
 .mono{font-family:"Geist Mono";text-transform:uppercase;letter-spacing:.32em;font-size:22px;color:#e4b15a}
 .title{font-family:Fraunces;font-variation-settings:"opsz" 144,"SOFT" 30,"WONK" 1;font-weight:800;letter-spacing:-.035em;line-height:.86}
 .sub{font-family:Fraunces;font-style:italic;font-weight:350;font-variation-settings:"opsz" 72;font-size:52px;color:#f3e2c0}
-.cinzel{font-family:Cinzel;letter-spacing:.42em;font-size:24px;color:#f3e2c0}
 .l3{position:absolute;left:120px;bottom:120px;right:120px}
 .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,7,10,.88),rgba(8,7,10,.35) 48%,transparent 70%),linear-gradient(0deg,rgba(8,7,10,.85),transparent 45%)}
 .rule{width:120px;height:2px;background:linear-gradient(90deg,#e4b15a,transparent);margin:28px 0}

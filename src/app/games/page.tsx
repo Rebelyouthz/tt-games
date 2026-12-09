@@ -1,6 +1,7 @@
 import { MoltenText } from "@/components/fx"
 import { LoopVideo } from "@/components/media"
-import { entries, prettyDate } from "@/data/catalog"
+import { entries } from "@/data/catalog"
+import { prettyDate } from "@/lib/dates"
 import { eras } from "@/data/waterdrop"
 import type { Metadata } from "next"
 import Image from "next/image"

@@ -1,6 +1,6 @@
 "use client"
 
-import { cn } from "@/components/ui"
+import { cn } from "@/lib/cn"
 import Image from "next/image"
 import { useCallback, useEffect, useRef, useState } from "react"
 

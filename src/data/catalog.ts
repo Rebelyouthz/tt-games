@@ -1,4 +1,3 @@
-import type { Genes, Stage, Stats } from "@/lib/types"
 
 export type Status = "playable" | "building" | "named" | "private"
 
@@ -14,7 +13,6 @@ export type Entry = {
   statusLabel: string
   updated: string | null
   accent: string
-  texture: "crt" | "stripe" | "liquid" | "stars" | "ash" | "iron" | "lake"
   series: "waterdrop" | null
   /** Chapter numeral on the shelf. */
   chapter?: string
@@ -46,7 +44,6 @@ export const entries: Entry[] = [
     statusLabel: "Private build",
     updated: "2026-11-04",
     accent: "oklch(0.83 0.045 80)",
-    texture: "crt",
     series: null,
     tagline: "A man with no memory. An Order that steals names.",
     summary:
@@ -89,7 +86,6 @@ export const entries: Entry[] = [
     statusLabel: "Playable build",
     updated: "2026-10-11",
     accent: "oklch(0.72 0.16 52)",
-    texture: "stripe",
     series: null,
     tagline: "One night. Fourteen maps. A very personal invoice.",
     summary:
@@ -130,7 +126,6 @@ export const entries: Entry[] = [
     statusLabel: "Playable in the browser",
     updated: "2026-10-02",
     accent: "oklch(0.75 0.12 228)",
-    texture: "liquid",
     series: "waterdrop",
     tagline: "One drop. Every engine. Still trying to get home.",
     still: "/media/waterdrop-forms.jpg",
@@ -163,7 +158,6 @@ export const entries: Entry[] = [
     statusLabel: "Playable in the browser",
     updated: "2026-11-11",
     accent: "oklch(0.8 0.15 150)",
-    texture: "ash",
     series: "waterdrop",
     tagline: "The lake remembers what you were.",
     summary:
@@ -203,7 +197,6 @@ export const entries: Entry[] = [
     statusLabel: "Scaffold",
     updated: "2026-07-06",
     accent: "oklch(0.8 0.03 75)",
-    texture: "iron",
     series: "waterdrop",
     tagline: "The one that has to reach an ending.",
     summary:
@@ -235,7 +228,6 @@ export const entries: Entry[] = [
     statusLabel: "0.810 alpha",
     updated: "2026-06-24",
     accent: "oklch(0.8 0.08 190)",
-    texture: "lake",
     series: "waterdrop",
     tagline: "A sentient drop in an alien lake.",
     summary:
@@ -268,7 +260,6 @@ export const entries: Entry[] = [
     statusLabel: "New, December 2026",
     updated: "2026-12-09",
     accent: "oklch(0.86 0.13 92)",
-    texture: "stars",
     series: null,
     tagline: "Survive the night. Build the camp. Take the king.",
     summary:
@@ -486,178 +477,5 @@ export const plans: Plan[] = [
 ]
 
 export function getEntry(id: string) {
-  return entries.find((entry) => entry.id === id) ?? null
+  return entries.find((entry) => entry.id === id)
 }
-
-export function editions() {
-  return entries.filter((entry) => entry.series === "waterdrop")
-}
-
-export function mergeRoadmap(extra: RoadmapRow[]) {
-  return [...roadmapSeed, ...extra].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))
-}
-
-export function prettyDate(iso: string | null) {
-  if (!iso) return "No source date"
-  const [year, month, day] = iso.split("-").map(Number)
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-  return `${day} ${months[(month || 1) - 1]} ${year}`
-}
-
-export const weapons = {
-  spoon: { name: "Spoon", atk: 1, kibble: 20, blurb: "Humble. Still a weapon." },
-  pin: { name: "Gold pin", atk: 2, kibble: 70, blurb: "A bright little stab." },
-  bass: { name: "Bass guitar", atk: 3, kibble: 120, blurb: "Heavy string, short swing." },
-  hose: { name: "Drop hose", atk: 3, kibble: 160, blurb: "It whips. It drips." },
-  hammer: { name: "Pixel hammer", atk: 4, kibble: 210, blurb: "A square hit." },
-} as const
-
-export const armors = {
-  blankie: { name: "Blankie", def: 1, kibble: 25, blurb: "Soft. Counts." },
-  shell: { name: "Eggshell shard", def: 1, kibble: 60, blurb: "A piece of the first room." },
-  leather: { name: "Leather vest", def: 2, kibble: 100, blurb: "Sleeves optional." },
-  jacket: { name: "Rock jacket", def: 3, kibble: 170, blurb: "Loud, and harder to chew." },
-} as const
-
-export const hats = [
-  { id: "cap", name: "Soft cap", credits: 50 },
-  { id: "crown", name: "Spike crown", credits: 70 },
-  { id: "bell", name: "Bell hat", credits: 60 },
-]
-
-export const eyeExtras = [
-  { id: "shine", name: "Shine", credits: 40 },
-  { id: "glint", name: "Star glint", credits: 55 },
-]
-
-export const hairs = [
-  { id: "fluff", name: "Fluff" },
-  { id: "locs", name: "Locs" },
-  { id: "mohawk", name: "Mohawk" },
-  { id: "spikes", name: "Rock spikes" },
-  { id: "mullet", name: "Mullet" },
-  { id: "page", name: "Page" },
-  { id: "braids", name: "Braids" },
-  { id: "fringe", name: "Wet fringe" },
-  { id: "bald", name: "Bald" },
-]
-
-export const dyes = [
-  { id: "ink", name: "Ink", hex: "#1a120c", rare: false },
-  { id: "gold", name: "Gold", hex: "#e4b15a", rare: false },
-  { id: "amber", name: "Amber", hex: "#c47a2a", rare: false },
-  { id: "cream", name: "Cream", hex: "#f3e2c4", rare: false },
-  { id: "copper", name: "Copper", hex: "#a85a32", rare: false },
-  { id: "green", name: "Rare green", hex: "#3f6b45", rare: true },
-  { id: "red", name: "Rare red", hex: "#8e2f2a", rare: true },
-]
-
-export const eyeColors = [
-  { id: "ink", hex: "#1a120c" },
-  { id: "gold", hex: "#e4b15a" },
-  { id: "cream", hex: "#f3e2c4" },
-  { id: "ember", hex: "#e07a2f" },
-  { id: "green", hex: "#8fbf7a" },
-]
-
-export const skills = [
-  { id: "nap", tree: "brawl" as const, name: "Nap", level: 5, train: 0, blurb: "A short head-first bump." },
-  { id: "headbutt", tree: "brawl" as const, name: "Headbutt", level: 10, train: 1, blurb: "Heavy, and it shows." },
-  { id: "spike", tree: "brawl" as const, name: "Spike Roll", level: 20, train: 2, blurb: "A rolling hit that favors speed." },
-  { id: "encore", tree: "brawl" as const, name: "Encore", level: 30, train: 3, blurb: "Hits again, a little softer." },
-  { id: "puff", tree: "guard" as const, name: "Puff Up", level: 5, train: 0, blurb: "The next hit lands smaller." },
-  { id: "stare", tree: "guard" as const, name: "Stare", level: 10, train: 1, blurb: "The other side swings softer." },
-  { id: "shed", tree: "guard" as const, name: "Shed", level: 20, train: 2, blurb: "The next hit loses its edge." },
-  { id: "beg", tree: "care" as const, name: "Beg", level: 10, train: 0, blurb: "A small heal. The eyes do the work." },
-  { id: "feast", tree: "care" as const, name: "Feast", level: 20, train: 1, blurb: "Heals more when hunger is high." },
-  { id: "hype", tree: "care" as const, name: "Hype", level: 30, train: 2, blurb: "A short, louder swing." },
-]
-
-export const rivals = [
-  { id: "pebble", name: "Pebble", line: "The studio bell. Adult, round, already in." },
-  { id: "soot", name: "Soot", line: "Async loadout. Carries the pixel hammer." },
-  { id: "wick", name: "Wick", line: "Prime. Collar on. Does not rush." },
-]
-
-export const pebble: { stage: Stage; mood: number; stats: Stats; genes: Genes } = {
-  stage: "tuffie",
-  mood: 82,
-  stats: { str: 8, agi: 7, vit: 9, foc: 6, cha: 8, lck: 5 },
-  genes: {
-    body: "round",
-    furLength: "fluff",
-    furPrimary: "#e4b15a",
-    furSecondary: "#1a120c",
-    pattern: "belly",
-    eyeShape: "round",
-    eyeColor: "#1a120c",
-    mouth: "line",
-    earTuft: "two",
-  },
-}
-
-export const creditPacks = [
-  { sku: "pouch", name: "Pouch", sek: 29, credits: 50 },
-  { sku: "tin", name: "Tin", sek: 79, credits: 150 },
-  { sku: "crate", name: "Crate", sek: 179, credits: 400 },
-]
-
-export function passProducts() {
-  return [
-    ...entries.map((entry) => ({
-      sku: `pass-${entry.id}`,
-      name: `${entry.title} Early Access`,
-      sek: 89,
-      scope: entry.id,
-    })),
-    { sku: "pass-studio", name: "Studio pass", sek: 199, scope: "studio" },
-  ]
-}
-
-export function productBySku(sku: string) {
-  const pack = creditPacks.find((item) => item.sku === sku)
-  if (pack) return { sku, name: pack.name, sek: pack.sek, kind: "credits" as const, credits: pack.credits, scope: "" }
-  const pass = passProducts().find((item) => item.sku === sku)
-  if (pass) return { sku, name: pass.name, sek: pass.sek, kind: "pass" as const, credits: 500, scope: pass.scope }
-  return null
-}
-
-function bark(tag: string, texts: string[]) {
-  return texts.map((text, index) => ({ id: `${tag}-${index}`, tag, text }))
-}
-
-export const barks = [
-  ...bark("default", ["Here.", "What now?", "Gold light."]),
-  ...bark("egg", ["Tap. Tap.", "Warm?", "Not yet."]),
-  ...bark("hatch_soon", ["The shell ticks!", "Soon?", "Hold still!"]),
-  ...bark("hunger_low", ["Food.", "The spoon?", "Belly says no."]),
-  ...bark("mood_low", ["Hmph.", "Not today.", "Come closer?"]),
-  ...bark("level_up", ["Again!", "Taller?", "That counted!"]),
-  ...bark("game_waterdrop", ["Drip.", "The lake?", "Wet gold."]),
-  ...bark("game_hnt", ["Father and son!", "Hit!", "Invoice?"]),
-  ...bark("game_unremembered", ["Pixel dark.", "A sword?", "I forget."]),
-  ...bark("idle", ["Zzz.", "Still here.", "Blink."]),
-  ...bark("shop", ["Shiny.", "Not a box.", "Point at it."]),
-  ...bark("roadmap", ["Next?", "Dates.", "Then that."]),
-  ...bark("wall", ["Say it.", "Short!", "They can read."]),
-  ...bark("breed_ready", ["Both say yes?", "Not alone.", "Three days."]),
-  ...bark("energy_empty", ["Tomorrow.", "No more fights.", "Sleep it off."]),
-  ...bark("win", ["Yes!", "Again?", "Mud on them."]),
-  ...bark("loss", ["Ow.", "Again tomorrow?", "Gear stays."]),
-  ...bark("feed", ["More.", "Good.", "Crunch."]),
-  ...bark("pet", ["Again!", "Soft.", "Stay."]),
-]
-
-export const badgeInfo: Record<string, string> = {
-  hatch: "First hatch",
-  win: "First win",
-  wish3: "Three wishlists",
-  scout: "Scout",
-  supporter: "Supporter",
-  prime: "Prime",
-  breed: "First breed",
-  live: "First live win",
-  streak: "Seven-day streak",
-}
-
-export const gameIds = entries.map((entry) => entry.id)

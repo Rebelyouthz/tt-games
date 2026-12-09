@@ -1,7 +1,8 @@
 "use client"
 
+import { watched } from "@/lib/fan"
 import { useMotionPaused } from "@/lib/motion"
-import { cn } from "@/components/ui"
+import { cn } from "@/lib/cn"
 import { useEffect, useRef, useState } from "react"
 
 // AV1 (10-bit) first, H.264 fallback. Browsers without a hardware AV1 decoder
@@ -131,7 +132,14 @@ export function Film({
           <VideoSources base={base} />
         </video>
       ) : (
-        <button type="button" data-cursor="Play" onClick={() => setOn(true)} className="absolute inset-0 block h-full w-full cursor-pointer text-left" aria-label={`Play ${title}`}>
+        <button
+          type="button"
+          data-cursor="Play"
+          onClick={() => {
+            setOn(true)
+            watched(base, title)
+          }}
+          className="absolute inset-0 block h-full w-full cursor-pointer text-left" aria-label={`Play ${title}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={poster ?? `${base}.webp`} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-[var(--ease-out)] group-hover:scale-[1.03]" />
           <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
@@ -167,7 +175,14 @@ export function YouTube({ id, title, date }: { id: string; title: string; date: 
             allowFullScreen
           />
         ) : (
-          <button type="button" data-cursor="Play" className="absolute inset-0 cursor-pointer" onClick={() => setOn(true)} aria-label={`Play on YouTube: ${title}`}>
+          <button
+            type="button"
+            data-cursor="Play"
+            className="absolute inset-0 cursor-pointer"
+            onClick={() => {
+              setOn(true)
+              watched(`yt:${id}`, title)
+            }} aria-label={`Play on YouTube: ${title}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`/media/waterdrop/yt/${id}.webp`} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-85 transition duration-700 group-hover:scale-[1.04] group-hover:opacity-100" />
             <span className="absolute inset-0 grid place-items-center">

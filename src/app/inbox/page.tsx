@@ -1,22 +1,23 @@
-"use client"
+import { MoltenText } from "@/components/fx"
+import { Inbox } from "@/components/inbox"
+import type { Metadata } from "next"
 
-import { useStudio } from "@/components/studio"
-import Link from "next/link"
+export const metadata: Metadata = { title: "Inbox", description: "Letters from TimmieTooth Games: what shipped and what is next." }
 
 export default function Page() {
-  const { profile, readInbox } = useStudio()
-  if (!profile) return <p className="plate p-6">The inbox opens with an account. <Link href="/login">Sit down</Link></p>
   return (
-    <div className="space-y-4">
-      <h1 className="text-5xl">Inbox</h1>
-      <p className="text-sm text-muted">Welcome notes and studio updates land here. Mail to other people’s addresses waits on a domain.</p>
-      {profile.inbox.map((item) => (
-        <article key={item.id} className="plate p-4" onClick={() => readInbox(item.id)}>
-          <h2 className="text-xl">{item.title}</h2>
-          <p className="mt-2 text-sm">{item.body}</p>
-          {!item.read ? <p className="mt-1 text-xs text-gold">New</p> : null}
-        </article>
-      ))}
+    <div className="wrap pt-[calc(var(--header-h)+4rem)] pb-24">
+      <header className="mb-14 max-w-3xl">
+        <p className="kicker">Inbox</p>
+        <h1 className="title-xl mt-5">
+          <MoltenText text="Studio" />{" "}
+          <span className="italic-serif text-gold">
+            <MoltenText text="letters" />
+          </span>
+        </h1>
+        <p className="lede mt-6 text-muted">What shipped, what is next, and the odd thing that went wrong. A new letter lands here with every update.</p>
+      </header>
+      <Inbox />
     </div>
   )
 }

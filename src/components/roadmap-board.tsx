@@ -1,11 +1,10 @@
 "use client"
 
 import { PlanSteps } from "@/components/plan-steps"
-import { useStudio } from "@/components/studio"
-import { entries, mergeRoadmap, plans, prettyDate } from "@/data/catalog"
+import { entries, plans, roadmapSeed } from "@/data/catalog"
+import { prettyDate } from "@/lib/dates"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { useEffect } from "react"
 
 const filters = [
   { id: "all", label: "Everything", ids: null },
@@ -23,17 +22,12 @@ const linkFor = (gameId: string) => {
 }
 
 export function RoadmapBoard() {
-  const { root, readRoadmap } = useStudio()
   const params = useSearchParams()
   const router = useRouter()
   const path = usePathname()
-  useEffect(() => {
-    readRoadmap()
-  }, [readRoadmap])
-
   const current = filters.find((f) => f.id === params.get("game")) ?? filters[0]
   const ids: readonly string[] | null = current.ids
-  const rows = mergeRoadmap(root.desk.roadmap).filter((row) => !ids || ids.includes(row.gameId))
+  const rows = roadmapSeed.filter((row) => !ids || ids.includes(row.gameId))
   const shownPlans = plans.filter((p) => !ids || ids.includes(p.gameId))
 
   // Group by year-month for the timeline.
@@ -112,7 +106,7 @@ export function RoadmapBoard() {
           {shownPlans.map((plan) => {
             const game = entries.find((e) => e.id === plan.gameId)
             return (
-              <section key={plan.gameId} className="plate p-6 md:p-8" aria-label={plan.title}>
+              <section key={plan.gameId} className="panel p-6 md:p-8" aria-label={plan.title}>
                 <p className="kicker" style={{ color: game?.accent }}>
                   {plan.title}
                 </p>

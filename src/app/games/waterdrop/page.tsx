@@ -1,6 +1,6 @@
 import { MoltenText } from "@/components/fx"
 import { CommitChart } from "@/components/commit-chart"
-import { EntryActions, VisitTracker } from "@/components/entry-actions"
+import { GameActions, VisitTracker } from "@/components/game-actions"
 import { EraNav } from "@/components/era-nav"
 import { Gallery } from "@/components/gallery"
 import { LoopVideo, YouTube } from "@/components/media"
@@ -91,7 +91,7 @@ function media(era: Era): ReactNode {
     case "v4": {
       const plan = plans.find((p) => p.gameId === "v4")
       return plan ? (
-        <div className="plate p-6 md:p-8">
+        <div className="panel p-6 md:p-8">
           <p className="kicker">Thirteen phases</p>
           <PlanSteps plan={plan} accent="var(--water)" />
         </div>
@@ -245,7 +245,7 @@ export default function Page() {
                   {edition ? (
                     <div className="border-t border-[var(--line)] pt-6">
                       <p className="kicker mb-4 text-dim">{edition.title} · {edition.statusLabel}</p>
-                      <EntryActions id={edition.id} repo={null} back={`/games/waterdrop#${era.anchor}`} />
+                      <GameActions id={edition.id} />
                     </div>
                   ) : null}
                 </div>

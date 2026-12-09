@@ -2,7 +2,7 @@
 
 import { Film } from "@/components/media"
 import { crate } from "@/data/comic"
-import { cn } from "@/components/ui"
+import { cn } from "@/lib/cn"
 import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
 

@@ -1,5 +1,4 @@
 import { apps } from "@/data/shelf"
-import { AppMark } from "@/components/app-mark"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -24,7 +23,6 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         ← All applications
       </Link>
       <header className="mt-8 flex items-center gap-5">
-        <AppMark className="w-14" />
         <h1 className="title-lg">{app.title}</h1>
       </header>
       <dl className="mt-10 grid grid-cols-[8rem_1fr] gap-y-3 border-y border-[var(--line)] py-6 text-sm">
