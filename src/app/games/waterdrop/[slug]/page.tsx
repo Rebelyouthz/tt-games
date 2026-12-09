@@ -1,22 +1,15 @@
-import { editions, getEntry } from "@/data/catalog";
-import { GameView } from "@/components/game-view";
-import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { eras } from "@/data/waterdrop"
+import { permanentRedirect } from "next/navigation"
+
+// Every Waterdrop edition now lives on one page; old edition URLs jump to their chapter.
+const anchor: Record<string, string> = Object.fromEntries(eras.filter((e) => e.edition).map((e) => [e.edition!, e.anchor]))
+anchor.space = "pixi"
 
 export function generateStaticParams() {
-  return [...editions().map((entry) => ({ slug: entry.id })), { slug: "space" }];
-}
-
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const { slug } = await params;
-  const entry = getEntry(slug);
-  return { title: entry?.title ?? "Edition" };
+  return Object.keys(anchor).map((slug) => ({ slug }))
 }
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  if (slug === "space") redirect("/games/waterdrop/core");
-  const entry = getEntry(slug);
-  if (!entry?.series) notFound();
-  return <GameView id={entry.id} />;
+  const { slug } = await params
+  permanentRedirect(`/games/waterdrop${anchor[slug] ? `#${anchor[slug]}` : ""}`)
 }
