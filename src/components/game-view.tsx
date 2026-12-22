@@ -1,3 +1,4 @@
+import { HiddenGem } from "@/components/gem"
 import { MoltenText } from "@/components/fx"
 import { GameActions, HeroActions, RoadmapRows, StickyCta, VisitTracker } from "@/components/game-actions"
 import { LoopVideo } from "@/components/media"
@@ -56,13 +57,13 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
           </h1>
           <p className="italic-serif reveal mt-6 max-w-[30ch] text-[length:var(--step-2)] leading-tight text-paper/90">{entry.tagline}</p>
           <ul className="mt-8 flex flex-wrap gap-2">
-            <li className={`chip bg-black/40 backdrop-blur status-${entry.status}`}>
+            <li className={`chip bg-black/60 status-${entry.status}`}>
               <span className="dot" />
               {entry.statusLabel}
             </li>
-            <li className="chip bg-black/40 backdrop-blur">{entry.genre}</li>
-            <li className="chip bg-black/40 backdrop-blur">{entry.engine}</li>
-            <li className="chip bg-black/40 backdrop-blur">Updated {prettyDate(entry.updated)}</li>
+            <li className="chip bg-black/60">{entry.genre}</li>
+            <li className="chip bg-black/60">{entry.engine}</li>
+            <li className="chip bg-black/60">Updated {prettyDate(entry.updated)}</li>
           </ul>
           <HeroActions id={id} play={pitch?.alpha} more={pitch?.trailer ? { href: "#trailer", label: "Watch the trailer" } : undefined} />
         </div>
@@ -93,6 +94,11 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
               <dt className="kicker text-[0.7rem] text-dim">Language</dt>
               <dd className="text-sm">{entry.language}</dd>
             </div>
+            {id === "hnt" ? (
+              <div className="flex justify-end bg-[var(--bg)]">
+                <HiddenGem game={id} />
+              </div>
+            ) : null}
           </dl>
         </div>
       </section>
@@ -106,6 +112,7 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
               <h2 id="story" className="title-md mt-5">
                 What <span className="italic-serif" style={{ color: entry.accent }}>happens</span>
               </h2>
+              {id === "unremembered" ? <HiddenGem game={id} className="mt-6 ml-24" /> : null}
             </div>
             <ol className="space-y-12">
               {entry.story.map((paragraph, i) => (
@@ -135,10 +142,17 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
             </h2>
             {plan ? <p className="mt-6 text-muted">{plan.caption}</p> : null}
             {plan ? <PlanSteps plan={plan} accent={entry.accent} /> : null}
+            {id === "zero-point" ? <HiddenGem game={id} className="mt-8 ml-40" /> : null}
           </div>
           <RoadmapRows gameIds={[id]} accent={entry.accent} />
         </div>
       </section>
+
+      {id === "abyssal-slime" || id === "overlev" ? (
+        <div className="wrap flex justify-end pb-6">
+          <HiddenGem game={id} />
+        </div>
+      ) : null}
 
       {/* Next */}
       <Link href={next.series ? "/games/waterdrop" : `/games/${next.id}`} className="group relative isolate block overflow-hidden border-t border-[var(--line)]">
@@ -149,7 +163,7 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
         <div className="wrap flex flex-wrap items-end justify-between gap-6 py-20 md:py-28">
           <div>
             <p className="kicker">Next world</p>
-            <p className="title-lg mt-4 transition-transform duration-700 group-hover:translate-x-3">{next.title}</p>
+            <p className="display title-lg mt-4 transition-transform duration-700 group-hover:translate-x-3">{next.title}</p>
           </div>
           <span className="btn">
             Enter <span className="arrow" aria-hidden>→</span>

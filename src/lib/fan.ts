@@ -3,9 +3,10 @@
 /**
  * The visitor's side of the site: their account, their Tuffie, what they follow and what they
  * have read. One small external store (useSyncExternalStore) saved to localStorage and kept in
- * step across tabs. Built so a hosted backend can sit behind the same actions later.
+ * step across tabs. When someone signs in, src/lib/cloud.ts keeps a copy of the same state.
  */
 
+import { dishes, errands, needs, owns, rooms, wardrobe, type Need, type Slot } from "@/data/tuffie"
 import { useSyncExternalStore } from "react"
 
 export type TuffieColor = "gold" | "blood" | "water" | "moss" | "ember"
@@ -24,10 +25,34 @@ export type FanState = {
   claimed: Record<string, string>
   letters: string[]
   log: Reward[]
+  /** What the den shop takes. Earned together with xp, so it never costs growth. */
+  sparks: number
+  /** The four needs as they were at `at`; careNow() works out where they are since. */
+  care: Record<Need, number> & { at: number; asleep: boolean }
+  owned: string[]
+  wear: Partial<Record<Slot, string>>
+  room: string
+  /** Hidden gems found, by game. */
+  gems: string[]
+  streak: { days: number; best: number; last: string }
+  day: { date: string; counts: Record<string, number>; pages: string[] }
+  /** Most drops caught in one round of Gold Rain. */
+  best: number
 }
 
 const KEY = "tt-fan-v1"
-const empty: FanState = { v: 1, account: null, xp: 0, wishlist: [], likes: [], claimed: {}, letters: [], log: [] }
+const empty: FanState = {
+  v: 1, account: null, xp: 0, wishlist: [], likes: [], claimed: {}, letters: [], log: [],
+  sparks: 0,
+  care: { food: 70, joy: 70, shine: 55, rest: 80, at: 0, asleep: false },
+  owned: [],
+  wear: {},
+  room: "forge",
+  gems: [],
+  streak: { days: 0, best: 0, last: "" },
+  day: { date: "", counts: {}, pages: [] },
+  best: 0,
+}
 
 export const stages: { id: Stage; name: string; at: number; line: string }[] = [
   { id: "egg", name: "Egg", at: 0, line: "Warm in the forge. It grows while you follow the games." },
@@ -52,7 +77,10 @@ export const rules = [
   { id: "watch", text: "Watch a trailer or film", xp: 15, how: "once per film" },
   { id: "visit", text: "Visit a game page", xp: 5, how: "each game, once a day" },
   { id: "letter", text: "Read a studio letter", xp: 8, how: "once per letter" },
+  { id: "gem", text: "Find a hidden gem", xp: 30, how: "one on every game page" },
   { id: "feed", text: "Feed your Tuffie", xp: 12, how: "once a day" },
+  { id: "polish", text: "Polish it until it shines", xp: 8, how: "once a day" },
+  { id: "rain", text: "Play Gold Rain", xp: 1, how: "per two drops, up to 60 a day" },
   { id: "pet", text: "Pet your Tuffie", xp: 2, how: "up to five times a day" },
 ] as const
 
@@ -118,7 +146,7 @@ export function onReward(fn: (r: Reward) => void) {
 
 /* ───────────── derived ───────────── */
 
-const today = () => new Date().toISOString().slice(0, 10)
+export const today = () => new Date().toISOString().slice(0, 10)
 
 export function stageOf(s: FanState) {
   if (!s.account) return { stage: stages[0], next: stages[1], progress: Math.min(1, s.xp / stages[1].at) }
@@ -130,7 +158,58 @@ export function stageOf(s: FanState) {
   return { stage, next, progress }
 }
 
+/** Where the needs are at `now`: they run down on their own, and rest comes back asleep. */
+export function careNow(s: FanState, now: number) {
+  const { care } = s
+  const hours = care.at ? Math.max(0, (now - care.at) / 36e5) : 0
+  const out = { ...care }
+  for (const n of needs) {
+    const rate = 100 / n.lasts
+    const change = care.asleep ? (n.id === "rest" ? 50 : -rate / 3) : -rate
+    out[n.id] = Math.max(0, Math.min(100, care[n.id] + change * hours))
+  }
+  return out
+}
+
+export type Mood = "idle" | "happy" | "sleep" | "sad"
+export function moodOf(care: FanState["care"]): Mood {
+  if (care.asleep) return "sleep"
+  return needs.some((n) => care[n.id] < 20) ? "sad" : "idle"
+}
+
+/** The clock for things that drift. Moves twice a minute, so a page left open stays true. */
+let clockAt = 0
+const clockListeners = new Set<() => void>()
+let clockTimer = 0
+export function useClock() {
+  return useSyncExternalStore(
+    (fn) => {
+      clockListeners.add(fn)
+      if (!clockTimer) clockTimer = window.setInterval(tick, 30_000)
+      return () => {
+        clockListeners.delete(fn)
+        if (clockListeners.size) return
+        window.clearInterval(clockTimer)
+        clockTimer = 0
+      }
+    },
+    () => (clockAt ||= Date.now()),
+    () => 0,
+  )
+}
+function tick() {
+  clockAt = Date.now()
+  clockListeners.forEach((fn) => fn())
+}
+
 /* ───────────── actions ───────────── */
+
+/** Add xp and sparks, write it in the log and let the corner Tuffie jump. */
+function pay(xp: number, text: string, claimed = state.claimed) {
+  const reward = { at: Date.now(), xp, text }
+  commit({ ...state, xp: state.xp + xp, sparks: state.sparks + xp, claimed, log: [reward, ...state.log].slice(0, 14) })
+  rewardListeners.forEach((fn) => fn(reward))
+}
 
 /** Give xp once for `key` (or once per day when `daily`). Returns whether it was given. */
 function award(key: string, xp: number, text: string, opts: { daily?: boolean; limit?: number } = {}) {
@@ -149,16 +228,15 @@ function award(key: string, xp: number, text: string, opts: { daily?: boolean; l
     if (claimed[key]) return false
     claimed[key] = day
   }
-  const reward = { at: Date.now(), xp, text }
-  commit({ ...state, xp: state.xp + xp, claimed, log: [reward, ...state.log].slice(0, 14) })
-  rewardListeners.forEach((fn) => fn(reward))
+  pay(xp, text, claimed)
   return true
 }
 
 export function hatch(name: string, tuffie: string, color: TuffieColor) {
   load()
-  commit({ ...state, account: { name: name.trim().slice(0, 32), tuffie: tuffie.trim().slice(0, 24) || "Tuffie", color, since: Date.now() } })
-  award("hatch", 15, `${tuffie.trim() || "Tuffie"} hatched`)
+  commit({ ...state, care: { ...empty.care, at: Date.now() }, account: { name: name.trim().slice(0, 32), tuffie: tuffie.trim().slice(0, 24) || "Tuffie", color, since: Date.now() } })
+  award("hatch", 40, `${tuffie.trim() || "Tuffie"} hatched`)
+  checkIn()
 }
 
 export function recolor(color: TuffieColor) {
@@ -185,10 +263,169 @@ export function toggleLike(id: string, title: string) {
   if (!on) award(`like:${id}`, 10, `Liked ${title}`)
 }
 
-export const visit = (id: string, title: string) => award(`visit:${id}`, 5, `Visited ${title}`, { daily: true })
-export const watched = (id: string, title: string) => award(`watch:${id}`, 15, `Watched ${title}`)
-export const feed = () => award("feed", 12, "Fed your Tuffie", { daily: true })
-export const pet = () => award("pet", 2, "Petted your Tuffie", { limit: 5 })
+export function visit(id: string, title: string) {
+  award(`visit:${id}`, 5, `Visited ${title}`, { daily: true })
+  fresh()
+  // The Waterdrop page counts a visit for every edition on it, but it is one page.
+  const page = location.pathname
+  if (!state.day.pages.includes(page)) {
+    commit({ ...state, day: { ...state.day, pages: [...state.day.pages, page] } })
+    count("pages")
+  }
+}
+export function watched(id: string, title: string) {
+  award(`watch:${id}`, 15, `Watched ${title}`)
+  count("watch")
+}
+
+/* ───────────── days: the run of visits and the three errands ───────────── */
+
+/** Start a clean page for today, and drop yesterday's counters. */
+function fresh() {
+  load()
+  const date = today()
+  if (state.day.date === date) return
+  const claimed = Object.fromEntries(Object.entries(state.claimed).filter(([k]) => !/:\d{4}-\d\d-\d\d$/.test(k)))
+  commit({ ...state, claimed, day: { date, counts: {}, pages: [] } })
+}
+
+/** Count towards today's errands and pay the ones that are done. */
+function count(id: string, n = 1) {
+  fresh()
+  const was = state.day.counts[id] ?? 0
+  commit({ ...state, day: { ...state.day, counts: { ...state.day.counts, [id]: was + n } } })
+  if (!state.account) return
+  const e = errands(state.day.date).find((x) => x.id === id)
+  if (e && was < e.need && was + n >= e.need) pay(e.pay, `Errand done: ${e.text.toLowerCase()}`)
+}
+
+/** Once per visit: keeps the run of days going. A missed day starts it over; the best is kept. */
+export function checkIn() {
+  fresh()
+  const { streak } = state
+  const date = today()
+  if (!state.account || streak.last === date) return
+  const days = streak.last === new Date(Date.now() - 864e5).toISOString().slice(0, 10) ? streak.days + 1 : 1
+  commit({ ...state, streak: { days, best: Math.max(streak.best, days), last: date } })
+  if (days > 1) pay(Math.min(5 + days, 20), `Day ${days} in a row`)
+}
+
+/* ───────────── care ───────────── */
+
+function tend(change: Partial<Record<Need, number>>, asleep = false) {
+  load()
+  const care = careNow(state, Date.now())
+  for (const n of needs) care[n.id] = Math.min(100, care[n.id] + (change[n.id] ?? 0))
+  commit({ ...state, care: { ...care, at: Date.now(), asleep } })
+  tick()
+}
+
+/** Returns what went wrong, or null. */
+export function feed(id: string) {
+  load()
+  const dish = dishes.find((d) => d.id === id)
+  if (!dish) return "That is not on the menu."
+  if (careNow(state, Date.now()).food > 94) return "Full to the brim. Try again later."
+  if (state.sparks < dish.price) return `That takes ${dish.price} sparks.`
+  if (dish.price) commit({ ...state, sparks: state.sparks - dish.price })
+  tend({ food: dish.food, joy: dish.joy })
+  award("feed", 12, "Fed your Tuffie", { daily: true })
+  count("feed")
+  return null
+}
+export function pet() {
+  tend({ joy: 4 })
+  count("pet")
+  return award("pet", 2, "Petted your Tuffie", { limit: 5 })
+}
+/** One rub of the cloth. Returns true on the one that finishes the job. */
+export function polish(amount: number) {
+  load()
+  const before = careNow(state, Date.now()).shine
+  if (before > 96) return false
+  tend({ shine: amount })
+  if (before + amount < 100) return false
+  award("polish", 8, "Polished until it shone", { daily: true })
+  count("polish")
+  return true
+}
+export function sleep(on: boolean) {
+  tend({}, on)
+}
+
+/** A finished round of Gold Rain. Pays half a point per drop, sixty a day at most. */
+export function rained(caught: number) {
+  fresh()
+  const record = caught > state.best
+  if (record) commit({ ...state, best: caught })
+  tend({ joy: 18 + Math.min(40, caught), rest: -6, shine: -8 })
+  const used = state.day.counts.rainpay ?? 0
+  const xp = Math.min(60 - used, Math.floor(caught / 2))
+  if (xp > 0) {
+    commit({ ...state, day: { ...state.day, counts: { ...state.day.counts, rainpay: used + xp } } })
+    pay(xp, `Caught ${caught} drops in Gold Rain`)
+  }
+  count("catch", caught)
+  count("play")
+  return { record, xp: Math.max(0, xp) }
+}
+
+/* ───────────── things ───────────── */
+
+export function buy(id: string) {
+  load()
+  const thing = wardrobe.find((w) => w.id === id) ?? rooms.find((r) => r.id === id)
+  if (!thing?.price || state.owned.includes(id) || state.sparks < thing.price) return false
+  commit({ ...state, sparks: state.sparks - thing.price, owned: [...state.owned, id] })
+  return true
+}
+export function putOn(id: string) {
+  load()
+  const w = wardrobe.find((x) => x.id === id)
+  if (!w || !owns(state, w)) return
+  commit({ ...state, wear: { ...state.wear, [w.slot]: state.wear[w.slot] === id ? undefined : id } })
+}
+export function moveTo(id: string) {
+  load()
+  const room = rooms.find((r) => r.id === id)
+  if (room && (!room.price || state.owned.includes(id))) commit({ ...state, room: id })
+}
+export function findGem(game: string, title: string) {
+  load()
+  if (state.gems.includes(game)) return
+  commit({ ...state, gems: [...state.gems, game] })
+  award(`gem:${game}`, 30, `Found the gem in ${title}`)
+}
+
+/* ───────────── the copy that follows an account ───────────── */
+
+export const exportFan = () => {
+  load()
+  return state
+}
+export const onFan = subscribe
+
+/** Bring in the copy an account has: whoever grew further leads, and nothing found is lost. */
+export function adopt(other: unknown) {
+  load()
+  const o = other as FanState | null
+  if (!o || o.v !== 1 || typeof o.xp !== "number") return
+  const theirs = { ...empty, ...o }
+  const [lead, rest] = theirs.account && (!state.account || theirs.xp >= state.xp) ? [theirs, state] : [state, theirs]
+  const both = (k: "wishlist" | "likes" | "letters" | "owned" | "gems") => [...new Set([...lead[k], ...rest[k]])]
+  commit({
+    ...lead,
+    account: lead.account ?? rest.account,
+    wishlist: both("wishlist"),
+    likes: both("likes"),
+    letters: both("letters"),
+    owned: both("owned"),
+    gems: both("gems"),
+    claimed: { ...rest.claimed, ...lead.claimed },
+    best: Math.max(lead.best, rest.best),
+    streak: lead.streak.last >= rest.streak.last ? { ...lead.streak, best: Math.max(lead.streak.best, rest.streak.best) } : rest.streak,
+  })
+}
 
 export function readLetter(id: string, title: string) {
   load()

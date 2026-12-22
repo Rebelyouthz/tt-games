@@ -100,8 +100,10 @@ export const pitches: Pitch[] = [
     features: [
       { chapter: "fight", title: "Bounce, shoot, keep falling", text: "Land on enemies to bounce off them, chain the hits, and never stop: the ceiling follows you down." },
       { chapter: "cards", title: "Mutate on the way", text: "Every level offers three mutations. A plasma injector, a thicker membrane, a rubber core." },
-      { chapter: "zones", title: "Six zones, six bosses", text: "Mine, frost, acid, magma, crystal, core. Each has its own ground and its own thing at the bottom." },
+      { chapter: "zones", title: "Choose your shaft", text: "Mine, frost, acid, magma, crystal, core. The way down splits, and only one side pays." },
+      { chapter: "loot", title: "Trade in the dark", text: "Merchants, vaults and heavy chests, if you can afford to stop falling." },
       { chapter: "lab", title: "A lab to come back to", text: "Seven buildings, a ripperdoc, an armory, five species of slime and a tree of genes." },
+      { chapter: "boss", title: "Six arenas", text: "Every zone keeps something at the bottom, and it has the room to itself." },
     ],
     grow: [
       { title: "Mutations", text: "Three cards a level, for as long as the dive lasts." },

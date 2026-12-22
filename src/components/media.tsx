@@ -145,7 +145,7 @@ export function Film({
           <img src={asset(poster ?? `${base}.webp`)} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-[var(--ease-out)] group-hover:scale-[1.03]" />
           <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
           <span className="absolute inset-0 grid place-items-center">
-            <span className="grid size-14 place-items-center rounded-full border border-[var(--line-strong)] bg-black/40 backdrop-blur-md transition-all duration-500 group-hover:scale-110 group-hover:border-gold group-hover:bg-gold sm:size-20 md:size-28">
+            <span className="grid size-14 place-items-center rounded-full border border-[var(--line-strong)] bg-black/60 transition-all duration-500 group-hover:scale-110 group-hover:border-gold group-hover:bg-gold sm:size-20 md:size-28">
               <svg viewBox="0 0 24 24" className="ml-1 size-5 fill-paper transition-colors group-hover:fill-[var(--bg-sunk)] sm:size-7 md:size-9" aria-hidden>
                 <path d="M7 4.5v15l12-7.5z" />
               </svg>

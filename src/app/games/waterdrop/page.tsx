@@ -1,5 +1,6 @@
 import { MoltenText } from "@/components/fx"
 import { CommitChart } from "@/components/commit-chart"
+import { HiddenGem } from "@/components/gem"
 import { GameActions, HeroActions, StickyCta, VisitTracker } from "@/components/game-actions"
 import { Rail } from "@/components/rail"
 import { LoopVideo, YouTube } from "@/components/media"
@@ -108,7 +109,6 @@ export default function Page() {
   return (
     <div className="[--accent:var(--water)]">
       <VisitTracker ids={editionIds} />
-      <div className="progress" aria-hidden />
 
       {/* Hero */}
       <header data-hero className="relative isolate overflow-hidden pt-[calc(var(--header-h)+3rem)] pb-16">
@@ -171,6 +171,7 @@ export default function Page() {
                       </div>
                     ) : null}
                   </dl>
+                  {i === 1 ? <HiddenGem game="waterdrop" className="mt-6" /> : null}
                 </aside>
                 <div className="min-w-0 space-y-10">
                   <div className="space-y-6">

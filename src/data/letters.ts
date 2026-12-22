@@ -15,6 +15,18 @@ export type Letter = {
 
 export const letters: Letter[] = [
   {
+    id: "tuffie-moves-in",
+    date: "2026-12-22",
+    title: "Your Tuffie has moved in",
+    teaser: "It eats, it sulks, it wears hats. And there are six gems hidden on the site.",
+    body: [
+      "Your Tuffie has a room now. Feed it, rub the soot off, put it to bed, and play Gold Rain with it when it is bored. Nothing bad happens if you stay away. It only looks at you.",
+      "Every game page hides one red gem from the TT mark. Visit the page, watch the trailer and find the gem, and the game gives your Tuffie something to wear.",
+      "Zero Point: Recalled and Abyssal Slime have new trailers, filmed in the versions of this week. They stand in a rack on the front page. Pull one out.",
+    ],
+    link: { href: "/tuffie", label: "Go home to it" },
+  },
+  {
     id: "two-more-worlds",
     date: "2026-12-22",
     title: "Two more worlds, and a locked door",

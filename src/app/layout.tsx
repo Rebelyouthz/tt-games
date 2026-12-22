@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: { default: "TT Games — TimmieTooth Games", template: "%s — TT Games" },
   description:
-    "TimmieTooth Games: Unremembered, HnT, the Waterdrop Survivor series and Överlev. Trailers, captures, roadmaps and every build from the first to the latest.",
+    "TimmieTooth Games: Zero Point: Recalled, Abyssal Slime, Unremembered, Waterdrop Survivor, HnT and Överlev. Trailers, roadmaps, alpha access and a Tuffie of your own.",
   openGraph: {
     title: "TT Games — TimmieTooth Games",
     description: "Forgotten heroes, furious families and one very small drop.",

@@ -41,7 +41,7 @@ export function RoadmapBoard() {
 
   return (
     <>
-      <div className="wrap sticky top-[var(--header-h)] z-20 -mx-0 mb-12 border-y border-[var(--line)] bg-[oklch(0.12_0.006_60/.86)] py-3 backdrop-blur-md">
+      <div className="wrap sticky top-[var(--header-h)] z-20 -mx-0 mb-12 border-y border-[var(--line)] bg-[oklch(0.12_0.006_60/.86)] py-3">
         <ul className="flex gap-2 overflow-x-auto [scrollbar-width:none]" aria-label="Filter by game">
           {filters.map((f) => (
             <li key={f.id}>

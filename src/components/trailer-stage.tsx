@@ -73,7 +73,7 @@ export function TrailerStage({ pitch, accent, title }: { pitch: Pitch; accent: s
               <img src={asset(`${base}.webp`)} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-[var(--ease-out)] group-hover:scale-[1.03]" />
               <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent" />
               <span className="absolute inset-0 grid place-items-center">
-                <span className="grid size-16 place-items-center rounded-full border border-[var(--line-strong)] bg-black/45 backdrop-blur-md transition-all duration-500 group-hover:scale-110 group-hover:border-[var(--accent)] sm:size-24 md:size-28">
+                <span className="grid size-16 place-items-center rounded-full border border-[var(--line-strong)] bg-black/60 transition-all duration-500 group-hover:scale-110 group-hover:border-[var(--accent)] sm:size-24 md:size-28">
                   <svg viewBox="0 0 24 24" className="ml-1 size-6 fill-paper sm:size-8" aria-hidden>
                     <path d="M7 4.5v15l12-7.5z" />
                   </svg>

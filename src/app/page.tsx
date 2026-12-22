@@ -1,7 +1,8 @@
 import { Deck } from "@/components/deck"
-import { Film } from "@/components/media"
+import { Rack } from "@/components/rack"
+import { TuffieArt } from "@/components/tuffie"
 import { getEntry, roadmapSeed } from "@/data/catalog"
-import { gameTrailers, studioFilm } from "@/data/films"
+import { rack } from "@/data/films"
 import { eras, stats } from "@/data/waterdrop"
 import { prettyDate } from "@/lib/dates"
 import type { Metadata } from "next"
@@ -12,25 +13,41 @@ export const metadata: Metadata = { title: { absolute: "TT Games — TimmieTooth
 
 export default function Page() {
   const latest = roadmapSeed.filter((row) => row.date).slice(0, 3)
-  const lead = studioFilm.ready ? { ...studioFilm, hook: "All six games in one cut." } : gameTrailers[0]
   return (
     <>
       <Deck />
 
-      {/* ───── Trailer ───── */}
+      {/* ───── Trailers ───── */}
       <section id="reel" className="section" aria-labelledby="reel-title">
-        <div className="wrap">
-          <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-            <h2 id="reel-title" className="title-md">
-              Cut from <span className="italic-serif text-gold">real captures</span>
-            </h2>
-            <Link href="/reel" className="btn">
-              All trailers <span className="arrow" aria-hidden>→</span>
-            </Link>
-          </div>
-          <div className="reveal-clip">
-            <Film base={lead.base} title={lead.title} meta={`${lead.length} · with sound`} />
-          </div>
+        <div className="wrap max-w-[78rem]">
+          <h2 id="reel-title" className="title-md mb-6">
+            Pull a <span className="italic-serif text-gold">trailer</span>
+          </h2>
+          <Rack films={rack} />
+        </div>
+      </section>
+
+      {/* ───── The den and the wall ───── */}
+      <section className="section pt-0" aria-label="Your Tuffie and the wall">
+        <div className="doors">
+          <Link href="/tuffie" className="door-way" style={{ ["--tone" as string]: "oklch(0.24 0.06 40)" }}>
+            <TuffieArt stage="molten" wear={{ head: "tophat", neck: "scarf" }} />
+            <span>
+              <span className="display title-md">Raise a Tuffie</span>
+              <span className="max-w-[34ch] text-muted">Feed it, polish it, play Gold Rain with it. Six gems are hidden on the game pages, and it wants them all.</span>
+            </span>
+          </Link>
+          <Link href="/wall" className="door-way" style={{ ["--tone" as string]: "oklch(0.2 0.015 65)" }}>
+            <span className="door-notes" aria-hidden>
+              {["#7fd4ff", "#ffc46b", "#7dffb0"].map((c, i) => (
+                <i key={c} style={{ ["--c" as string]: c, ["--r" as string]: `${[-5, 3, -2][i]}deg` }} />
+              ))}
+            </span>
+            <span>
+              <span className="display title-md">Write on the wall</span>
+              <span className="max-w-[34ch] text-muted">A note to the studio, or to whoever comes after you. Your Tuffie holds the pen.</span>
+            </span>
+          </Link>
         </div>
       </section>
 

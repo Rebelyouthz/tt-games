@@ -98,3 +98,17 @@ export function playPour() {
   noise.start(t)
   ping(ac, t + 0.6, 62, 0.28, 0.4)
 }
+
+/** A caught drop. `streak` walks up a pentatonic scale, so a good run sounds like one. */
+export function playDrop(streak: number) {
+  const ac = audio()
+  if (!ac) return
+  const step = [0, 2, 4, 7, 9][streak % 5] + 12 * Math.min(2, Math.floor(streak / 5))
+  ping(ac, ac.currentTime, 523.25 * 2 ** (step / 12), 0.05, 0.22)
+}
+
+/** Something hard and dirty hit it. */
+export function playThud() {
+  const ac = audio()
+  if (ac) ping(ac, ac.currentTime, 92, 0.22, 0.25)
+}

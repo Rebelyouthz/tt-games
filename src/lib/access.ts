@@ -7,19 +7,15 @@
  * request is kept in this browser and the dialog says so.
  */
 
-import type { SupabaseClient } from "@supabase/supabase-js"
+import { connected, onSession, signedIn, studio } from "@/lib/studio"
 import { useSyncExternalStore } from "react"
 
 export type Channel = "alpha" | "beta"
 export type Request = { game: string; channel: Channel; status: "saved" | "pending" | "granted" | "declined"; at: string }
 
-const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL
-const KEY_ = process.env.NEXT_PUBLIC_SUPABASE_KEY
-export const connected = Boolean(URL_ && KEY_)
-
-type State = { open: string | null; email: string | null; requests: Request[]; ready: boolean }
+type State = { open: string | null; requests: Request[]; ready: boolean }
 const LOCAL = "tt-access-v1"
-const empty: State = { open: null, email: null, requests: [], ready: false }
+const empty: State = { open: null, requests: [], ready: false }
 let state = empty
 let started = false
 const listeners = new Set<() => void>()
@@ -29,17 +25,11 @@ function set(next: Partial<State>) {
   listeners.forEach((fn) => fn())
 }
 
-let client: Promise<SupabaseClient> | null = null
-const supabase = () => (client ??= import("@supabase/supabase-js").then((m) => m.createClient(URL_!, KEY_!)))
-
 async function refresh() {
-  const db = await supabase()
-  const { data } = await db.auth.getSession()
-  const email = data.session?.user.email ?? null
-  if (!email) return set({ email: null, requests: [], ready: true })
+  if (!signedIn()) return set({ requests: [], ready: true })
+  const db = await studio()
   const rows = await db.from("access_requests").select("game, channel, status, created_at").order("created_at", { ascending: false })
   set({
-    email,
     ready: true,
     requests: (rows.data ?? []).map((r) => ({ game: r.game, channel: r.channel, status: r.status, at: r.created_at })),
   })
@@ -49,7 +39,7 @@ function start() {
   if (started || typeof window === "undefined") return
   started = true
   if (connected) {
-    void supabase().then((db) => db.auth.onAuthStateChange(() => window.setTimeout(refresh, 0)))
+    onSession(refresh)
     return
   }
   try {
@@ -73,13 +63,6 @@ export const useAccess = () => useSyncExternalStore(subscribe, snapshot, () => e
 export const openDoor = (game: string) => set({ open: game })
 export const closeDoor = () => set({ open: null })
 
-/** Sends the sign-in link. Returns an error to show, or null. */
-export async function sendLink(email: string) {
-  const db = await supabase()
-  const { error } = await db.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href.split("#")[0] } })
-  return error?.message ?? null
-}
-
 export async function ask(game: string, channel: Channel, tuffie: string, note: string) {
   if (!connected) {
     const requests = [{ game, channel, status: "saved" as const, at: new Date().toISOString() }, ...state.requests.filter((r) => r.game !== game || r.channel !== channel)]
@@ -91,7 +74,7 @@ export async function ask(game: string, channel: Channel, tuffie: string, note: 
     set({ requests })
     return null
   }
-  const db = await supabase()
+  const db = await studio()
   const { error } = await db.from("access_requests").insert({ game, channel, tuffie, note })
   await refresh()
   return error && error.code !== "23505" ? error.message : null
@@ -99,7 +82,22 @@ export async function ask(game: string, channel: Channel, tuffie: string, note: 
 
 /** The build's address, which the server only gives to a granted account. */
 export async function buildUrl(game: string, channel: Channel) {
-  const db = await supabase()
+  const db = await studio()
   const { data } = await db.from("builds").select("url").eq("game", game).eq("channel", channel).maybeSingle()
   return (data?.url as string | undefined) ?? null
+}
+
+/* ───────────── the studio's side of the door ───────────── */
+
+export type Asked = { id: string; game: string; channel: Channel; tuffie: string; note: string; status: Request["status"]; created_at: string }
+export async function asked() {
+  const db = await studio()
+  const { data, error } = await db.from("access_requests").select("id, game, channel, tuffie, note, status, created_at").order("created_at", { ascending: false }).limit(100)
+  if (error) throw error
+  return data as Asked[]
+}
+export async function answer(id: string, status: "granted" | "declined") {
+  const db = await studio()
+  const { error } = await db.from("access_requests").update({ status }).eq("id", id)
+  return error?.message ?? null
 }

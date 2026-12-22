@@ -13,6 +13,8 @@ import { gameBlades, studioBlades } from "@/data/pages"
 import { channel } from "@/data/waterdrop"
 import { isMuted, playClick, setMuted, subscribeMuted } from "@/lib/audio"
 import { applyMotion, setMotionPaused, useMotionPaused } from "@/lib/motion"
+import { checkIn } from "@/lib/fan"
+import { countVisit } from "@/lib/studio"
 import { startSmoothScroll, stopSmoothScroll } from "@/lib/scroll"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -62,44 +64,6 @@ function Intro() {
       </div>
     </div>
   )
-}
-
-/* ───────────── Lantern: a warm light that follows a fine pointer ───────────── */
-
-function Lantern() {
-  const ref = useRef<HTMLDivElement>(null)
-  const paused = useMotionPaused()
-  useEffect(() => {
-    const el = ref.current
-    if (!el || paused || !window.matchMedia("(pointer: fine)").matches) return
-    let x = innerWidth / 2
-    let y = innerHeight / 2
-    let tx = x
-    let ty = y
-    let raf = 0
-    const tick = () => {
-      x += (tx - x) * 0.14
-      y += (ty - y) * 0.14
-      el.style.transform = `translate3d(${x}px, ${y}px, 0)`
-      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(tick) : 0
-    }
-    const move = (e: PointerEvent) => {
-      tx = e.clientX
-      ty = e.clientY
-      el.dataset.on = "true"
-      if (!raf) raf = requestAnimationFrame(tick)
-    }
-    const leave = () => (el.dataset.on = "false")
-    window.addEventListener("pointermove", move, { passive: true })
-    document.documentElement.addEventListener("pointerleave", leave)
-    return () => {
-      cancelAnimationFrame(raf)
-      window.removeEventListener("pointermove", move)
-      document.documentElement.removeEventListener("pointerleave", leave)
-      el.dataset.on = "false"
-    }
-  }, [paused])
-  return <div ref={ref} className="lantern" aria-hidden data-on="false" />
 }
 
 /* ───────────── Full-screen menu: every game as a slice, every other page under it ───────────── */
@@ -311,7 +275,7 @@ function Footer() {
               </Link>
             </li>
             {studioBlades
-              .filter((b) => b.id !== "tuffie" && b.id !== "inbox")
+              .filter((b) => b.id !== "tuffie" && b.id !== "inbox" && b.id !== "wall")
               .map((b) => (
                 <li key={b.id}>
                   <Link href={b.href} className="hover:text-paper">
@@ -332,6 +296,7 @@ function Footer() {
             <li><a href={channel.url} target="_blank" rel="noreferrer" className="hover:text-paper">YouTube {channel.handle} ↗</a></li>
             <li><Link href="/inbox" className="hover:text-paper">Inbox</Link></li>
             <li><Link href="/tuffie" className="hover:text-paper">Your Tuffie</Link></li>
+            <li><Link href="/wall" className="hover:text-paper">The wall</Link></li>
           </ul>
         </div>
       </div>
@@ -346,7 +311,7 @@ function Footer() {
 /* ───────────── Frame ───────────── */
 
 /** Pages that lay out their own full-bleed sections; the rest get the standard column. */
-const cinematic = (path: string) => path === "/" || ["/games", "/reel", "/roadmap", "/studio", "/tuffie", "/inbox", "/press"].some((p) => path === p || path.startsWith(`${p}/`))
+const cinematic = (path: string) => path === "/" || ["/games", "/reel", "/roadmap", "/studio", "/tuffie", "/inbox", "/press", "/wall", "/desk"].some((p) => path === p || path.startsWith(`${p}/`))
 
 function Frame({ children }: { children: React.ReactNode }) {
   const path = usePathname()
@@ -355,6 +320,10 @@ function Frame({ children }: { children: React.ReactNode }) {
   const jump = useRef<HTMLDialogElement>(null)
 
   useEffect(() => applyMotion(paused), [paused])
+  useEffect(() => {
+    checkIn()
+    void countVisit()
+  }, [])
 
   useEffect(() => {
     void startSmoothScroll()
@@ -387,8 +356,6 @@ function Frame({ children }: { children: React.ReactNode }) {
       <Footer />
       <Companion />
       <AccessDialog />
-      <Lantern />
-      <div className="grain" aria-hidden />
     </>
   )
 }

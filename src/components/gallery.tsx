@@ -70,16 +70,16 @@ export function Gallery({
             </figcaption>
             {items.length > 1 ? (
               <>
-                <button type="button" className="absolute top-1/2 left-3 grid size-12 -translate-y-1/2 place-items-center rounded-full bg-black/55 text-2xl backdrop-blur hover:bg-gold hover:text-[var(--bg-sunk)]" onClick={() => step(-1)} aria-label="Previous image">
+                <button type="button" className="absolute top-1/2 left-3 grid size-12 -translate-y-1/2 place-items-center rounded-full bg-black/55 text-2xl hover:bg-gold hover:text-[var(--bg-sunk)]" onClick={() => step(-1)} aria-label="Previous image">
                   ‹
                 </button>
-                <button type="button" className="absolute top-1/2 right-3 grid size-12 -translate-y-1/2 place-items-center rounded-full bg-black/55 text-2xl backdrop-blur hover:bg-gold hover:text-[var(--bg-sunk)]" onClick={() => step(1)} aria-label="Next image">
+                <button type="button" className="absolute top-1/2 right-3 grid size-12 -translate-y-1/2 place-items-center rounded-full bg-black/55 text-2xl hover:bg-gold hover:text-[var(--bg-sunk)]" onClick={() => step(1)} aria-label="Next image">
                   ›
                 </button>
               </>
             ) : null}
             <form method="dialog" className="absolute top-3 right-3">
-              <button className="grid size-11 place-items-center rounded-full bg-black/55 text-xl backdrop-blur hover:bg-gold hover:text-[var(--bg-sunk)]" aria-label="Close" autoFocus>
+              <button className="grid size-11 place-items-center rounded-full bg-black/55 text-xl hover:bg-gold hover:text-[var(--bg-sunk)]" aria-label="Close" autoFocus>
                 ✕
               </button>
             </form>

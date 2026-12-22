@@ -1,6 +1,7 @@
 import { MoltenText } from "@/components/fx"
 import { Film } from "@/components/media"
-import { gameTrailers, studioFilm } from "@/data/films"
+import { Rack } from "@/components/rack"
+import { rack } from "@/data/films"
 import { channel } from "@/data/waterdrop"
 import type { Metadata } from "next"
 import Link from "next/link"
@@ -21,33 +22,11 @@ export default function Page() {
             <MoltenText text="trailers" />
           </span>
         </h1>
-        <p className="mt-4 max-w-[60ch] text-muted">One film per game. Every shot is the game running: fights, menus, skill trees and level-ups. Turn the sound on.</p>
+        <p className="mt-4 max-w-[60ch] text-muted">Pull a case from the rack. Every shot is the game running, so turn the sound on.</p>
       </header>
 
-      {studioFilm.ready ? (
-        <section className="wrap mb-10 max-sm:px-0" aria-label="Studio trailer">
-          <Film base={studioFilm.base} title={studioFilm.title} meta={`${studioFilm.length} · with sound`} className="max-sm:border-x-0" />
-        </section>
-      ) : null}
-
-      <section aria-label="Trailers, game by game">
-        <ol className="wrap grid gap-x-6 gap-y-10 max-sm:px-0 md:grid-cols-2">
-          {gameTrailers.map((t) => (
-            <li key={t.id} style={{ ["--accent" as string]: t.accent }}>
-              <Film base={t.base} title={t.title} meta={t.length} className="max-sm:border-x-0" />
-              <div className="mt-4 grid grid-cols-[1fr_auto] items-start gap-5 max-sm:px-[var(--gutter)]">
-                <p className="text-sm text-muted">{t.hook}</p>
-                <Link href={t.href} className="btn">
-                  The game{" "}
-                  <span className="arrow" aria-hidden>
-                    →
-                  </span>
-                  <span className="sr-only">{t.title}</span>
-                </Link>
-              </div>
-            </li>
-          ))}
-        </ol>
+      <section className="wrap max-w-[78rem]" aria-label="Trailers, game by game">
+        <Rack films={rack} />
       </section>
 
       <section className="wrap section mt-14 border-t border-[var(--line)]" aria-labelledby="comic">

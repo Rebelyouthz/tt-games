@@ -1,5 +1,5 @@
 // Letters a trailer: each caption as three transparent plates (shade, line, sub line), so the cutter
-// can move them on their own, and the end card as title, mark and closing line.
+// can move them on their own, and the end card as title, mark, closing line and address.
 // Usage: node scripts/reel/type.cjs <spec.json> <outDir>
 const { chromium } = require("playwright")
 const fs = require("fs")
@@ -19,8 +19,9 @@ const head = `<meta charset="utf-8"><link href="https://fonts.googleapis.com/css
 .shade.low{background:linear-gradient(0deg,rgba(8,7,10,.94),rgba(8,7,10,.72) 15%,transparent 27%)}
 .end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .t{font-weight:780;font-size:${t.title.length > 16 ? 158 : 210}px;letter-spacing:-.045em;line-height:.88;max-width:1700px}
-.l{font-family:"Geist Mono";font-size:30px;letter-spacing:.16em;text-transform:uppercase;color:${t.accent};margin-top:64px}
-img{height:170px}.hide{visibility:hidden}</style>`
+.l{font-family:"Geist Mono";font-size:30px;letter-spacing:.16em;text-transform:uppercase;color:${t.accent};margin-top:44px}
+.w{font-family:"Geist Mono";font-weight:500;font-size:38px;letter-spacing:.01em;color:#160d06;background:${t.accent};padding:16px 34px 18px;margin-top:46px;clip-path:polygon(18px 0,100% 0,calc(100% - 18px) 100%,0 100%)}
+img{height:200px}.hide{visibility:hidden}</style>`
 
 ;(async () => {
   const b = await chromium.launch()
@@ -43,9 +44,11 @@ img{height:170px}.hide{visibility:hidden}</style>`
     await plate(`${i}-title`, cap("", "hide"))
     await plate(`${i}-sub`, cap("hide", ""))
   }
-  const end = (a, c, d) => `<div class="end"><p class="t ${a}">${t.title}</p><p class="l ${d}">${t.line}</p><img class="${c}" style="margin-top:70px" src="${logo}"></div>`
-  await plate("end-title", end("", "hide", "hide"))
-  await plate("end-logo", end("hide", "", "hide"))
-  await plate("end-line", end("hide", "hide", ""))
+  // Always the same four things, one lit at a time: title, mark, closing line, where to go.
+  const end = (lit) => {
+    const v = (k) => (k === lit ? "" : "hide")
+    return `<div class="end"><p class="t ${v("title")}">${t.title}</p><p class="l ${v("line")}">${t.line}</p><img class="${v("logo")}" style="margin-top:50px" src="${logo}"><p class="w ${v("site")}">${t.site}</p></div>`
+  }
+  for (const k of ["title", "logo", "line", "site"]) await plate(`end-${k}`, end(k))
   await b.close()
 })()

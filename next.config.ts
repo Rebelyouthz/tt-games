@@ -26,8 +26,6 @@ const nextConfig: NextConfig = {
       { source: "/login", destination: "/tuffie", permanent: true },
       { source: "/tuffie/:rest+", destination: "/tuffie", permanent: true },
       { source: "/shop/:rest*", destination: "/tuffie", permanent: true },
-      { source: "/wall", destination: "/inbox", permanent: true },
-      { source: "/desk", destination: "/roadmap", permanent: true },
     ]
   } }),
 }

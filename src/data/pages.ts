@@ -10,7 +10,8 @@ export const gameBlades: Blade[] = games.map((g) => ({ id: g.id, href: g.href, t
 export const studioBlades: Blade[] = [
   { id: "roadmap", href: "/roadmap", title: "Roadmap", note: "What is done and what is next", accent: "var(--gold)", mark: "→" },
   { id: "studio", href: "/studio", title: "The studio", note: "Who makes this, and how", accent: "var(--ember)", mark: "T" },
-  { id: "tuffie", href: "/tuffie", title: "Your Tuffie", note: "Your account, and it hatches", accent: "var(--moss)", mark: "◆" },
+  { id: "tuffie", href: "/tuffie", title: "Your Tuffie", note: "Feed it, dress it, play with it", accent: "var(--moss)", mark: "◆" },
+  { id: "wall", href: "/wall", title: "The wall", note: "Pin a note, read the others", accent: "var(--night)", mark: "✎\uFE0E" },
   { id: "inbox", href: "/inbox", title: "Inbox", note: "Letters from the desk", accent: "var(--water)", mark: "✉\uFE0E" },
   { id: "press", href: "/press", title: "Press kit", note: "Logos, stills and facts", accent: "var(--parchment)", mark: "¶" },
   { id: "teaser", href: "/teaser", title: "The shelf", note: "Every title and its folders", accent: "var(--blood)", mark: "≡" },

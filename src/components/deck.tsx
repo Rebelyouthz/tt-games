@@ -196,9 +196,6 @@ export function Deck() {
       }}
     >
       <h1 className="sr-only">TT Games, TimmieTooth Games</h1>
-      {/* eslint-disable-next-line @next/next/no-img-element -- a blurred echo of the card */}
-      <img key={game.id} className="deck-glow" src={asset(`${game.loop}.webp`)} alt="" aria-hidden />
-
       <div className="deck-stack">
         {games.map((g, k) => {
           const o = (k - i + n) % n

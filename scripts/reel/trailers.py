@@ -5,7 +5,8 @@
 
 Writes public/media/film/<game>-trailer.{av1.mp4,mp4,webp} and src/data/trailers.json, which
 tells the site how long each film is and where every chapter starts. The cut lists live in
-trailers_cut.py. Needs ffmpeg, numpy, scipy, and Playwright for the lettering (type.cjs).
+trailers_cut.py. With YOUTUBE=<folder> each film is also written there for upload, with the mark
+pouring in first (sting.cjs) and a cover picture. Needs ffmpeg, numpy, scipy, and Playwright for the lettering (type.cjs).
 """
 import json
 import os
@@ -20,7 +21,7 @@ from scipy.io import wavfile
 
 sys.path.insert(0, str(Path(__file__).parent))
 import score as sc  # noqa: E402
-from trailers_cut import trailers  # noqa: E402
+from trailers_cut import SITE, trailers  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 CAP = Path(os.environ["CAP"])
@@ -28,6 +29,9 @@ GAMES = Path(os.environ.get("GAMES", "."))
 FILM = ROOT / "public/media/film"
 FPS = 30
 DRAFT = "--draft" in sys.argv
+YOUTUBE = Path(os.environ["YOUTUBE"]) if os.environ.get("YOUTUBE") else None
+# How long the mark holds the screen before it starts to run off the first shot (sting.cjs).
+STING = 1.55
 
 
 def run(*a):
@@ -118,13 +122,13 @@ def end_card(t, tmp, cards, frames, last):
     ff("-sseof", "-0.2", "-i", last, "-frames:v", "1", still)
     beat = 60 / t["bpm"]
     args = ["-loop", "1", "-framerate", FPS, "-t", dur, "-i", still]
-    for k in ("end-title", "end-logo", "end-line"):
+    for k in ("end-title", "end-logo", "end-line", "end-site"):
         args += ["-loop", "1", "-framerate", FPS, "-t", dur, "-i", cards[k]]
     fc = (
         f"[0]scale=1920:1080,gblur=sigma=30,eq=brightness=-0.27:saturation=0.75,scale=w='2*round(960*(1.1-0.05*t/{dur:.2f}))':h=-2:eval=frame,crop=1920:1080,setsar=1[bg];"
         f"[1]format=rgba,fade=in:d=0.1:alpha=1,scale=w='2*round(960*(1+0.10*exp(-7*t)+0.012*t))':h=-2:eval=frame[a];"
-        f"[2]format=rgba,fade=in:st={beat * 2:.2f}:d=0.35:alpha=1[b];[3]format=rgba,fade=in:st={beat * 4:.2f}:d=0.4:alpha=1[c];"
-        f"[bg][a]overlay=(W-w)/2:(H-h)/2[x];[x][b]overlay[y];[y][c]overlay,fade=out:st={dur - 0.8:.2f}:d=0.8,format=yuv420p[v]"
+        f"[2]format=rgba,fade=in:st={beat * 2:.2f}:d=0.35:alpha=1[b];[3]format=rgba,fade=in:st={beat * 3:.2f}:d=0.4:alpha=1[c];[4]format=rgba,fade=in:st={beat * 4:.2f}:d=0.3:alpha=1[d];"
+        f"[bg][a]overlay=(W-w)/2:(H-h)/2[x];[x][b]overlay[y];[y][c]overlay[z];[z][d]overlay=x='-50*exp(-8*max(0,t-{beat * 4:.2f}))':y=0,fade=out:st={dur - 0.8:.2f}:d=0.8,format=yuv420p[v]"
     )
     ff(*args, "-filter_complex", fc, "-map", "[v]", "-frames:v", frames, "-r", FPS, "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", out)
     return out
@@ -215,6 +219,33 @@ def sound(t, shots, total, path):
     ff("-i", raw, "-af", f"highpass=f=28,volume={-14.5 - loud:.2f}dB,alimiter=limit=0.87:attack=4:release=60:level=0", "-ar", sc.SR, path)
 
 
+def for_youtube(name, t, master, mix, tmp):
+    """The same film with the TT Games mark in front of it. The end card already carries it."""
+    YOUTUBE.mkdir(parents=True, exist_ok=True)
+    plates = CAP / "sting"
+    if not plates.exists():
+        run("node", ROOT / "scripts/reel/sting.cjs", plates)
+    desk = sc.Desk(STING + 4)
+    desk.put(0.0, sc.whoosh(0.7), 0.5, 0.3)
+    desk.put(0.05, sc.riser(0.62), 0.35, 0.3)
+    desk.put(0.66, sc.impact(1.2), 0.85, 0.5)
+    desk.put(0.7, sc.chime(t.get("root", 57) + 12), 0.3, 0.6)
+    desk.put(STING - 0.05, sc.whoosh(0.9), 0.6, 0.3)
+    for d in (0.98, 1.2, 1.38):
+        desk.put(d, sc.squelch(), 0.18, 0.4)
+    x = desk.dry * 0.8 + desk.reverb(1.8) * 0.5
+    x *= 0.62 / (np.abs(x).max() + 1e-9)
+    wavfile.write(tmp / "sting.wav", sc.SR, (x * 32000).astype(np.int16))
+    out = YOUTUBE / f"{name}.mp4"
+    ff(
+        "-f", "lavfi", "-t", STING, "-i", f"color=black:s=1920x1080:r={FPS}", "-i", master, "-framerate", FPS, "-i", plates / "s%03d.png", "-i", tmp / "sting.wav", "-i", mix,
+        "-filter_complex",
+        f"[0]format=yuv420p,setsar=1[k];[1]setsar=1[m];[k][m]concat=n=2:v=1:a=0[f];[f][2]overlay=eof_action=pass,format=yuv420p[v];"
+        f"[4]adelay={int(STING * 1000)}:all=1[a4];[3][a4]amix=inputs=2:normalize=0:duration=longest,alimiter=limit=0.87:level=0[a]",
+        "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-maxrate", "16M", "-bufsize", "32M", "-profile:v", "high", "-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", out,
+    )
+
+
 def make(name, places):
     t = trailers[name]
     beat = 60 / t["bpm"]
@@ -230,10 +261,10 @@ def make(name, places):
     ends["frames"] = round((at + ends["beats"] * beat) * FPS) - round(at * FPS)
     total = at + ends["beats"] * beat
 
-    spec = {"accent": t["accent"], "title": t["title"], "line": t["line"], "shots": [{"caption": s.get("caption"), "sub": s.get("sub"), "small": s.get("small", False)} for s in shots]}
+    spec = {"accent": t["accent"], "title": t["title"], "line": t["line"], "site": SITE, "shots": [{"caption": s.get("caption"), "sub": s.get("sub"), "small": s.get("small", False)} for s in shots]}
     (tmp / "spec.json").write_text(json.dumps(spec))
     run("node", ROOT / "scripts/reel/type.cjs", tmp / "spec.json", tmp)
-    cards = {k: tmp / f"{k}.png" for k in ("end-title", "end-logo", "end-line")}
+    cards = {k: tmp / f"{k}.png" for k in ("end-title", "end-logo", "end-line", "end-site")}
 
     def one(i):
         c = {k: tmp / f"{i}-{k}.png" for k in ("shade", "title", "sub")} if shots[i].get("caption") else None
@@ -257,6 +288,8 @@ def make(name, places):
         ff("-i", master, "-i", tmp / "mix.wav", "-c:v", "libsvtav1", "-preset", "7", "-crf", "35", "-svtav1-params", "mbr=2600", "-g", "240", "-pix_fmt", "yuv420p10le", *tail, f"{base}.av1.mp4")
         p = t["poster"]
         ff("-ss", p[1], "-i", source(p[0]), "-frames:v", "1", "-vf", "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080", "-c:v", "libwebp", "-quality", "80", f"{base}.webp")
+        if YOUTUBE:
+            for_youtube(name, t, master, tmp / "mix.wav", tmp)
     places[name] = {"length": round(total, 2), "chapters": {s["chapter"]: round(s["at"], 2) for s in shots if s.get("chapter")}}
     print(f"{name}: {total:.1f} s, {len(shots)} shots, {tmp}", flush=True)
 

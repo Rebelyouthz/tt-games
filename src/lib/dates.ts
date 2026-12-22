@@ -8,3 +8,12 @@ export function prettyDate(iso: string | null | undefined) {
 
 /** Seconds as m:ss. */
 export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`
+
+/** "just now", "3 h ago", then the date. */
+export function ago(iso: string) {
+  const min = (Date.now() - new Date(iso).getTime()) / 6e4
+  if (min < 2) return "just now"
+  if (min < 60) return `${Math.floor(min)} min ago`
+  if (min < 24 * 60) return `${Math.floor(min / 60)} h ago`
+  return prettyDate(iso.slice(0, 10))
+}

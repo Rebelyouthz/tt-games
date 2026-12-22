@@ -2,7 +2,9 @@
 
 import { TuffieArt } from "@/components/tuffie"
 import { getEntry } from "@/data/catalog"
-import { ask, buildUrl, closeDoor, connected, openDoor, sendLink, useAccess, type Channel } from "@/lib/access"
+import { SignIn } from "@/components/sign-in"
+import { ask, buildUrl, closeDoor, openDoor, useAccess, type Channel } from "@/lib/access"
+import { connected, useStudio } from "@/lib/studio"
 import { cn } from "@/lib/cn"
 import { useFan } from "@/lib/fan"
 import Link from "next/link"
@@ -53,10 +55,10 @@ export function AccessDialog() {
 function Door({ id }: { id: string }) {
   const fan = useFan()
   const access = useAccess()
+  const { email } = useStudio()
   const [channel, setChannel] = useState<Channel>("alpha")
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
-  const [sent, setSent] = useState("")
   const title = getEntry(id)?.title ?? id
   const mine = access.requests.find((r) => r.game === id)
 
@@ -95,30 +97,8 @@ function Door({ id }: { id: string }) {
             </Link>
           </div>
         </div>
-      ) : connected && !access.email ? (
-        sent ? (
-          <p className="text-muted" role="status">
-            A sign-in link is on its way to {sent}. Open it on this device and you land back here.
-          </p>
-        ) : (
-          <form
-            className="grid gap-4"
-            onSubmit={async (e) => {
-              e.preventDefault()
-              const email = String(new FormData(e.currentTarget).get("email"))
-              if (await run(() => sendLink(email))) setSent(email)
-            }}
-          >
-            <p className="text-muted">Sign in so the studio can let {fan.account.tuffie} in. No password: you get a link by e-mail.</p>
-            <label className="grid gap-2">
-              <span className="kicker">E-mail</span>
-              <input className="field" type="email" name="email" autoComplete="email" required />
-            </label>
-            <button className="btn btn-solid justify-self-start" disabled={busy}>
-              Send the link
-            </button>
-          </form>
-        )
+      ) : connected && !email ? (
+        <SignIn lead={`Sign in so the studio can let ${fan.account.tuffie} in.`} />
       ) : mine?.status === "granted" ? (
         <div>
           <p className="text-muted">You are in. This is the {mine.channel} build, so it can break.</p>

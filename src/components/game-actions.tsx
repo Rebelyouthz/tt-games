@@ -100,10 +100,10 @@ export function HeroActions({ id, play, more = { href: "#features", label: "See 
   return (
     <div className="mt-9 flex flex-wrap items-center gap-3">
       {play ? <PlayGate id={id} /> : null}
-      <button type="button" className={play ? "btn bg-black/30 backdrop-blur" : "btn btn-solid"} aria-pressed={wished} onClick={() => toggleWishlist(id, title)}>
+      <button type="button" className={play ? "btn bg-black/30" : "btn btn-solid"} aria-pressed={wished} onClick={() => toggleWishlist(id, title)}>
         <Gem on={wished} /> {wished ? "Wishlisted" : "Wishlist"}
       </button>
-      <a className="btn bg-black/30 backdrop-blur" href={more.href}>
+      <a className="btn bg-black/30" href={more.href}>
         {more.label} <span aria-hidden>↓</span>
       </a>
     </div>

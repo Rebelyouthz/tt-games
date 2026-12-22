@@ -19,3 +19,9 @@ export const gameTrailers: Trailer[] = gameOrder.flatMap((id) => {
 
 /** The studio film: every game in one cut. */
 export const studioFilm = { ready: Boolean(lengths.studio), base: "/media/film/studio-trailer", title: "TT Games, all of it", length: clock(lengths.studio?.length ?? 0) }
+
+/** What the rack holds: the studio film first once it is cut, then one case per game. */
+export const rack: Trailer[] = [
+  ...(studioFilm.ready ? [{ id: "studio", base: studioFilm.base, title: "All six", href: "/games", length: studioFilm.length, hook: "Every game in one cut.", accent: "var(--gold)" }] : []),
+  ...gameTrailers,
+]

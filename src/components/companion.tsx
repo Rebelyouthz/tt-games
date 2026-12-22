@@ -3,7 +3,8 @@
 import { TuffieArt } from "@/components/tuffie"
 import { letters } from "@/data/letters"
 import { playChime } from "@/lib/audio"
-import { onReward, stageOf, useFan, type Reward } from "@/lib/fan"
+import { needs } from "@/data/tuffie"
+import { careNow, moodOf, onReward, stageOf, useClock, useFan, type Reward } from "@/lib/fan"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
@@ -14,6 +15,7 @@ import { useEffect, useState } from "react"
  */
 export function Companion() {
   const fan = useFan()
+  const now = useClock()
   const path = usePathname()
   const [spark, setSpark] = useState<Reward | null>(null)
 
@@ -30,14 +32,17 @@ export function Companion() {
   if (path.startsWith("/tuffie")) return null
   const { stage, progress } = stageOf(fan)
   const name = fan.account?.tuffie ?? "Your egg"
+  const care = careNow(fan, now || fan.care.at)
+  const want = fan.account && !care.asleep ? needs.find((n) => care[n.id] < 20) : undefined
   return (
     <Link
       href="/tuffie"
       className="companion"
       data-cursor={fan.account ? "Visit" : "Hatch"}
-      aria-label={fan.account ? `${name}, your Tuffie: ${stage.name}` : "Your Tuffie egg"}
+      aria-label={fan.account ? `${name}, your Tuffie: ${want ? want.low : stage.name}` : "Your Tuffie egg"}
     >
-      <TuffieArt stage={stage.id} color={fan.account?.color ?? "gold"} crack={progress} mood={spark ? "happy" : "idle"} className="h-full w-full" />
+      <TuffieArt stage={stage.id} color={fan.account?.color ?? "gold"} crack={progress} mood={spark ? "happy" : fan.account ? moodOf(care) : "idle"} wear={fan.wear} soot={fan.account ? 1 - care.shine / 100 : 0} className="h-full w-full" />
+      {want && !spark ? <span className="companion-want" aria-hidden /> : null}
       {spark ? (
         <span key={spark.at} className="companion-spark" aria-hidden>
           +{spark.xp}
