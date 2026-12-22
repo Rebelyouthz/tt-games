@@ -27,7 +27,7 @@ export function Companion() {
     [],
   )
 
-  if (path === "/tuffie") return null
+  if (path.startsWith("/tuffie")) return null
   const { stage, progress } = stageOf(fan)
   const name = fan.account?.tuffie ?? "Your egg"
   return (

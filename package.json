@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:pages": "PAGES=1 NEXT_PUBLIC_BASE_PATH=/tt-games NEXT_PUBLIC_SITE_URL=https://rebelyouthz.github.io next build && touch out/.nojekyll",
     "start": "next start",
     "lint": "eslint"
   },

@@ -1,5 +1,6 @@
 "use client"
 
+import { asset } from "@/lib/asset"
 import { cn } from "@/lib/cn"
 import Image from "next/image"
 import { useCallback, useEffect, useRef, useState } from "react"
@@ -59,7 +60,7 @@ export function Gallery({
           <figure className="relative flex max-h-[94dvh] flex-col">
             <div className="relative min-h-0 flex-1">
               {/* eslint-disable-next-line @next/next/no-img-element -- natural size inside the modal */}
-              <img src={item.src} alt={item.alt} className="mx-auto max-h-[82dvh] w-auto object-contain" />
+              <img src={asset(item.src)} alt={item.alt} className="mx-auto max-h-[82dvh] w-auto object-contain" />
             </div>
             <figcaption className="flex items-center justify-between gap-4 border-t border-[var(--line)] px-4 py-3 text-sm text-muted">
               <span>{item.caption ?? item.alt}</span>

@@ -1,7 +1,17 @@
 import type { NextConfig } from "next"
 import path from "path"
 
+/** `npm run build:pages` sets PAGES and writes a static copy to out/ for GitHub Pages. */
+const pages = process.env.PAGES === "1"
+const staticHost: NextConfig = {
+  output: "export",
+  basePath: process.env.NEXT_PUBLIC_BASE_PATH,
+  trailingSlash: true,
+  images: { loader: "custom", loaderFile: "./src/lib/image-loader.ts" },
+}
+
 const nextConfig: NextConfig = {
+  ...(pages ? staticHost : {}),
   agentRules: false,
   turbopack: {
     root: path.join(process.cwd()),
@@ -10,7 +20,7 @@ const nextConfig: NextConfig = {
     },
   },
   /** Addresses from the earlier site, sent to where that content lives now. */
-  async redirects() {
+  ...(pages ? {} : { redirects: async () => {
     return [
       { source: "/account", destination: "/tuffie", permanent: true },
       { source: "/login", destination: "/tuffie", permanent: true },
@@ -19,7 +29,7 @@ const nextConfig: NextConfig = {
       { source: "/wall", destination: "/inbox", permanent: true },
       { source: "/desk", destination: "/roadmap", permanent: true },
     ]
-  },
+  } }),
 }
 
 export default nextConfig

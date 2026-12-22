@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset"
 import type { Metadata, Viewport } from "next"
 import { Fraunces, Geist, Geist_Mono } from "next/font/google"
 import type { ReactNode } from "react"
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "TT Games — TimmieTooth Games",
     description: "Forgotten heroes, furious families and one very small drop.",
-    images: [{ url: "/media/film/reel.webp", width: 1920, height: 1080 }],
+    images: [{ url: asset("/media/film/reel.webp"), width: 1920, height: 1080 }],
     type: "website",
   },
   twitter: { card: "summary_large_image" },

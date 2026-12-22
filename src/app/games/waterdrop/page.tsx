@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset"
 import { MoltenText } from "@/components/fx"
 import { CommitChart } from "@/components/commit-chart"
 import { GameActions, HeroActions, StickyCta, VisitTracker } from "@/components/game-actions"
@@ -66,8 +67,8 @@ function media(era: Era): ReactNode {
             <figure className="space-y-3">
               <p className="kicker text-water">The mascot</p>
               <div className="frame aspect-[464/688]">
-                <video className="absolute inset-0 h-full w-full object-cover" controls preload="none" playsInline poster="/media/waterdrop/mascot-teaser.webp" aria-label="Generated mascot teaser, February 2026">
-                  <source src="/media/waterdrop/mascot-teaser.mp4" type="video/mp4" />
+                <video className="absolute inset-0 h-full w-full object-cover" controls preload="none" playsInline poster={asset("/media/waterdrop/mascot-teaser.webp")} aria-label="Generated mascot teaser, February 2026">
+                  <source src={asset("/media/waterdrop/mascot-teaser.mp4")} type="video/mp4" />
                 </video>
               </div>
               <figcaption className="text-sm text-muted">The generated teaser from the first site: bandana, cigar, revolver, attitude. Sound on.</figcaption>

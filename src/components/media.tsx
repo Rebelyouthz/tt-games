@@ -1,5 +1,6 @@
 "use client"
 
+import { asset } from "@/lib/asset"
 import { watched } from "@/lib/fan"
 import { useMotionPaused } from "@/lib/motion"
 import { cn } from "@/lib/cn"
@@ -10,8 +11,8 @@ import { useEffect, useRef, useState } from "react"
 export function VideoSources({ base }: { base: string }) {
   return (
     <>
-      <source src={`${base}.av1.mp4`} type='video/mp4; codecs="av01.0.08M.10"' />
-      <source src={`${base}.mp4`} type='video/mp4; codecs="avc1.640029"' />
+      <source src={asset(`${base}.av1.mp4`)} type='video/mp4; codecs="av01.0.08M.10"' />
+      <source src={asset(`${base}.mp4`)} type='video/mp4; codecs="avc1.640029"' />
     </>
   )
 }
@@ -81,7 +82,7 @@ export function LoopVideo({
     <div className={cn("absolute inset-0", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element -- poster must paint before the video decodes */}
       <img
-        src={still}
+        src={asset(still)}
         alt=""
         aria-hidden
         decoding="async"
@@ -128,7 +129,7 @@ export function Film({
   return (
     <div className={cn("frame group aspect-video w-full", className)}>
       {on ? (
-        <video className="absolute inset-0 h-full w-full bg-black" controls autoPlay playsInline poster={poster ?? `${base}.webp`} aria-label={title}>
+        <video className="absolute inset-0 h-full w-full bg-black" controls autoPlay playsInline poster={asset(poster ?? `${base}.webp`)} aria-label={title}>
           <VideoSources base={base} />
         </video>
       ) : (
@@ -141,7 +142,7 @@ export function Film({
           }}
           className="absolute inset-0 block h-full w-full cursor-pointer text-left" aria-label={`Play ${title}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={poster ?? `${base}.webp`} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-[var(--ease-out)] group-hover:scale-[1.03]" />
+          <img src={asset(poster ?? `${base}.webp`)} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-[var(--ease-out)] group-hover:scale-[1.03]" />
           <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
           <span className="absolute inset-0 grid place-items-center">
             <span className="grid size-14 place-items-center rounded-full border border-[var(--line-strong)] bg-black/40 backdrop-blur-md transition-all duration-500 group-hover:scale-110 group-hover:border-gold group-hover:bg-gold sm:size-20 md:size-28">
@@ -184,7 +185,7 @@ export function YouTube({ id, title, date }: { id: string; title: string; date: 
               watched(`yt:${id}`, title)
             }} aria-label={`Play on YouTube: ${title}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/media/waterdrop/yt/${id}.webp`} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-85 transition duration-700 group-hover:scale-[1.04] group-hover:opacity-100" />
+            <img src={asset(`/media/waterdrop/yt/${id}.webp`)} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-85 transition duration-700 group-hover:scale-[1.04] group-hover:opacity-100" />
             <span className="absolute inset-0 grid place-items-center">
               <span className="grid h-11 w-16 place-items-center rounded-xl bg-[oklch(0.55_0.22_27)] shadow-lg transition-transform duration-300 group-hover:scale-110">
                 <svg viewBox="0 0 24 24" className="ml-0.5 size-5 fill-white" aria-hidden>

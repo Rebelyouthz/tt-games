@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset"
 import { Shorts } from "@/components/shorts"
 import { CrateStory } from "@/components/crate-story"
 import { HeroShader } from "@/components/hero-shader"
@@ -36,9 +37,9 @@ export default function Page() {
           <p className="kicker reveal">TimmieTooth Games</p>
           <h1 id="hero-title" className="mt-6 w-[min(760px,88vw)]">
             <picture>
-              <source srcSet="/brand/tt-logo.avif" type="image/avif" />
+              <source srcSet={asset("/brand/tt-logo.avif")} type="image/avif" />
               <img
-                src="/brand/tt-logo.webp"
+                src={asset("/brand/tt-logo.webp")}
                 alt="TT Games"
                 width={1400}
                 height={939}

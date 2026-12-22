@@ -1,4 +1,5 @@
 import { eras } from "@/data/waterdrop"
+import { basePath } from "@/lib/asset"
 import { permanentRedirect } from "next/navigation"
 
 // Every Waterdrop edition now lives on one page; old edition URLs jump to their chapter.
@@ -11,5 +12,8 @@ export function generateStaticParams() {
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  permanentRedirect(`/games/waterdrop${anchor[slug] ? `#${anchor[slug]}` : ""}`)
+  const hash = anchor[slug] ? `#${anchor[slug]}` : ""
+  // A static host cannot answer with a redirect, so the exported page refreshes itself.
+  if (process.env.PAGES === "1") return <meta httpEquiv="refresh" content={`0; url=${basePath}/games/waterdrop/${hash}`} />
+  permanentRedirect(`/games/waterdrop${hash}`)
 }

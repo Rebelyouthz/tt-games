@@ -13,6 +13,10 @@ npm run dev
 
 Open http://localhost:3000. `npm run build` and `npx eslint src` must stay clean.
 
+## Publish
+
+`npm run build:pages` writes a static copy to `out/`. That folder is what the `gh-pages` branch holds, served at https://rebelyouthz.github.io/tt-games/.
+
 ## Stack
 
 Next.js (App Router) and React, Tailwind CSS 4 with OKLCH tokens in `src/app/globals.css`, GSAP and Lenis for the few things the platform cannot do yet. No other runtime libraries.

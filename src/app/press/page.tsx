@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset"
 import { MoltenText } from "@/components/fx"
 import { entries } from "@/data/catalog"
 import { pitches } from "@/data/pitch"
@@ -72,7 +73,7 @@ export default function Page() {
             { src: "/brand/tt-logo.webp", label: "TT Games mark, WebP, 1400 px" },
             { src: "/brand/tt-logo.avif", label: "TT Games mark, AVIF, 1400 px" },
           ].map((l) => (
-            <a key={l.src} href={l.src} download className="panel group block p-6">
+            <a key={l.src} href={asset(l.src)} download className="panel group block p-6">
               <div className="relative aspect-[1400/939]">
                 <Image src="/brand/tt-logo.webp" alt="" fill sizes="(min-width: 640px) 45vw, 100vw" className="object-contain" />
               </div>
@@ -121,7 +122,7 @@ export default function Page() {
               <ul className="grid grid-cols-2 gap-4">
                 {(shots[p.id] ?? []).map((s) => (
                   <li key={s.src}>
-                    <a href={s.src} download className="group block">
+                    <a href={asset(s.src)} download className="group block">
                       <div className="frame relative aspect-video overflow-hidden">
                         <Image src={s.src} alt={s.alt} fill sizes="(min-width: 1024px) 28vw, 50vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
                       </div>
@@ -152,7 +153,7 @@ export default function Page() {
             { href: "/media/film/waterdrop-teaser.mp4", label: "Waterdrop Survivor trailer, 0:16, 1080p H.264" },
           ].map((f) => (
             <li key={f.href}>
-              <a href={f.href} download className="panel flex items-center justify-between gap-4 px-5 py-4">
+              <a href={asset(f.href)} download className="panel flex items-center justify-between gap-4 px-5 py-4">
                 <span className="text-sm">{f.label}</span>
                 <span className="kicker">Download ↓</span>
               </a>

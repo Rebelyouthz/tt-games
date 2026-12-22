@@ -1,5 +1,6 @@
 "use client"
 
+import { asset } from "@/lib/asset"
 import "lenis/dist/lenis.css"
 import { MoltenCursor } from "@/components/fx"
 import { Companion, InboxLink } from "@/components/companion"
@@ -74,8 +75,8 @@ function Intro() {
     >
       <div className="text-center">
         <picture>
-          <source srcSet="/brand/tt-logo.avif" type="image/avif" />
-          <img src="/brand/tt-logo.webp" alt="" width={1400} height={939} className="intro-logo mx-auto h-auto" fetchPriority="high" />
+          <source srcSet={asset("/brand/tt-logo.avif")} type="image/avif" />
+          <img src={asset("/brand/tt-logo.webp")} alt="" width={1400} height={939} className="intro-logo mx-auto h-auto" fetchPriority="high" />
         </picture>
         <div className="intro-line" />
       </div>
@@ -243,7 +244,7 @@ function Header({ onMenu }: { onMenu: () => void }) {
       <div className="wrap flex h-full items-center gap-6">
         <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="TT Games, home" onClick={() => playClick()}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/tt-logo-small.webp" alt="" width={320} height={215} className="h-9 w-auto md:h-10" />
+          <img src={asset("/brand/tt-logo-small.webp")} alt="" width={320} height={215} className="h-9 w-auto md:h-10" />
         </Link>
         <nav aria-label="Main" className="hidden flex-1 justify-center md:flex">
           <ul className="flex gap-7">
@@ -304,7 +305,7 @@ function Footer() {
       <div className="wrap grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="space-y-5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/tt-logo-small.webp" alt="TT Games, TimmieTooth Games" width={320} height={215} loading="lazy" className="h-20 w-auto" />
+          <img src={asset("/brand/tt-logo-small.webp")} alt="TT Games, TimmieTooth Games" width={320} height={215} loading="lazy" className="h-20 w-auto" />
           <p className="max-w-xs text-sm text-muted">Forgotten heroes, furious families and one very small drop. Made by TimmieTooth Games.</p>
         </div>
         <div>
