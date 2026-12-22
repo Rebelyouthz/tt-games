@@ -99,13 +99,32 @@ const scenes = {
     await s.run(900)
     await s.film("camp", 6, (t, n) => s.p.evaluate((n) => { const k = __o.keys; k.d = n < 70 ? 1 : 0; k.s = n > 40 && n < 90 ? 1 : 0; k.a = n > 95 && n < 165 ? 1 : 0; k.w = n > 120 && n < 150 ? 1 : 0 }, n))
   },
+  // A save some way in: branches lit, runes in their slots, a codex with entries.
   async menus(s) {
-    for (const [name, id] of [["tree", "treeBtn"], ["cards", "drawBtn"], ["codex", "codexBtn"], ["runes", "runeBtn"]]) {
+    await s.p.evaluate(() => {
+      const d = window.__v7.save
+      d.gold = 9800
+      for (const [id, n] of Object.entries({ valdt: 5, valdt2: 3, valdt2b: 2, valdt3: 1, tek: 5, tek2: 3, tek2b: 2, ock: 4, ock2: 2, ock2b: 1, ock2c: 2, smide: 3, ka1: 2, ka2: 1, ars1: 3, ars2: 1 })) d.nodes[id] = n
+      Object.assign(d.codex, { shambler: 812, runner: 460, brute: 131, spitter: 204, skelett: 318, fladdermus: 96, vary: 44, vampyr: 27, boss: 12 })
+      d.runes = ["eld", "blod", "vind", "jarn", "skelett", "skelett", "tid", "h2o", "ograd", "eld"]
+      d.runeSlots = ["skelett", null, null, null, null, null]
+      d.v6.tokens = 12
+    })
+    const act = {
+      tree: (i) => {
+        const open = [...document.querySelectorAll("#treeGrid .v8n.open, #treeGrid .v8n.on")].filter((n) => n.getBoundingClientRect().right < innerWidth)
+        open[(i * 3) % open.length]?.click()
+        document.querySelector("#v6tinfo button, #v6tinfo .btn, #v6tinfo .modbtn")?.click()
+      },
+      cards: (i) => document.querySelectorAll("#v7draw .v7c, .screen.on .v7c")[i]?.click(),
+      codex: () => {},
+      runes: () => document.querySelector("#runeInv .rune")?.click(),
+    }
+    for (const [name, id, every, ev] of [["tree", "treeBtn", 12, "buy"], ["cards", "drawBtn", 14, "card"], ["codex", "codexBtn", 0], ["runes", "runeBtn", 15, "card"]]) {
       await s.p.evaluate((i) => document.getElementById(i).click(), id)
       await s.run(500)
-      await s.film(name, 3, async (t, n) => {
-        if (name === "tree" && n % 16 === 12) { await s.p.evaluate((i) => document.querySelectorAll("#treeGrid > *")[i]?.click(), (n / 16) | 0); return ["buy"] }
-        if (name === "cards" && n % 18 === 14) { await s.p.evaluate((i) => document.querySelectorAll(".screen.on [class*=card], .screen.on canvas")[i]?.click(), (n / 18) | 0); return ["card"] }
+      await s.film(name, 3.2, async (t, n) => {
+        if (every && n % every === 8) { await s.p.evaluate(`(${act[name]})(${(n / every) | 0})`); return [ev] }
       })
       await s.p.evaluate(() => [...document.querySelectorAll(".screen.on button")].find((b) => /TILLBAKA/.test(b.textContent))?.click())
       await s.run(400)

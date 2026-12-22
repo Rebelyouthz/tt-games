@@ -1,15 +1,13 @@
-import { asset } from "@/lib/asset"
 import { MoltenText } from "@/components/fx"
 import { CommitChart } from "@/components/commit-chart"
 import { GameActions, HeroActions, StickyCta, VisitTracker } from "@/components/game-actions"
 import { EraNav } from "@/components/era-nav"
-import { Gallery } from "@/components/gallery"
 import { LoopVideo, YouTube } from "@/components/media"
 import { PlanSteps } from "@/components/plan-steps"
 import { TrailerStage } from "@/components/trailer-stage"
 import { getEntry, lineage, plans } from "@/data/catalog"
 import { getPitch } from "@/data/pitch"
-import { channel, eras, phoneAlpha, stats, youtube, type Era } from "@/data/waterdrop"
+import { channel, eras, stats, youtube, type Era } from "@/data/waterdrop"
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
@@ -23,12 +21,12 @@ export const metadata: Metadata = {
 }
 
 const commits = [
-  { repo: "WaterDropSurvivor-Webbsite", commits: 27, span: "Feb → Mar 2026" },
-  { repo: "RasmusVersion", commits: 424, span: "Apr → Jun 2026" },
-  { repo: "Emegent-waterdrop-2d", commits: 75, span: "Jun 2026" },
-  { repo: "wd2d2New", commits: 59, span: "Jun → Jul 2026" },
-  { repo: "wd2d2Pixi", commits: 83, span: "Jun → Aug 2026" },
-  { repo: "waterdroppixi-2026-10-02", commits: 139, span: "Aug → Oct 2026" },
+  { repo: "The phone alpha", commits: 27, span: "Feb → Mar 2026" },
+  { repo: "Sandbox 2.0", commits: 424, span: "Apr → Jun 2026" },
+  { repo: "The 2D turn", commits: 75, span: "Jun 2026" },
+  { repo: "wd2d2", commits: 59, span: "Jun → Jul 2026" },
+  { repo: "Pixi", commits: 83, span: "Jun → Aug 2026" },
+  { repo: "Choose your form", commits: 139, span: "Aug → Oct 2026" },
 ]
 
 const forms = ["Pure Drop", "Emberkin", "Voidwalker", "Runebearer", "Eye-bound", "Spectre"]
@@ -37,43 +35,17 @@ function media(era: Era): ReactNode {
   switch (era.id) {
     case "alpha":
       return (
-        <div className="space-y-14">
-          <div>
-            <p className="kicker mb-5 text-water">On the phone · February 2026</p>
-            <div className="bleed">
-              <Gallery
-                label="February 2026 phone alpha"
-                items={phoneAlpha.map((s) => ({ src: s.src, alt: s.alt, caption: s.alt }))}
-                className="strip pb-6"
-                itemClassName="phone !p-[7px] [&_figcaption]:hidden [&>p]:hidden"
-                aspect="aspect-[1179/2556] !rounded-[28px] overflow-hidden"
-                sizes="280px"
-              />
-            </div>
-          </div>
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
-            <div>
-              <p className="kicker mb-5 text-water">The first videos · {channel.handle}</p>
-              <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-                {youtube
-                  .filter((v) => v.date < "2026-04-01")
-                  .map((v) => (
-                    <li key={v.id}>
-                      <YouTube id={v.id} title={v.title} date={v.date} />
-                    </li>
-                  ))}
-              </ul>
-            </div>
-            <figure className="space-y-3">
-              <p className="kicker text-water">The mascot</p>
-              <div className="frame aspect-[464/688]">
-                <video className="absolute inset-0 h-full w-full object-cover" controls preload="none" playsInline poster={asset("/media/waterdrop/mascot-teaser.webp")} aria-label="Generated mascot teaser, February 2026">
-                  <source src={asset("/media/waterdrop/mascot-teaser.mp4")} type="video/mp4" />
-                </video>
-              </div>
-              <figcaption className="text-sm text-muted">The generated teaser from the first site: bandana, cigar, revolver, attitude. Sound on.</figcaption>
-            </figure>
-          </div>
+        <div>
+          <p className="mb-6 text-muted">The first videos, from the week it began. {channel.handle} on YouTube.</p>
+          <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {youtube
+              .filter((v) => v.date < "2026-04-01")
+              .map((v) => (
+                <li key={v.id}>
+                  <YouTube id={v.id} title={v.title} date={v.date} />
+                </li>
+              ))}
+          </ul>
         </div>
       )
     case "sandbox":
@@ -110,35 +82,18 @@ function media(era: Era): ReactNode {
     }
     case "core":
       return (
-        <div className="space-y-6">
-          <figure className="frame aspect-[1440/900]">
-            <Image src="/media/waterdrop-forms.jpg" alt="Choose your form: six forms on a dark station menu, A.I.D.A. awakens" fill sizes="(min-width: 1024px) 60vw, 100vw" className="object-cover" />
-          </figure>
-          <ul className="flex flex-wrap gap-2">
-            {forms.map((f) => (
-              <li key={f} className="chip">
-                {f}
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul className="flex flex-wrap gap-2">
+          {forms.map((f) => (
+            <li key={f} className="chip">
+              {f}
+            </li>
+          ))}
+        </ul>
       )
     case "remnant":
       return (
-        <div className="space-y-6">
-          <div className="frame aspect-video">
-            <LoopVideo base="/media/loops/remnant" label="Remnant gameplay: waves in the rain" />
-          </div>
-          <Gallery
-            label="Remnant stills"
-            items={[
-              { src: "/media/remnant-title.jpg", alt: "Remnant title: the lake remembers what you were" },
-              { src: "/media/remnant-fight.jpg", alt: "Remnant: a wave fight at night" },
-              { src: "/media/remnant-camp.jpg", alt: "Remnant: the camp and the resource-run gate" },
-            ]}
-            className="grid grid-cols-3 gap-3"
-            sizes="(min-width: 1024px) 20vw, 33vw"
-          />
+        <div className="frame aspect-video">
+          <LoopVideo base="/media/loops/remnant" label="Remnant gameplay: waves in the rain" />
         </div>
       )
     default:
@@ -215,20 +170,6 @@ export default function Page() {
                         <dd className="mono mt-1">{era.version}</dd>
                       </div>
                     ) : null}
-                    <div>
-                      <dt className="kicker text-[0.66rem] text-dim">Repositories</dt>
-                      <dd className="mt-1">
-                        <ul className="space-y-1">
-                          {era.repos.map((r) => (
-                            <li key={r.name} className="text-muted">
-                              <span className="mono text-paper">{r.name}</span>
-                              {r.commits ? <span> · {r.commits} commits</span> : null}
-                              {r.note ? <span className="block text-xs text-dim">{r.note}</span> : null}
-                            </li>
-                          ))}
-                        </ul>
-                      </dd>
-                    </div>
                   </dl>
                 </aside>
                 <div className="min-w-0 space-y-10">

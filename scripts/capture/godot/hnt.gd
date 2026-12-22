@@ -32,6 +32,7 @@ func profile() -> Node:
 	var p := root.get_node("FamilyProfile")
 	for k in {"named": true, "intro_done": true, "skip_films": true, "father_name": "The Father", "son_name": "The Son", "gold": 8400, "gems": 130, "rep": 46, "level": 18}:
 		p.data[k] = {"named": true, "intro_done": true, "skip_films": true, "father_name": "The Father", "son_name": "The Son", "gold": 8400, "gems": 130, "rep": 46, "level": 18}[k]
+	p.data["guides_done"] = load("res://src/ui/guides.gd").STEPS.keys()
 	for b in p.data.get("buildings", {}): p.data["buildings"][b] = 3
 	return p
 
@@ -60,6 +61,29 @@ func fight(prefix: String, me: Node2D, foes: Array, phase: int) -> void:
 
 func living() -> Array:
 	return get_nodes_in_group("enemies").filter(func(e): return e is Node2D and not (e.get("dead") == true))
+
+## Level-ups stop the game until a card is taken. Take the middle one, after a look at it.
+var card_age := 0
+func tend(look: int) -> void:
+	var picks := root.find_children("*", "CardPick", true, false)
+	card_age = card_age + 1 if picks.size() > 0 else 0
+	if card_age > look and not picks[0]._done and picks[0]._ready_to_pick: picks[0]._choose(1)
+
+## Keeps the street full: the game's own thugs, walking in from both sides of the first player.
+var cast: Array = []
+func crowd(act: Node, players: Array, want: int) -> void:
+	if players.is_empty(): return
+	var at: Vector2 = players[0].global_position
+	var near := living().filter(func(e): return absf(e.global_position.x - at.x) < 420.0)
+	for i in want - near.size():
+		var side := 1.0 if (tick + i) % 3 > 0 else -1.0
+		var name: String = cast[(tick + i * 7) % cast.size()]
+		var x := at.x + side * (150.0 + 45.0 * i)
+		load("res://src/coop/party.gd").spawn_row(act, {"title": name, "hp": 34, "pmin": x - 200.0, "pmax": x + 200.0, "x": x, "y": at.y + randf_range(-26.0, 26.0)}, 1.0)
+
+func shut_card() -> void:
+	for c in root.find_children("*", "StageCard", true, false):
+		if not c._done: c._close()
 
 func play(players: Array, foes: Array) -> void:
 	for p in players:
@@ -98,16 +122,10 @@ func run() -> void:
 		await dark(30)
 		act._spawn_story_unit(false)
 	wind(true)
+	# The stage card pauses the game until it is closed; then the street counts down to GO.
 	for i in int(opt.get("wait", "150")):
-		# The stage card pauses the game until a button is pressed.
-		if i % 12 == 0: Input.action_press("p1_jump")
-		if i % 12 == 4: Input.action_release("p1_jump")
-		if i % 24 == 6: Input.action_press("ui_accept")
-		if i % 24 == 10: Input.action_release("ui_accept")
+		if i > 40: shut_card()
 		await physics_frame
-	Input.action_release("p1_jump")
-	Input.action_release("ui_accept")
-	RenderingServer.render_loop_enabled = true
 	# Walk on without drawing until a real fight has started around the first player.
 	wind(true)
 	for i in int(opt.get("seek", "1800")):
@@ -116,28 +134,23 @@ func run() -> void:
 		if players.is_empty(): break
 		var all := living()
 		play(players, all)
+		tend(20)
 		var near := all.filter(func(e): return e.is_visible_in_tree() and absf(e.global_position.x - players[0].global_position.x) < 330.0)
-		if near.size() >= int(opt.get("crowd", "3")): break
+		if near.size() >= int(opt.get("crowd", "2")): break
 		await physics_frame
+	cast = Array(String(opt.get("cast", "Bag_Snatch,Repo_Goon,Mohawk_Bo,Coping_Imp,Clipboard")).replace("_", " ").split(","))
+	if opt.has("fill"):
+		crowd(act, players, int(opt.fill))
+		for i in 24: await physics_frame
 	wind(false)
 	print("AT ", Engine.get_frames_drawn(), " ", tick)
 	print("FILM ", opt, " players=", players.size(), " foes=", get_nodes_in_group("enemies").size(), " acts=", get_nodes_in_group("act_boss").size())
-	var card_age := 0
+	card_age = 0
 	for i in int(secs * 60):
 		tick += 1
 		players = get_nodes_in_group("players")
 		play(players, living())
-		var pick := root.find_children("*", "CardPick", true, false)
-		if pick.size() > 0:
-			card_age += 1
-			if card_age == 80:
-				press("p1_light", false)
-				await frames(2)
-				Input.action_press("p1_light")
-				Input.action_press("ui_accept")
-				await frames(2)
-				Input.action_release("p1_light")
-				Input.action_release("ui_accept")
-		else: card_age = 0
+		if opt.has("fill") and tick % 50 == 0: crowd(act, players, int(opt.fill))
+		tend(100)
 		await physics_frame
 	quit(0)

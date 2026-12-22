@@ -146,6 +146,7 @@ export const pitches: Pitch[] = [
     id: "core",
     hook: "A drop of water, a broken station and a swarm. Choose your form and try to get home.",
     features: [
+      { chapter: "journey", title: "From a phone to here", text: "The first build ran in a phone browser in February. The trailer starts there and ends with the game as it is now." },
       { chapter: "forms", title: "Choose your form", text: "Pure Drop, Emberkin, Voidwalker, Runebearer, Eye-bound or Spectre. A.I.D.A. awakens." },
       { chapter: "fight", title: "Six weapons, one swarm", text: "The first weapon is a rib snapped off the station. Everything else you earn." },
       { chapter: "cards", title: "Level up in the middle of it", text: "Cards, weapons and two bosses, with the swarm still coming." },

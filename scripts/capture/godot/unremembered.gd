@@ -8,8 +8,15 @@ var t0 := 0
 
 func _initialize() -> void: run.call_deferred()
 
+## Fast forward: eight times the ticks per film frame, each still 1/60 s, and nothing drawn.
+func wind(on: bool) -> void:
+	RenderingServer.render_loop_enabled = not on
+	Engine.max_physics_steps_per_frame = 32
+	Engine.physics_ticks_per_second = 480 if on else 60
+	Engine.time_scale = 8.0 if on else 1.0
+
 func roll() -> void:
-	RenderingServer.render_loop_enabled = true
+	wind(false)
 	t0 = Engine.get_frames_drawn()
 	print("ROLL ", Engine.get_process_frames())
 
@@ -86,14 +93,14 @@ func finisher(kind: String, id: String, side: Camera3D, at: Vector3) -> void:
 	Engine.time_scale = 0.8
 	await frames(150)
 	Engine.time_scale = 1.0
-	RenderingServer.render_loop_enabled = false
+	wind(true)
 
 func page(i: int, seconds: float) -> void:
 	gui.sheet._select_page(i)
 	await frames(int(seconds * 60))
 
 func run() -> void:
-	RenderingServer.render_loop_enabled = false
+	wind(true)
 	create_timer(3000, true, false, true).timeout.connect(func(): quit(2))
 	var scene := "duel"
 	for a in OS.get_cmdline_user_args():
@@ -179,6 +186,6 @@ func run() -> void:
 				Input.action_press("move_up")
 				await frames(130)
 				Input.action_release("move_up")
-				RenderingServer.render_loop_enabled = false
+				wind(true)
 	print("DONE ", scene)
 	quit(0)

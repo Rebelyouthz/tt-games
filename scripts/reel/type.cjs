@@ -23,10 +23,15 @@ img{height:170px}.hide{visibility:hidden}</style>`
 ;(async () => {
   const b = await chromium.launch()
   const p = await b.newPage({ viewport: { width: 1920, height: 1080 } })
+  await p.setContent(`<!doctype html><html><head>${head}</head><body></body></html>`, { waitUntil: "load" })
+  const faces = await p.evaluate(async () => (await Promise.all(['740 124px Fraunces', 'italic 420 48px Fraunces', '500 30px "Geist Mono"'].map((f) => document.fonts.load(f)))).map((x) => x.length))
+  if (faces.includes(0)) throw new Error("the display fonts did not load")
   const plate = async (name, body) => {
-    await p.setContent(`<!doctype html><html><head>${head}</head><body>${body}</body></html>`, { waitUntil: "networkidle" })
-    await p.evaluate(() => document.fonts.ready)
-    if (!(await p.evaluate(() => document.fonts.check('700 40px "Fraunces"')))) throw new Error("the display font did not load")
+    await p.evaluate(async (html) => {
+      document.body.innerHTML = html
+      await Promise.all([...document.images].map((i) => i.decode()))
+      await document.fonts.ready
+    }, body)
     await p.screenshot({ path: path.join(out, `${name}.png`), omitBackground: true })
   }
   for (const [i, s] of t.shots.entries()) {

@@ -1,1 +1,12 @@
-{}
+{
+  "zero-point": {
+    "length": 51.32,
+    "chapters": {
+      "fight": 0.0,
+      "cards": 15.0,
+      "skills": 20.92,
+      "camp": 25.66,
+      "boss": 33.55
+    }
+  }
+}

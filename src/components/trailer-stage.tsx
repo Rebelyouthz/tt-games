@@ -5,11 +5,11 @@ import type { Pitch } from "@/data/pitch"
 import trailers from "@/data/trailers.json"
 import { asset } from "@/lib/asset"
 import { cn } from "@/lib/cn"
+import { clock } from "@/lib/dates"
 import { watched } from "@/lib/fan"
 import { useRef, useState } from "react"
 
 type Trailer = { length: number; chapters: Record<string, number> }
-const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`
 
 /**
  * One trailer per game, with what to look for beside it. Each point is a chapter: pressing it

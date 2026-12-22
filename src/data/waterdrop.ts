@@ -54,7 +54,6 @@ export type Era = {
   span: string
   title: string
   engine: string
-  repos: { name: string; commits?: number; note?: string; url?: string }[]
   body: string[]
   /** Edition this era belongs to in the catalog (for wishlist and alpha). */
   edition?: string
@@ -71,7 +70,6 @@ export const eras: Era[] = [
     title: "A drop in a phone browser",
     engine: "Three.js · HTML · JavaScript",
     version: "v0.001 → v0.390",
-    repos: [{ name: "WaterDropSurvivor-Webbsite", commits: 27, note: "GitHub Pages, played on an iPhone" }],
     highlight: "The first public build: a low-poly forest, waves at night, a camp between runs and a skill tree.",
     body: [
       "It starts as a web page. A blue drop in a low-poly forest, HP and EXP bars in the corner, a mini-map and a quest tracker. The build number on the first page is v0.001. A month later it says v0.390.",
@@ -88,7 +86,6 @@ export const eras: Era[] = [
     engine: "Three.js · global scripts",
     version: "0.810 alpha",
     edition: "sandbox",
-    repos: [{ name: "RasmusVersion", commits: 424 }],
     highlight: "424 commits in eleven weeks. The biggest single push in the series.",
     body: [
       "The prototype becomes a world. A sentient waterdrop in an alien-contaminated lake, trying to get back to the collective. A 3D camp, a crash site, an obelisk, and an AI called A.I.D.A. who talks to you between runs.",
@@ -102,13 +99,6 @@ export const eras: Era[] = [
     span: "Jun 2026",
     title: "The 2D turn",
     engine: "React · Canvas",
-    repos: [
-      { name: "Emegent-waterdrop-2d", commits: 75 },
-      { name: "wd2d" },
-      { name: "Small-watersrop-survivor", note: "A zip of the same frontend and backend" },
-      { name: "WaterdropSurvivorEmergent", note: "A readme, no game" },
-      { name: "ws", note: "Empty" },
-    ],
     highlight: "Same game, flattened. Faster to iterate, easier to read on a phone.",
     body: [
       "In June the 3D build is put down and the game is rebuilt flat, on a canvas, in React. Several repositories open in the same week. Some are real passes, some are a zip, one is a readme and one is empty. That is what trying looks like.",
@@ -121,7 +111,6 @@ export const eras: Era[] = [
     span: "Jun → Jul 2026",
     title: "wd2d2: the canvas game grows up",
     engine: "React · Canvas",
-    repos: [{ name: "wd2d2" }, { name: "wd2d2New", commits: 59 }],
     body: [
       "The canvas line gets its own name and a rewrite. Weapons, enemy types and bosses move into data files. The camp becomes a menu you want to come back to.",
     ],
@@ -134,7 +123,6 @@ export const eras: Era[] = [
     title: "V4: the one that should finish",
     engine: "Godot 4 · GDScript",
     edition: "v4",
-    repos: [{ name: "waterdrop-survivor-v4", note: "Private" }],
     highlight: "Thirteen phases, from tooling to ship prep. A real ending is the ship-blocker.",
     body: [
       "A blueprint for a native PC version. It names the problem honestly: none of the earlier prototypes reached an ending. V4 is built around that. Weighted movement, a stat engine with 95+ stats, a camp of twelve buildings, ten bosses, and a campaign that must be completable start to finish.",
@@ -148,7 +136,6 @@ export const eras: Era[] = [
     span: "Jun → Aug 2026",
     title: "Pixi: the renderer swap",
     engine: "React · PixiJS (WebGL)",
-    repos: [{ name: "wd2d2Pixi", commits: 83 }],
     highlight: "The canvas game moves to WebGL. Same rules, far more on screen.",
     body: [
       "The canvas renderer is replaced with PixiJS. More enemies, more particles, the same game underneath. On 10 August a new gameplay video goes up: a roguelike survivor bullet-hell.",
@@ -162,7 +149,6 @@ export const eras: Era[] = [
     span: "Sep 2026",
     title: "September snapshot",
     engine: "React · PixiJS",
-    repos: [{ name: "waterdroppixi-september", note: "Snapshot archive" }],
     body: ["A frozen copy of the Pixi game, kept as an archive while modes like The Drain are tried out."],
   },
   {
@@ -173,7 +159,6 @@ export const eras: Era[] = [
     title: "Choose your form",
     engine: "React · PixiJS",
     edition: "core",
-    repos: [{ name: "waterdroppixi-2026-10-02", commits: 139 }],
     highlight: "Six forms. A.I.D.A. awakens. The first weapon is a rib snapped off the station.",
     body: [
       "The public canvas build. The menu asks you to choose a form: Pure Drop, Emberkin, Voidwalker, Runebearer, Eye-bound or Spectre. Six weapons, seven enemies, two bosses, a camp and a skill tree, all as data.",
@@ -187,7 +172,6 @@ export const eras: Era[] = [
     title: "Remnant",
     engine: "Base44 · browser",
     edition: "remnant",
-    repos: [{ name: "Remnant", note: "Played in the browser" }],
     highlight: "The lake remembers what you were. The stones remember what you will become.",
     body: [
       "The newest edition. Rain, a green-lit camp between runs, and Chapter 2: Echoes of the Crash, survive eight waves near the crash debris.",

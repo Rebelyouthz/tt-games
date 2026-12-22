@@ -96,7 +96,7 @@ export const apps: AppEntry[] = [
     slug: "mivibe",
     title: "MiVibe",
     status: "GitHub",
-    where: "github.com/Rebelyouthz/MiVibe",
+    where: "On GitHub",
     body: [
       "The GitHub description calls it a social platform for AI vibe coding, built with Expo and Supabase.",
       "The readme calls it a personal project, not for sale, and names Vite and React for the web build.",
@@ -106,14 +106,14 @@ export const apps: AppEntry[] = [
     slug: "favorite-game-seeker",
     title: "Favorite Game Seeker",
     status: "GitHub",
-    where: "github.com/Rebelyouthz/favorite-game-seeker",
+    where: "On GitHub",
     body: ["The repository description says it discovers games similar to the ones you already like."],
   },
   {
     slug: "the-maker",
     title: "The Maker",
     status: "GitHub",
-    where: "github.com/Rebelyouthz/The-maker-",
+    where: "On GitHub",
     body: ["The GitHub description is one word: App. More when there is something to show."],
   },
 ]

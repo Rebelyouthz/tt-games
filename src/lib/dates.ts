@@ -5,3 +5,6 @@ export function prettyDate(iso: string | null | undefined) {
   if (Number.isNaN(d.getTime())) return iso
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })
 }
+
+/** Seconds as m:ss. */
+export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`

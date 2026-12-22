@@ -46,9 +46,9 @@ def source(name):
     raise SystemExit(f"no such shot: {name}")
 
 
-def audio(path, start=0.0, dur=None):
+def audio(path, start=0.0, dur=None, tempo=1.0):
     """Any file's sound as stereo float, silence when it has none."""
-    cmd = ["ffmpeg", "-v", "error", "-ss", str(start), *(["-t", str(dur)] if dur else []), "-i", str(path), "-f", "f32le", "-ac", "2", "-ar", str(sc.SR), "-"]
+    cmd = ["ffmpeg", "-v", "error", "-ss", str(start), *(["-t", str(dur * tempo)] if dur else []), "-i", str(path), *(["-af", f"atempo={tempo:.5f}"] if tempo != 1 else []), "-f", "f32le", "-ac", "2", "-ar", str(sc.SR), "-"]
     raw = subprocess.run(cmd, capture_output=True).stdout
     return np.frombuffer(raw, np.float32).reshape(-1, 2).astype(float) if raw else np.zeros((0, 2))
 
@@ -68,32 +68,38 @@ def cut(shot, i, tmp, card):
     chain = []
     if speed != 1:
         chain.append(f"setpts=(PTS-STARTPTS)/{speed}")
-    if shot.get("crop"):
-        chain.append(f"crop={shot['crop']}")
     if shot.get("phone"):
-        # A tall phone recording stands in front of a dark, blurred copy of itself.
-        chain.append("split[a][b];[a]scale=1920:-2,crop=1920:1080,gblur=sigma=46,eq=brightness=-0.16:saturation=1.1[bg];[b]scale=-2:1000[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2")
+        # A tall phone screen, without its status and address bars, in front of a dark, blurred
+        # copy of itself.
+        chain.append(
+            "crop=iw:ih*0.812:0:ih*0.071,split[pa][pb];[pa]scale=1920:-2,crop=1920:1080,gblur=sigma=46,eq=brightness=-0.16:saturation=1.1[pg];"
+            "[pb]scale=-2:1000:flags=lanczos[pf];[pg][pf]overlay=(W-w)/2:(H-h)/2"
+        )
     else:
+        if shot.get("crop"):
+            # Crops are given on a 1920x1080 picture, whatever size the capture has.
+            chain.append(f"scale=1920:1080:flags=lanczos,crop={shot['crop']}")
         chain.append("scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos,crop=1920:1080")
     chain.append(f"fps={FPS}")
     if fast:
         chain.append("scale=w='2*round(960*(1+0.07*exp(-9*t)))':h=-2:eval=frame,crop=1920:1080")
-    elif not shot.get("still"):
+    elif not shot.get("still") or shot.get("phone"):
         chain.append("scale=w='2*round(960*(1+0.022*t/%.2f))':h=-2:eval=frame,crop=1920:1080" % dur)
     chain.append("setsar=1,format=yuv420p")
     vf = ",".join(chain)
     args = ["-ss", shot.get("start", 0), "-t", dur * speed + 0.4, "-i", src]
     if shot.get("still"):
         args = ["-loop", "1", "-framerate", FPS, "-t", dur + 0.2, "-i", src]
-        vf = f"scale=3840:2160:force_original_aspect_ratio=increase,crop=3840:2160,scale=w='2*round(960*(1.02+0.07*t/{dur:.2f}))':h=-2:eval=frame,crop=1920:1080,fps={FPS},setsar=1,format=yuv420p"
+        if not shot.get("phone"):
+            vf = f"scale=3840:2160:force_original_aspect_ratio=increase,crop=3840:2160,scale=w='2*round(960*(1.02+0.07*t/{dur:.2f}))':h=-2:eval=frame,crop=1920:1080,fps={FPS},setsar=1,format=yuv420p"
     if card:
         args += ["-loop", "1", "-framerate", FPS, "-t", dur, "-i", card["shade"], "-loop", "1", "-framerate", FPS, "-t", dur, "-i", card["title"], "-loop", "1", "-framerate", FPS, "-t", dur, "-i", card["sub"]]
         o = max(0.4, dur - 0.32)
         fc = (
-            f"[0:v]{vf}[v0];[1]format=rgba,fade=in:d=.25:alpha=1,fade=out:st={o}:d=.3:alpha=1[k];"
-            f"[2]format=rgba,fade=in:st=.06:d=.22:alpha=1,fade=out:st={o}:d=.25:alpha=1[t];"
-            f"[3]format=rgba,fade=in:st=.28:d=.3:alpha=1,fade=out:st={o}:d=.25:alpha=1[u];"
-            f"[v0][k]overlay[a];[a][t]overlay=x='-90*exp(-9*t)+10*t':y=0[b];[b][u]overlay=x='-60*exp(-7*max(0,t-.2))+10*t':y=0,format=yuv420p[v]"
+            f"[0:v]{vf}[v0];[1]format=rgba,fade=in:d=0.25:alpha=1,fade=out:st={o}:d=0.3:alpha=1[k];"
+            f"[2]format=rgba,fade=in:st=0.06:d=0.22:alpha=1,fade=out:st={o}:d=0.25:alpha=1[t];"
+            f"[3]format=rgba,fade=in:st=0.28:d=0.3:alpha=1,fade=out:st={o}:d=0.25:alpha=1[u];"
+            f"[v0][k]overlay[a];[a][t]overlay=x='-90*exp(-9*t)+10*t':y=0[b];[b][u]overlay=x='-60*exp(-7*max(0,t-0.2))+10*t':y=0,format=yuv420p[v]"
         )
         ff(*args, "-filter_complex", fc, "-map", "[v]", "-frames:v", n, "-r", FPS, "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", out)
     else:
@@ -115,10 +121,10 @@ def end_card(t, tmp, cards, frames, last):
     for k in ("end-title", "end-logo", "end-line"):
         args += ["-loop", "1", "-framerate", FPS, "-t", dur, "-i", cards[k]]
     fc = (
-        f"[0]scale=1920:1080,gblur=sigma=30,eq=brightness=-0.27:saturation=.75,scale=w='2*round(960*(1.1-0.05*t/{dur:.2f}))':h=-2:eval=frame,crop=1920:1080,setsar=1[bg];"
-        f"[1]format=rgba,fade=in:d=.1:alpha=1,scale=w='2*round(960*(1+0.10*exp(-7*t)+0.012*t))':h=-2:eval=frame[a];"
-        f"[2]format=rgba,fade=in:st={beat * 2:.2f}:d=.35:alpha=1[b];[3]format=rgba,fade=in:st={beat * 4:.2f}:d=.4:alpha=1[c];"
-        f"[bg][a]overlay=(W-w)/2:(H-h)/2[x];[x][b]overlay[y];[y][c]overlay,fade=out:st={dur - 0.8:.2f}:d=.8,format=yuv420p[v]"
+        f"[0]scale=1920:1080,gblur=sigma=30,eq=brightness=-0.27:saturation=0.75,scale=w='2*round(960*(1.1-0.05*t/{dur:.2f}))':h=-2:eval=frame,crop=1920:1080,setsar=1[bg];"
+        f"[1]format=rgba,fade=in:d=0.1:alpha=1,scale=w='2*round(960*(1+0.10*exp(-7*t)+0.012*t))':h=-2:eval=frame[a];"
+        f"[2]format=rgba,fade=in:st={beat * 2:.2f}:d=0.35:alpha=1[b];[3]format=rgba,fade=in:st={beat * 4:.2f}:d=0.4:alpha=1[c];"
+        f"[bg][a]overlay=(W-w)/2:(H-h)/2[x];[x][b]overlay[y];[y][c]overlay,fade=out:st={dur - 0.8:.2f}:d=0.8,format=yuv420p[v]"
     )
     ff(*args, "-filter_complex", fc, "-map", "[v]", "-frames:v", frames, "-r", FPS, "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", out)
     return out
@@ -141,7 +147,7 @@ def sound(t, shots, total, path):
             if not tr:
                 continue
             d = beats * beat
-            x = audio(source(tr[0]), tr[1], d + 0.5)
+            x = audio(source(tr[0]), tr[1], d + 0.5, tr[3])
             f = int(0.35 * sc.SR)
             x[:f] *= np.linspace(0, 1, f)[:, None] ** 0.5
             x[-f:] *= np.linspace(1, 0, f)[:, None] ** 0.5
@@ -200,10 +206,13 @@ def sound(t, shots, total, path):
     fade = int(1.2 * sc.SR)
     mix = mix[: int(total * sc.SR)]
     mix[-fade:] *= np.linspace(1, 0, fade)[:, None] ** 1.5
-    mix = np.tanh(mix / (np.percentile(np.abs(mix), 99.7) + 1e-9) * 0.85)
+    mix = np.tanh(mix / (np.percentile(np.abs(mix), 99.9) + 1e-9) * 0.9)
     raw = path.with_suffix(".raw.wav")
     wavfile.write(raw, sc.SR, (mix * 32000).astype(np.int16))
-    ff("-i", raw, "-af", "highpass=f=28,loudnorm=I=-15:TP=-1.2:LRA=9", "-ar", sc.SR, path)
+    # One gain for the whole film, so the quiet parts stay quiet, and a limiter for the peaks.
+    log = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(raw), "-af", "highpass=f=28,ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
+    loud = float(log.rsplit("I:", 1)[1].split("LUFS")[0])
+    ff("-i", raw, "-af", f"highpass=f=28,volume={-14.5 - loud:.2f}dB,alimiter=limit=0.87:attack=4:release=60:level=0", "-ar", sc.SR, path)
 
 
 def make(name, places):

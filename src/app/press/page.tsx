@@ -1,6 +1,7 @@
 import { asset } from "@/lib/asset"
 import { MoltenText } from "@/components/fx"
 import { entries } from "@/data/catalog"
+import { gameTrailers, studioFilm } from "@/data/films"
 import { pitches } from "@/data/pitch"
 import { channel } from "@/data/waterdrop"
 import type { Metadata } from "next"
@@ -140,12 +141,9 @@ export default function Page() {
         </h2>
         <ul className="grid gap-3 sm:grid-cols-2">
           {[
-            { href: "/media/film/reel.mp4", label: "TT Games showreel 2026, 0:38, 1080p H.264" },
+            { href: `${studioFilm.base}.mp4`, label: `${studioFilm.title}, ${studioFilm.length}, 1080p H.264` },
+            ...gameTrailers.map((t) => ({ href: `${t.base}.mp4`, label: `${t.title} trailer, ${t.length}, 1080p H.264` })),
             { href: "/media/film/crate.mp4", label: "Once Upon a Crate, Unremembered opening comic, 0:44, 1080p H.264" },
-            { href: "/media/film/unremembered-teaser.mp4", label: "Unremembered trailer, 0:14, 1080p H.264" },
-            { href: "/media/film/hnt-teaser.mp4", label: "HnT trailer, 0:12, 1080p H.264" },
-            { href: "/media/film/overlev-teaser.mp4", label: "Överlev trailer, 0:16, 1080p H.264" },
-            { href: "/media/film/waterdrop-teaser.mp4", label: "Waterdrop Survivor trailer, 0:16, 1080p H.264" },
           ].map((f) => (
             <li key={f.href}>
               <a href={asset(f.href)} download className="panel flex items-center justify-between gap-4 px-5 py-4">
@@ -156,7 +154,7 @@ export default function Page() {
           ))}
         </ul>
         <p className="mt-8 text-sm text-dim">
-          Questions and keys: message the studio on YouTube ({channel.handle}) or GitHub (Rebelyouthz).
+          Questions and keys: message the studio on YouTube ({channel.handle}).
         </p>
       </section>
     </div>

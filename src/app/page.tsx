@@ -5,6 +5,7 @@ import { HeroShader } from "@/components/hero-shader"
 import { Film } from "@/components/media"
 import { ShelfScroll, type ShelfCard } from "@/components/shelf-scroll"
 import { getEntry, roadmapSeed } from "@/data/catalog"
+import { studioFilm } from "@/data/films"
 import { prettyDate } from "@/lib/dates"
 import { eras, phoneAlpha, stats } from "@/data/waterdrop"
 import type { Metadata } from "next"
@@ -107,7 +108,7 @@ export default function Page() {
             <p className="lede text-muted">No mock-ups. Every frame is from a build: Unremembered, HnT, Waterdrop Survivor, Zero Point, Abyssal Slime and Överlev.</p>
           </div>
           <div className="reveal-clip">
-            <Film base="/media/film/reel" title="TT Games, Showreel 2026" meta="Silent · 0:38" />
+            <Film base={studioFilm.base} title={studioFilm.title} meta={`${studioFilm.length} · with sound`} />
           </div>
         </div>
       </section>

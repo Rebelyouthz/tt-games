@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "TT Games — TimmieTooth Games",
     description: "Forgotten heroes, furious families and one very small drop.",
-    images: [{ url: asset("/media/film/reel.webp"), width: 1920, height: 1080 }],
+    images: [{ url: asset("/media/film/studio-trailer.webp"), width: 1920, height: 1080 }],
     type: "website",
   },
   twitter: { card: "summary_large_image" },

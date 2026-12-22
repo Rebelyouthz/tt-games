@@ -22,7 +22,7 @@ const primary: NavItem[] = [
   { href: "/", label: "Home" },
   { href: "/games", label: "Games" },
   { href: "/games/waterdrop", label: "Waterdrop Survivor", short: "Waterdrop" },
-  { href: "/reel", label: "Showreel", short: "Reel" },
+  { href: "/reel", label: "Trailers", short: "Trailers" },
   { href: "/roadmap", label: "Roadmap" },
   { href: "/studio", label: "Studio" },
 ]
@@ -321,7 +321,7 @@ function Footer() {
         <div>
           <p className="kicker mb-4">Studio</p>
           <ul className="space-y-2 text-sm text-muted">
-            <li><Link href="/reel" className="hover:text-paper">Showreel</Link></li>
+            <li><Link href="/reel" className="hover:text-paper">Trailers</Link></li>
             <li><Link href="/roadmap" className="hover:text-paper">Roadmap</Link></li>
             <li><Link href="/studio" className="hover:text-paper">About</Link></li>
             <li><Link href="/teaser" className="hover:text-paper">Shelf</Link></li>

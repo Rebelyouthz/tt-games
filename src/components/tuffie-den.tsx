@@ -72,7 +72,7 @@ function Unhatched() {
             <button className="btn btn-solid">
               Hatch it <span className="arrow" aria-hidden>→</span>
             </button>
-            <p className="text-sm text-dim">Saved in this browser. Sign-in that follows you between devices comes later.</p>
+            <p className="text-sm text-dim">Saved in this browser. Your place in an alpha or beta round needs an account of its own.</p>
           </div>
         </form>
       </div>
