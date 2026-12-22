@@ -8,5 +8,22 @@
       "camp": 25.66,
       "boss": 33.55
     }
+  },
+  "abyssal-slime": {
+    "length": 54.35,
+    "chapters": {
+      "fight": 0.0,
+      "cards": 13.91,
+      "zones": 18.26,
+      "lab": 27.83
+    }
+  },
+  "overlev": {
+    "length": 41.72,
+    "chapters": {
+      "fight": 0.0,
+      "cards": 12.19,
+      "camp": 18.75
+    }
   }
 }
