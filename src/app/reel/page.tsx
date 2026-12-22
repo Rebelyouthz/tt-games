@@ -8,43 +8,41 @@ import Link from "next/link"
 export const metadata: Metadata = {
   title: "Trailers",
   description: "One trailer per game, cut from the actual builds: fights, menus, skill trees and level-ups, with sound.",
-  openGraph: { images: ["/media/film/studio-trailer.webp"] },
+  openGraph: { images: ["/media/film/zero-point-trailer.webp"] },
 }
 
 export default function Page() {
   return (
-    <div className="pt-[calc(var(--header-h)+4rem)]">
-      <header className="wrap mb-14">
-        <h1 className="title-xl">
+    <div className="pt-[calc(var(--header-h)+2.5rem)]">
+      <header className="wrap mb-8">
+        <h1 className="title-lg">
           <MoltenText text="The" />{" "}
           <span className="italic-serif text-gold">
             <MoltenText text="trailers" />
           </span>
         </h1>
-        <p className="lede mt-8 text-muted">One film per game. Every shot is the game running: fights, menus, skill trees and level-ups. Turn the sound on.</p>
+        <p className="mt-4 max-w-[60ch] text-muted">One film per game. Every shot is the game running: fights, menus, skill trees and level-ups. Turn the sound on.</p>
       </header>
 
-      <section className="wrap max-sm:px-0" aria-label="Studio trailer">
-        <Film base={studioFilm.base} title={studioFilm.title} meta={`${studioFilm.length} · with sound`} className="max-sm:border-x-0" />
-      </section>
+      {studioFilm.ready ? (
+        <section className="wrap mb-10 max-sm:px-0" aria-label="Studio trailer">
+          <Film base={studioFilm.base} title={studioFilm.title} meta={`${studioFilm.length} · with sound`} className="max-sm:border-x-0" />
+        </section>
+      ) : null}
 
-      <section className="section" aria-label="Trailers, game by game">
-        <ol className="wrap grid gap-20 max-sm:px-0 md:gap-32">
-          {gameTrailers.map((t, i) => (
-            <li key={t.id} className="grid items-end gap-6 md:grid-cols-12 md:gap-10" style={{ ["--accent" as string]: t.accent }}>
-              <div className={i % 2 ? "md:order-2 md:col-span-8" : "md:col-span-8"}>
-                <Film base={t.base} title={t.title} meta={`${t.length} · with sound`} className="max-sm:border-x-0" />
-              </div>
-              <div className="max-sm:px-[var(--gutter)] md:col-span-4 md:pb-4">
-                <h2 className="title-md" style={{ color: t.accent }}>
-                  {t.title}
-                </h2>
-                <p className="mt-5 text-muted">{t.hook}</p>
-                <Link href={t.href} className="btn mt-8">
-                  See the game{" "}
+      <section aria-label="Trailers, game by game">
+        <ol className="wrap grid gap-x-6 gap-y-10 max-sm:px-0 md:grid-cols-2">
+          {gameTrailers.map((t) => (
+            <li key={t.id} style={{ ["--accent" as string]: t.accent }}>
+              <Film base={t.base} title={t.title} meta={t.length} className="max-sm:border-x-0" />
+              <div className="mt-4 grid grid-cols-[1fr_auto] items-start gap-5 max-sm:px-[var(--gutter)]">
+                <p className="text-sm text-muted">{t.hook}</p>
+                <Link href={t.href} className="btn">
+                  The game{" "}
                   <span className="arrow" aria-hidden>
                     →
                   </span>
+                  <span className="sr-only">{t.title}</span>
                 </Link>
               </div>
             </li>
@@ -52,7 +50,7 @@ export default function Page() {
         </ol>
       </section>
 
-      <section className="wrap section border-t border-[var(--line)]" aria-labelledby="comic">
+      <section className="wrap section mt-14 border-t border-[var(--line)]" aria-labelledby="comic">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:items-end">
           <div>
             <h2 id="comic" className="title-md">

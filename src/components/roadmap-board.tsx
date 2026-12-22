@@ -2,18 +2,15 @@
 
 import { PlanSteps } from "@/components/plan-steps"
 import { entries, plans, roadmapSeed } from "@/data/catalog"
+import { games } from "@/data/games"
 import { prettyDate } from "@/lib/dates"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 
-const filters = [
+const filters: { id: string; label: string; ids: string[] | null }[] = [
   { id: "all", label: "Everything", ids: null },
-  { id: "unremembered", label: "Unremembered", ids: ["unremembered"] },
-  { id: "hnt", label: "HnT", ids: ["hnt"] },
-  { id: "waterdrop", label: "Waterdrop Survivor", ids: ["core", "remnant", "v4", "sandbox"] },
-  { id: "v4", label: "V4 Native", ids: ["v4"] },
-  { id: "overlev", label: "Överlev", ids: ["overlev"] },
-] as const
+  ...games.map((g) => (g.id === "core" ? { id: "waterdrop", label: g.title, ids: ["core", "remnant", "v4", "sandbox"] } : { id: g.id, label: g.title, ids: [g.id] })),
+]
 
 const linkFor = (gameId: string) => {
   const e = entries.find((x) => x.id === gameId)

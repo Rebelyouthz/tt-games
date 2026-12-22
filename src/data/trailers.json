@@ -34,5 +34,24 @@
       "hub": 21.43,
       "boss": 31.61
     }
+  },
+  "unremembered": {
+    "length": 39.38,
+    "chapters": {
+      "fight": 0.0,
+      "finish": 12.5,
+      "skills": 18.75,
+      "world": 23.75
+    }
+  },
+  "waterdrop": {
+    "length": 47.08,
+    "chapters": {
+      "journey": 3.69,
+      "forms": 12.92,
+      "fight": 15.69,
+      "cards": 22.15,
+      "camp": 25.38
+    }
   }
 }

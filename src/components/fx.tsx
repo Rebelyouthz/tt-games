@@ -112,6 +112,10 @@ export function MoltenCursor() {
       if (records.some((r) => r.target instanceof HTMLDialogElement && r.target.open)) raise()
     })
 
+    const popped = (e: Event) => {
+      if (e.target !== el && e.target instanceof HTMLElement && e.target.matches(".drop:popover-open")) raise()
+    }
+    document.addEventListener("toggle", popped, true)
     dialogs.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] })
     window.addEventListener("pointermove", move, { passive: true })
     document.addEventListener("pointerover", over, { passive: true })
@@ -121,6 +125,7 @@ export function MoltenCursor() {
     return () => {
       cancelAnimationFrame(raf)
       dialogs.disconnect()
+      document.removeEventListener("toggle", popped, true)
       window.removeEventListener("pointermove", move)
       document.removeEventListener("pointerover", over)
       html.removeEventListener("pointerleave", leave)

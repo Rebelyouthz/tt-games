@@ -41,10 +41,7 @@ export function TrailerStage({ pitch, accent, title }: { pitch: Pitch; accent: s
   return (
     <section id="trailer" className="section scroll-mt-[var(--header-h)]" aria-labelledby="trailer-title" style={{ ["--accent" as string]: accent }}>
       <div className="wrap">
-        <p className="kicker" style={{ color: accent }}>
-          The trailer
-        </p>
-        <h2 id="trailer-title" className="title-md mt-5 mb-10 max-w-[26ch] md:mb-14">
+        <h2 id="trailer-title" className="title-sm mb-7 max-w-[44ch] leading-tight">
           {pitch.hook}
         </h2>
       </div>

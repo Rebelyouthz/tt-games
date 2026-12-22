@@ -1,7 +1,7 @@
 import { MoltenText } from "@/components/fx"
 import { CommitChart } from "@/components/commit-chart"
 import { GameActions, HeroActions, StickyCta, VisitTracker } from "@/components/game-actions"
-import { EraNav } from "@/components/era-nav"
+import { Rail } from "@/components/rail"
 import { LoopVideo, YouTube } from "@/components/media"
 import { PlanSteps } from "@/components/plan-steps"
 import { TrailerStage } from "@/components/trailer-stage"
@@ -115,7 +115,7 @@ export default function Page() {
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(70%_60%_at_75%_35%,oklch(0.66_0.13_232/.2),transparent_70%),radial-gradient(50%_50%_at_10%_90%,oklch(0.52_0.18_27/.12),transparent_70%)]" />
         <div className="wrap grid items-center gap-14 lg:grid-cols-[1.15fr_1fr]">
           <div>
-            <p className="kicker text-water">III · The series · Feb → Nov 2026</p>
+            <p className="kicker text-water">IV · The series · Feb → Nov 2026</p>
             <h1 className="title-xl mt-6">
               <MoltenText text="Waterdrop" />
               <br />
@@ -147,7 +147,7 @@ export default function Page() {
 
       {corePitch ? <TrailerStage pitch={corePitch} accent="var(--water)" title="Waterdrop Survivor" /> : null}
 
-      <EraNav items={eras.map((e) => ({ anchor: e.anchor, label: e.title.split(":")[0], span: e.span }))} />
+      <Rail items={eras.map((e) => ({ anchor: e.anchor, label: e.title.split(":")[0] }))} label="Waterdrop builds" accent="var(--water)" numbered />
 
       {/* Eras */}
       <div className="relative">
@@ -220,7 +220,7 @@ export default function Page() {
               <a className="btn" href={channel.url} target="_blank" rel="noreferrer">
                 YouTube {channel.handle} ↗
               </a>
-              <Link className="btn" href="/roadmap?game=v4">
+              <Link className="btn" href="/roadmap?game=waterdrop">
                 V4 roadmap <span className="arrow" aria-hidden>→</span>
               </Link>
             </div>

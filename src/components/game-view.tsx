@@ -2,9 +2,11 @@ import { MoltenText } from "@/components/fx"
 import { GameActions, HeroActions, RoadmapRows, StickyCta, VisitTracker } from "@/components/game-actions"
 import { LoopVideo } from "@/components/media"
 import { Glance, Grow } from "@/components/pitch"
+import { Rail } from "@/components/rail"
 import { TrailerStage } from "@/components/trailer-stage"
 import { PlanSteps } from "@/components/plan-steps"
 import { entries, getEntry, plans, type Entry } from "@/data/catalog"
+import { gameOrder } from "@/data/games"
 import { getPitch } from "@/data/pitch"
 import { prettyDate } from "@/lib/dates"
 import Image from "next/image"
@@ -15,16 +17,21 @@ export function entryPath(entry: Entry) {
   return entry.series ? `/games/waterdrop#${entry.id}` : `/games/${entry.id}`
 }
 
-const order = ["unremembered", "hnt", "core", "zero-point", "abyssal-slime", "overlev"]
-
 /** Cinematic game page: full-bleed loop, the trailer with its chapters, story, progression, roadmap. */
 export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
   const entry = getEntry(id)
   if (!entry) return null
   const plan = plans.find((p) => p.gameId === id)
   const pitch = getPitch(id)
-  const nextId = order[(order.indexOf(id) + 1) % order.length]
+  const nextId = gameOrder[(gameOrder.indexOf(id) + 1) % gameOrder.length]
   const next = getEntry(nextId) ?? entries[0]
+  const stops = [
+    pitch && { anchor: "trailer", label: "Trailer" },
+    { anchor: "about", label: "The game" },
+    entry.story?.length ? { anchor: "story-part", label: "Story" } : null,
+    pitch && { anchor: "grow", label: "Progression" },
+    { anchor: "roadmap", label: "Roadmap" },
+  ].filter((x) => !!x)
   return (
     <article style={{ ["--accent" as string]: entry.accent }}>
       <VisitTracker ids={[id]} />
@@ -61,11 +68,12 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
         </div>
       </header>
 
-      {pitch ? <Glance pitch={pitch} /> : null}
+      <Rail items={stops} label={`${entry.title}, sections`} accent={entry.accent} />
       {pitch ? <TrailerStage pitch={pitch} accent={entry.accent} title={entry.title} /> : null}
+      {pitch ? <Glance pitch={pitch} /> : null}
 
       {/* Summary + facts */}
-      <section className="section">
+      <section id="about" className="section" aria-label="The game">
         <div className="wrap grid gap-14 lg:grid-cols-[1.3fr_1fr]">
           <div className="space-y-8">
             <p className="text-[length:var(--step-2)] leading-snug font-[family-name:var(--font-display)] font-light text-paper">{entry.summary}</p>
@@ -91,7 +99,7 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
 
       {/* Story */}
       {entry.story?.length ? (
-        <section className="section border-t border-[var(--line)]" aria-labelledby="story">
+        <section id="story-part" className="section border-t border-[var(--line)]" aria-labelledby="story">
           <div className="wrap grid gap-12 lg:grid-cols-[1fr_2fr]">
             <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:self-start">
               <p className="kicker">The story</p>

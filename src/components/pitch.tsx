@@ -17,7 +17,7 @@ export function Glance({ pitch }: { pitch: Pitch }) {
 /** How a player grows, as a run of steps joined by a molten line. */
 export function Grow({ pitch, accent }: { pitch: Pitch; accent: string }) {
   return (
-    <section className="section border-t border-[var(--line)]" aria-labelledby="grow-title">
+    <section id="grow" className="section border-t border-[var(--line)]" aria-labelledby="grow-title">
       <div className="wrap">
         <p className="kicker" style={{ color: accent }}>
           Progression

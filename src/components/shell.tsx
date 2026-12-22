@@ -4,42 +4,19 @@ import { asset } from "@/lib/asset"
 import "lenis/dist/lenis.css"
 import { MoltenCursor } from "@/components/fx"
 import { AccessDialog } from "@/components/access"
+import { Blades } from "@/components/blades"
+import { JumpBox } from "@/components/jump"
 import { PagePour } from "@/components/pour"
 import { Companion, InboxLink } from "@/components/companion"
-import { entries } from "@/data/catalog"
+import { games } from "@/data/games"
+import { gameBlades, studioBlades } from "@/data/pages"
 import { channel } from "@/data/waterdrop"
 import { isMuted, playClick, setMuted, subscribeMuted } from "@/lib/audio"
 import { applyMotion, setMotionPaused, useMotionPaused } from "@/lib/motion"
 import { startSmoothScroll, stopSmoothScroll } from "@/lib/scroll"
-import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
-
-type NavItem = { href: string; label: string; short?: string }
-
-const primary: NavItem[] = [
-  { href: "/", label: "Home" },
-  { href: "/games", label: "Games" },
-  { href: "/games/waterdrop", label: "Waterdrop Survivor", short: "Waterdrop" },
-  { href: "/reel", label: "Trailers", short: "Trailers" },
-  { href: "/roadmap", label: "Roadmap" },
-  { href: "/studio", label: "Studio" },
-]
-
-/** Every TT Games title, dealt as cards in the menu. */
-const deck = [
-  { id: "unremembered", href: "/games/unremembered", art: "/media/unremembered-title.jpg" },
-  { id: "hnt", href: "/games/hnt", art: "/media/hnt-hideout.jpg" },
-  { id: "core", href: "/games/waterdrop", art: "/media/waterdrop/poster.webp" },
-  { id: "zero-point", href: "/games/zero-point", art: "/media/loops/zero-point.webp" },
-  { id: "abyssal-slime", href: "/games/abyssal-slime", art: "/media/loops/abyssal-slime.webp" },
-  { id: "overlev", href: "/games/overlev", art: "/media/loops/overlev-swarm.webp" },
-].flatMap((card) => {
-  const entry = entries.find((e) => e.id === card.id)
-  return entry ? [{ ...card, title: entry.title, chapter: entry.chapter ?? "", accent: entry.accent }] : []
-})
-
 
 function isCurrent(path: string, href: string) {
   return href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`)
@@ -125,95 +102,95 @@ function Lantern() {
   return <div ref={ref} className="lantern" aria-hidden data-on="false" />
 }
 
-/* ───────────── Full-screen menu: a native modal dialog under a molten curtain ───────────── */
+/* ───────────── Full-screen menu: every game as a slice, every other page under it ───────────── */
 
-function MenuDialog({ dialog, nav }: { dialog: React.RefObject<HTMLDialogElement | null>; nav: NavItem[] }) {
+function MenuDialog({ dialog }: { dialog: React.RefObject<HTMLDialogElement | null> }) {
   const path = usePathname()
   // When the page pour takes the click, it closes the menu itself once the screen is covered.
   const close = (e: React.MouseEvent) => {
-    playClick()
     if (!e.defaultPrevented) dialog.current?.close()
   }
+  const rest = [{ id: "home", href: "/", title: "Home", note: "The hand of cards" }, { id: "reel", href: "/reel", title: "Trailers", note: "One film per game" }, ...studioBlades]
   return (
-    <dialog ref={dialog} className="menu" aria-labelledby="menu-title" data-lenis-prevent>
+    <dialog ref={dialog} className="menu" aria-label="Menu" data-lenis-prevent>
       <div className="menu-curtain" data-layer="blood" aria-hidden />
       <div className="menu-curtain" data-layer="ink" aria-hidden />
-      <div className="menu-body flex flex-col overflow-y-auto">
-        <div className="wrap flex h-[var(--header-h)] shrink-0 items-center justify-between">
-          <p id="menu-title" className="kicker">
-            TT Games · Menu
-          </p>
+      <div className="menu-body">
+        <div className="wrap flex h-[var(--header-h)] items-center justify-between">
+          <p className="kicker">The games</p>
           <form method="dialog">
-            <button className="btn" autoFocus>
+            <button className="btn min-h-10 px-4 py-2" autoFocus>
               Close <span aria-hidden>✕</span>
             </button>
           </form>
         </div>
-        <div className="wrap grid flex-1 content-center items-center gap-10 py-8 lg:grid-cols-[1.1fr_1fr]">
-          <nav aria-label="Primary">
-            <ul>
-              {primary.map((item, i) => (
-                <li key={item.href} style={{ ["--i" as string]: i }}>
-                  <Link href={item.href} className="menu-link" aria-current={isCurrent(path, item.href) ? "page" : undefined} onClick={close}>
-                    <span className="num" aria-hidden>
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span className="gem" aria-hidden />
-                    <span className="label">{item.label}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <section aria-labelledby="deck-title">
-            <h2 id="deck-title" className="kicker mb-5 lg:sr-only">
-              The games
-            </h2>
-            <ul className="fan" style={{ ["--n" as string]: deck.length }}>
-              {deck.map((card, i) => (
-                <li key={card.id}>
-                  <Link
-                    href={card.href}
-                    className="fan-card"
-                    data-cursor="Enter"
-                    style={{ ["--i" as string]: i, ["--accent" as string]: card.accent }}
-                    onClick={close}
-                  >
-                    <Image src={card.art} alt="" fill sizes="(min-width: 1024px) 16rem, 56vw" className="object-cover" />
-                    <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/10" />
-                    <span className="fan-gem" aria-hidden />
-                    <span className="absolute inset-x-0 bottom-0 p-4">
-                      <span aria-hidden className="block font-[family-name:var(--font-display)] text-5xl leading-none font-semibold text-transparent italic [-webkit-text-stroke:1px_var(--accent)]">
-                        {card.chapter}
-                      </span>
-                      <span className="mt-2 block font-[family-name:var(--font-display)] text-2xl leading-tight text-paper">{card.title}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
-        <div className="wrap flex shrink-0 flex-wrap items-end justify-between gap-6 border-t border-[var(--line)] py-6">
-          <ul className="flex flex-wrap gap-x-6 gap-y-2">
-            {nav.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className="nav-link" aria-current={isCurrent(path, item.href) ? "page" : undefined} onClick={close}>
-                  {item.label}
+        <Blades items={gameBlades} label="Games" current={(h) => isCurrent(path, h)} onPick={close} />
+        <nav aria-label="Pages" className="wrap menu-pages">
+          <ul>
+            {rest.map((item, i) => (
+              <li key={item.id} style={{ ["--i" as string]: i }}>
+                <Link
+                  href={item.href}
+                  aria-current={isCurrent(path, item.href) ? "page" : undefined}
+                  onClick={(e) => {
+                    playClick()
+                    close(e)
+                  }}
+                >
+                  <span className="menu-page">{item.title}</span>
+                  <span className="menu-note">{item.note}</span>
                 </Link>
               </li>
             ))}
           </ul>
-          <ul className="flex gap-6">
-            <li>
-              <a className="nav-link" href={channel.url} target="_blank" rel="noreferrer">
-                YouTube ↗
-              </a>
-            </li>
-          </ul>
-        </div>
+        </nav>
       </div>
     </dialog>
+  )
+}
+
+/* ───────────── Dropdown: a row of slices that falls out of the header ───────────── */
+
+function Drop({ id, label, items, active }: { id: string; label: string; items: React.ComponentProps<typeof Blades>["items"]; active: boolean }) {
+  const path = usePathname()
+  const panel = useRef<HTMLDivElement>(null)
+  const timer = useRef(0)
+  const openedAt = useRef(0)
+
+  const plan = (e: React.PointerEvent, open: boolean, wait: number) => {
+    if (e.pointerType !== "mouse") return
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => {
+      const el = panel.current
+      if (!el || el.matches(":popover-open") === open) return
+      if (open) openedAt.current = performance.now()
+      el.togglePopover(open)
+    }, wait)
+  }
+  useEffect(() => {
+    panel.current?.hidePopover?.()
+    return () => window.clearTimeout(timer.current)
+  }, [path])
+
+  return (
+    <li>
+      <button
+        type="button"
+        className="nav-link nav-drop"
+        popoverTarget={id}
+        data-active={active || undefined}
+        onPointerEnter={(e) => plan(e, true, 110)}
+        onPointerLeave={(e) => plan(e, false, 280)}
+        // Hovering already opened it: the click that follows must not shut it again.
+        onClick={(e) => performance.now() - openedAt.current < 700 && e.preventDefault()}
+      >
+        {label}
+        <i aria-hidden />
+      </button>
+      <div ref={panel} id={id} popover="auto" className="drop" onPointerEnter={(e) => plan(e, true, 0)} onPointerLeave={(e) => plan(e, false, 280)}>
+        <Blades items={items} label={label} current={(h) => isCurrent(path, h)} onPick={(e) => !e.defaultPrevented && panel.current?.hidePopover()} />
+      </div>
+    </li>
   )
 }
 
@@ -227,14 +204,14 @@ function IconButton({ label, pressed, onClick, children }: { label: string; pres
       aria-pressed={pressed}
       title={label}
       onClick={onClick}
-      className="grid size-10 place-items-center border border-transparent text-muted transition-colors hover:border-[var(--line)] hover:text-paper"
+      className="grid size-10 place-items-center text-muted transition-colors hover:text-paper max-sm:hidden"
     >
       {children}
     </button>
   )
 }
 
-function Header({ onMenu }: { onMenu: () => void }) {
+function Header({ onMenu, onJump }: { onMenu: () => void; onJump: () => void }) {
   const path = usePathname()
   const paused = useMotionPaused()
   const muted = useSyncExternalStore(subscribeMuted, isMuted, () => true)
@@ -246,17 +223,23 @@ function Header({ onMenu }: { onMenu: () => void }) {
           <img src={asset("/brand/tt-logo-small.webp")} alt="" width={320} height={215} className="h-9 w-auto md:h-10" />
         </Link>
         <nav aria-label="Main" className="hidden flex-1 justify-center md:flex">
-          <ul className="flex gap-7">
-            {primary.slice(1).map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className="nav-link" aria-current={isCurrent(path, item.href) ? "page" : undefined} onClick={() => playClick()}>
-                  {item.short ?? item.label}
-                </Link>
-              </li>
-            ))}
+          <ul className="flex items-center gap-8">
+            <Drop id="drop-games" label="Games" items={gameBlades} active={isCurrent(path, "/games")} />
+            <li>
+              <Link href="/reel" className="nav-link" aria-current={isCurrent(path, "/reel") ? "page" : undefined} onClick={() => playClick()}>
+                Trailers
+              </Link>
+            </li>
+            <Drop id="drop-studio" label="Studio" items={studioBlades} active={studioBlades.some((b) => isCurrent(path, b.href))} />
           </ul>
         </nav>
         <div className="ml-auto flex items-center gap-1 md:ml-0">
+          <button type="button" className="jump-open" onClick={onJump} aria-label="Jump to a page" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" className="size-[1.05rem] fill-none stroke-current" strokeWidth="1.8" aria-hidden>
+              <circle cx="10.5" cy="10.5" r="6" />
+              <path d="m15 15 5 5" />
+            </svg>
+          </button>
           <InboxLink />
           <IconButton label={paused ? "Play motion" : "Pause motion"} pressed={paused} onClick={() => setMotionPaused(!paused)}>
             {paused ? (
@@ -310,23 +293,37 @@ function Footer() {
         <div>
           <p className="kicker mb-4">Games</p>
           <ul className="space-y-2 text-sm text-muted">
-            <li><Link href="/games/unremembered" className="hover:text-paper">Unremembered</Link></li>
-            <li><Link href="/games/hnt" className="hover:text-paper">HnT</Link></li>
-            <li><Link href="/games/waterdrop" className="hover:text-paper">Waterdrop Survivor</Link></li>
-            <li><Link href="/games/zero-point" className="hover:text-paper">Zero Point: Recalled</Link></li>
-            <li><Link href="/games/abyssal-slime" className="hover:text-paper">Abyssal Slime</Link></li>
-            <li><Link href="/games/overlev" className="hover:text-paper">Överlev</Link></li>
+            {games.map((g) => (
+              <li key={g.id}>
+                <Link href={g.href} className="hover:text-paper">
+                  {g.title}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
         <div>
           <p className="kicker mb-4">Studio</p>
           <ul className="space-y-2 text-sm text-muted">
-            <li><Link href="/reel" className="hover:text-paper">Trailers</Link></li>
-            <li><Link href="/roadmap" className="hover:text-paper">Roadmap</Link></li>
-            <li><Link href="/studio" className="hover:text-paper">About</Link></li>
-            <li><Link href="/teaser" className="hover:text-paper">Shelf</Link></li>
-            <li><Link href="/apps" className="hover:text-paper">Applications</Link></li>
-            <li><Link href="/press" className="hover:text-paper">Press kit</Link></li>
+            <li>
+              <Link href="/reel" className="hover:text-paper">
+                Trailers
+              </Link>
+            </li>
+            {studioBlades
+              .filter((b) => b.id !== "tuffie" && b.id !== "inbox")
+              .map((b) => (
+                <li key={b.id}>
+                  <Link href={b.href} className="hover:text-paper">
+                    {b.title}
+                  </Link>
+                </li>
+              ))}
+            <li>
+              <Link href="/apps" className="hover:text-paper">
+                Applications
+              </Link>
+            </li>
           </ul>
         </div>
         <div>
@@ -342,9 +339,6 @@ function Footer() {
         <span className="mono">© 2026 TimmieTooth Games</span>
         <span className="mono">Made at night. Cut from real captures.</span>
       </div>
-      <p aria-hidden className="pointer-events-none -mb-[0.18em] text-center font-[family-name:var(--font-display)] text-[clamp(5rem,2rem+16vw,19rem)] leading-[0.8] font-semibold tracking-[-0.06em] text-[oklch(0.2_0.012_62)] select-none">
-        TT&nbsp;Games
-      </p>
     </footer>
   )
 }
@@ -358,6 +352,7 @@ function Frame({ children }: { children: React.ReactNode }) {
   const path = usePathname()
   const paused = useMotionPaused()
   const dialog = useRef<HTMLDialogElement>(null)
+  const jump = useRef<HTMLDialogElement>(null)
 
   useEffect(() => applyMotion(paused), [paused])
 
@@ -365,14 +360,6 @@ function Frame({ children }: { children: React.ReactNode }) {
     void startSmoothScroll()
     return () => stopSmoothScroll()
   }, [])
-
-  const secondary: NavItem[] = [
-    { href: "/tuffie", label: "Your Tuffie" },
-    { href: "/inbox", label: "Inbox" },
-    { href: "/teaser", label: "Shelf" },
-    { href: "/apps", label: "Applications" },
-    { href: "/press", label: "Press kit" },
-  ]
 
   return (
     <>
@@ -387,8 +374,13 @@ function Frame({ children }: { children: React.ReactNode }) {
           playClick()
           dialog.current?.showModal()
         }}
+        onJump={() => {
+          playClick()
+          jump.current?.showModal()
+        }}
       />
-      <MenuDialog dialog={dialog} nav={secondary} />
+      <MenuDialog dialog={dialog} />
+      <JumpBox dialog={jump} />
       <main id="main" tabIndex={-1} className="min-h-[70vh] outline-none">
         {cinematic(path) ? children : <div className="wrap pt-[calc(var(--header-h)+3rem)] pb-10">{children}</div>}
       </main>

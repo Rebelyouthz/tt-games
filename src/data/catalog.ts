@@ -32,7 +32,7 @@ export const entries: Entry[] = [
   {
     id: "unremembered",
     title: "Unremembered",
-    chapter: "I",
+    chapter: "III",
     kicker: "Memories of the Forgotten",
     genre: "Open-world hack and slash",
     engine: "Godot 4.7",
@@ -67,7 +67,7 @@ export const entries: Entry[] = [
   {
     id: "hnt",
     title: "HnT",
-    chapter: "II",
+    chapter: "V",
     kicker: "Father and Son",
     genre: "Co-op beat 'em up",
     engine: "Godot 4.7",
@@ -99,7 +99,7 @@ export const entries: Entry[] = [
   {
     id: "core",
     title: "Waterdrop Survivor",
-    chapter: "III",
+    chapter: "IV",
     kicker: "Choose your form",
     genre: "Roguelike survivor",
     engine: "React and PixiJS",
@@ -202,7 +202,7 @@ export const entries: Entry[] = [
   {
     id: "zero-point",
     title: "Zero Point: Recalled",
-    chapter: "IV",
+    chapter: "I",
     kicker: "Nine minutes, she said",
     genre: "Survivor action RPG",
     engine: "Three.js",
@@ -233,7 +233,7 @@ export const entries: Entry[] = [
   {
     id: "abyssal-slime",
     title: "Abyssal Slime",
-    chapter: "V",
+    chapter: "II",
     kicker: "Subject Vex-01",
     genre: "Vertical action roguelite",
     engine: "PixiJS",

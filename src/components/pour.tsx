@@ -89,7 +89,7 @@ export function PagePour() {
         const time = t / 1000
         if (!pushed && t >= COVER) {
           pushed = true
-          document.querySelectorAll<HTMLDialogElement>("dialog.menu[open]").forEach((d) => d.close())
+          document.querySelectorAll<HTMLDialogElement>("dialog.menu[open], dialog.jump[open]").forEach((d) => d.close())
           router.push(to)
         }
         if (drainAt === Infinity && t >= COVER + HOLD && (ready < now - 60 || t > PATIENCE)) drainAt = now
