@@ -59,7 +59,7 @@ export default function Page() {
               <svg viewBox="0 0 24 24" className="size-3.5 fill-current" aria-hidden>
                 <path d="M7 4.5v15l12-7.5z" />
               </svg>
-              Watch the reel
+              Watch the trailer
             </Link>
             <Link href="/games" className="btn bg-black/30 backdrop-blur">
               Enter the games <span className="arrow" aria-hidden>→</span>

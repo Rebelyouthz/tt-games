@@ -127,7 +127,7 @@ export default function Page() {
               One drop of water, trying to get home. Built in a phone browser in February, rebuilt in 3D, flattened to canvas, moved to PixiJS, blueprinted for Godot and reborn as Remnant. This page is the whole experiment, first build to last, with the videos from the very first week.
             </p>
             <HeroActions id="core" play={corePitch?.alpha} more={{ href: "#trailer", label: "Watch the trailer" }} />
-            <dl className="mt-10 grid max-w-xl grid-cols-4 gap-4 border-y border-[var(--line)] py-6">
+            <dl className="mt-10 grid max-w-xl grid-cols-2 gap-x-4 gap-y-6 border-y sm:grid-cols-4 border-[var(--line)] py-6">
               {stats.map((s) => (
                 <div key={s.label}>
                   <dt className="kicker text-[0.68rem] text-dim">{s.label}</dt>

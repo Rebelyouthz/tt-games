@@ -112,10 +112,20 @@ func run() -> void:
 	if not opt.has("cards"): Engine.set_meta("probe_no_draw", true)
 	app.couch = opt.has("duo")
 	app.density_coop = true
+	OS.set_environment("PARKOUR_AUTO", "1")
 	app.enter_map(String(opt.get("map", "dock_street")))
 	await dark(20)
 	var act: Node = current_scene
 	var players := get_nodes_in_group("players")
+	# The rooftop run is a parkour course with its own autopilot: wait out the countdown, then film.
+	if act.get("runners") != null:
+		wind(true)
+		for i in int(opt.get("lead", "420")): await physics_frame
+		wind(false)
+		print("FILM ", opt)
+		await frames(int(secs * 60))
+		quit(0)
+		return
 	if opt.has("x"):
 		for p in players: p.global_position.x = float(opt.x) - randf() * 40.0
 	if opt.has("boss"):

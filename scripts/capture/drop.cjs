@@ -3,6 +3,9 @@
 // Usage: node scripts/capture/drop.cjs <outDir> [scene ...]
 const { studio } = require("./studio.cjs")
 const [out, ...only] = process.argv.slice(2)
+// A grown skill tree: the four inner rings, and the first talents of two branches.
+const SKILLS = '{"poe_com0":3,"poe_com1":3,"poe_com2":3,"poe_com3":3,"poe_mob0":3,"poe_mob1":3,"poe_mob2":3,"poe_mob3":1,"poe_mob3b":1,"poe_def0":3,"poe_def1":3,"poe_def2":3,"poe_def3":1,"poe_def4":1,"poe_grd0":3,"poe_grd1":3,"poe_grd2":3,"poe_grd3":1,"poe_grd4":1,"poe_arc0":3,"poe_arc1":3,"poe_arc2":3,"poe_arc3":1,"poe_arc4":1,"poe_bld0":3,"poe_bld1":3,"poe_bld2":3,"poe_bld3":1,"poe_bld4":1,"poe_vd0":3,"poe_vd1":3,"poe_vd2":3,"poe_vd3":1,"poe_vd4":1,"poe_pet0":3,"poe_pet1":3,"poe_pet2":3,"poe_pet3":1,"poe_pet4":1,"poe_awk0":1,"poe_awk1":3,"poe_awk2":1,"poe_awk3":3,"poe_awk3b":3,"poe_tmp0":3,"poe_tmp1":3,"poe_tmp2":3,"poe_tmp3":3}'
+const TALENTS = ["t_fin_open", "t_fin_chance", "t_fin_hydro", "t_fin_cd", "t_fin_heal", "t_cmb_decay", "t_cmb_dmg", "t_cmb_pickup"]
 const PIXI = "https://rebelyouthz.github.io/waterdroppixi-2026-10-02/"
 const css = "*, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } .toast-host { display: none !important; }"
 
@@ -53,15 +56,18 @@ const enter = async (s) => {
   await s.p.fill("input", "TT")
   await s.p.getByText("BEGIN JOURNEY", { exact: false }).first().click()
   await s.run(1500, null, 50)
-  await s.p.evaluate(() => {
+  await s.p.evaluate(({ skills, talents }) => {
     const k = "wds.save.v1"
     const d = JSON.parse(localStorage.getItem(k))
     const daily = { ...d.daily, lastClaim: new Date().toISOString().slice(0, 10) }
     Object.assign(d, { introSeen: true, tutorialDone: true, gold: 18400, gems: 320, sp: 24, talentPoints: 16, comboPoints: 6, runsCompleted: 41, bestRunTime: 1260, totalKills: 9300, bestLevel: 31, stationRepaired: true, daily })
     d.profile = { ...d.profile, level: 22 }
+    d.base = { ...d.base, hull: 4, hangar: 3, incubator: 3, well: 4, forge: 5, rampart: 2 }
+    d.skills = JSON.parse(skills)
+    for (const id of talents) d.talent = { ...d.talent, [id]: true }
     d.mapProgress = { orbit_find: true, pond_1: true, pond_2: true, pond_3: true }
     localStorage.setItem(k, JSON.stringify(d))
-  })
+  }, { skills: SKILLS, talents: TALENTS })
   await s.p.reload({ waitUntil: "load" })
   await s.p.addStyleTag({ content: css })
   await s.run(2500, null, 50)
@@ -125,12 +131,12 @@ const scenes = {
     await s.p.getByTestId("welcome-camp").click()
     for (let i = 0; i < 6; i++) { await s.run(700, null, 50); await close(s) }
     await s.film("camp", 3)
-    for (const [name, id] of [["skills", "open-skills"], ["talents", "tab-talent"], ["smith", "open-forge"], ["cards", "tab-cards"], ["base", "tab-base"]]) {
+    for (const [name, id] of [["skills", "open-skills"], ["talents", "tab-talent"], ["smith", "open-forge"], ["gear", "tab-gear"], ["base", "tab-base"]]) {
       const tab = s.p.getByTestId(id)
       if (!(await tab.count())) { console.log("no tab", id); continue }
       await tab.click({ timeout: 4000 }).catch((e) => console.log(id, e.message.slice(0, 80)))
       await s.run(900, null, 50)
-      await s.film(name, 3, async (t, n) => { if (n < 60) await s.p.mouse.move(420 + n * 7, 330 + Math.sin(n / 9) * 90) })
+      await s.film(name, 2.5, async (t, n) => { if (n < 60) await s.p.mouse.move(420 + n * 7, 330 + Math.sin(n / 9) * 90) })
       await s.p.keyboard.press("Escape")
       await s.run(500, null, 50)
       await s.p.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.offsetWidth && /^(✕|×|CLOSE|◂ BACK|◂)/i.test(b.textContent.trim()) && b.dataset.testid !== "camp-back")?.click())
@@ -141,7 +147,7 @@ const scenes = {
 
 ;(async () => {
   for (const id of only.length ? only : Object.keys(scenes)) {
-    const s = await studio(PIXI, out, { width: 1280, height: 720, deviceScaleFactor: 1.5, css })
+    const s = await studio(PIXI, out, { width: 1600, height: 900, deviceScaleFactor: 1.2, css })
     await scenes[id](s)
     await s.close()
   }

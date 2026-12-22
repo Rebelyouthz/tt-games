@@ -1173,28 +1173,16 @@
   }
   .sticky-cta[data-shown="true"] { translate: -50% 0; opacity: 1; }
   @media (max-width: 639.98px) {
-    .sticky-cta { left: 0.75rem; width: calc(100vw - 6.5rem); translate: 0 160%; }
+    .sticky-cta { left: 0.75rem; width: calc(100vw - 1.5rem); padding: 0.5rem; translate: 0 160%; }
     .sticky-cta[data-shown="true"] { translate: 0 0; }
+    .sticky-cta > p { display: none; }
+    .sticky-cta > div, .sticky-cta .btn { flex: 1; }
+    .companion { width: 3.4rem; transition: scale 0.4s var(--ease-out), translate 0.5s var(--ease-out); }
+    body:has(.sticky-cta[data-shown="true"]) .companion { translate: 0 -4.25rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     .sticky-cta { transition: opacity 0.2s; }
   }
-
-
-  /* ───────────────────────── Highlights rail ───────────────────────── */
-
-  .shorts {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: clamp(12.5rem, 22vw, 17rem);
-    gap: 1.25rem;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: thin;
-    padding-bottom: 0.75rem;
-  }
-  .shorts > li { scroll-snap-align: start; }
 
 }
 

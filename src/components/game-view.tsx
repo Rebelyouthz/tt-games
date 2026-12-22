@@ -39,7 +39,7 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
             ) : null}
           </div>
         <div className="scrim-left absolute inset-0 -z-10" />
-        <div className="wrap pb-14 md:pb-20">
+        <div className="wrap pt-[calc(var(--header-h)+2rem)] pb-14 md:pb-20">
           <p className="kicker reveal" style={{ color: entry.accent }}>
             {entry.chapter ? `Chapter ${entry.chapter} · ` : ""}
             {entry.kicker}
@@ -76,12 +76,12 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
           </div>
           <dl className="grid content-start gap-px self-start border border-[var(--line)] bg-[var(--line)]">
             {entry.facts.map((fact) => (
-              <div key={fact.label} className="grid grid-cols-[9rem_1fr] gap-4 bg-[var(--bg)] px-5 py-4">
+              <div key={fact.label} className="grid grid-cols-[7rem_1fr] gap-4 bg-[var(--bg)] px-5 py-4 sm:grid-cols-[9rem_1fr]">
                 <dt className="kicker text-[0.7rem] text-dim">{fact.label}</dt>
                 <dd className="text-sm">{fact.value}</dd>
               </div>
             ))}
-            <div className="grid grid-cols-[9rem_1fr] gap-4 bg-[var(--bg)] px-5 py-4">
+            <div className="grid grid-cols-[7rem_1fr] gap-4 bg-[var(--bg)] px-5 py-4 sm:grid-cols-[9rem_1fr]">
               <dt className="kicker text-[0.7rem] text-dim">Language</dt>
               <dd className="text-sm">{entry.language}</dd>
             </div>

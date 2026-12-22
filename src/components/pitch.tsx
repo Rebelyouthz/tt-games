@@ -3,9 +3,9 @@ import type { Pitch } from "@/data/pitch"
 /** Spec bar under the hero: what it is and where it stands, as a store page leads with. */
 export function Glance({ pitch }: { pitch: Pitch }) {
   return (
-    <dl className="wrap grid grid-cols-2 gap-px border-y border-[var(--line)] bg-[var(--line)] sm:grid-cols-3 lg:grid-cols-5">
+    <dl className="wrap grid grid-cols-2 gap-px border-y border-[var(--line)] sm:grid-cols-3 lg:grid-cols-5">
       {pitch.glance.map((g) => (
-        <div key={g.label} className="bg-[var(--bg)] px-4 py-5 lg:px-6">
+        <div key={g.label} className="px-4 shadow-[0_0_0_1px_var(--line)] py-5 lg:px-6">
           <dt className="kicker text-[0.68rem] text-dim">{g.label}</dt>
           <dd className="mt-1.5">{g.value}</dd>
         </div>
