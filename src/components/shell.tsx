@@ -3,6 +3,8 @@
 import { asset } from "@/lib/asset"
 import "lenis/dist/lenis.css"
 import { MoltenCursor } from "@/components/fx"
+import { AccessDialog } from "@/components/access"
+import { PagePour } from "@/components/pour"
 import { Companion, InboxLink } from "@/components/companion"
 import { entries } from "@/data/catalog"
 import { channel } from "@/data/waterdrop"
@@ -12,7 +14,7 @@ import { startSmoothScroll, stopSmoothScroll } from "@/lib/scroll"
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useEffect, useRef, useState, useSyncExternalStore, ViewTransition } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 
 type NavItem = { href: string; label: string; short?: string }
 
@@ -30,13 +32,14 @@ const deck = [
   { id: "unremembered", href: "/games/unremembered", art: "/media/unremembered-title.jpg" },
   { id: "hnt", href: "/games/hnt", art: "/media/hnt-hideout.jpg" },
   { id: "core", href: "/games/waterdrop", art: "/media/waterdrop/poster.webp" },
+  { id: "zero-point", href: "/games/zero-point", art: "/media/loops/zero-point.webp" },
+  { id: "abyssal-slime", href: "/games/abyssal-slime", art: "/media/loops/abyssal-slime.webp" },
   { id: "overlev", href: "/games/overlev", art: "/media/loops/overlev-swarm.webp" },
 ].flatMap((card) => {
   const entry = entries.find((e) => e.id === card.id)
   return entry ? [{ ...card, title: entry.title, chapter: entry.chapter ?? "", accent: entry.accent }] : []
 })
 
-const github = "https://github.com/Rebelyouthz"
 
 function isCurrent(path: string, href: string) {
   return href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`)
@@ -126,13 +129,14 @@ function Lantern() {
 
 function MenuDialog({ dialog, nav }: { dialog: React.RefObject<HTMLDialogElement | null>; nav: NavItem[] }) {
   const path = usePathname()
-  const close = () => {
+  // When the page pour takes the click, it closes the menu itself once the screen is covered.
+  const close = (e: React.MouseEvent) => {
     playClick()
-    dialog.current?.close()
+    if (!e.defaultPrevented) dialog.current?.close()
   }
   return (
     <dialog ref={dialog} className="menu" aria-labelledby="menu-title" data-lenis-prevent>
-      <div className="menu-curtain" data-layer="gold" aria-hidden />
+      <div className="menu-curtain" data-layer="blood" aria-hidden />
       <div className="menu-curtain" data-layer="ink" aria-hidden />
       <div className="menu-body flex flex-col overflow-y-auto">
         <div className="wrap flex h-[var(--header-h)] shrink-0 items-center justify-between">
@@ -204,11 +208,6 @@ function MenuDialog({ dialog, nav }: { dialog: React.RefObject<HTMLDialogElement
             <li>
               <a className="nav-link" href={channel.url} target="_blank" rel="noreferrer">
                 YouTube ↗
-              </a>
-            </li>
-            <li>
-              <a className="nav-link" href={github} target="_blank" rel="noreferrer">
-                GitHub ↗
               </a>
             </li>
           </ul>
@@ -314,6 +313,8 @@ function Footer() {
             <li><Link href="/games/unremembered" className="hover:text-paper">Unremembered</Link></li>
             <li><Link href="/games/hnt" className="hover:text-paper">HnT</Link></li>
             <li><Link href="/games/waterdrop" className="hover:text-paper">Waterdrop Survivor</Link></li>
+            <li><Link href="/games/zero-point" className="hover:text-paper">Zero Point: Recalled</Link></li>
+            <li><Link href="/games/abyssal-slime" className="hover:text-paper">Abyssal Slime</Link></li>
             <li><Link href="/games/overlev" className="hover:text-paper">Överlev</Link></li>
           </ul>
         </div>
@@ -332,7 +333,6 @@ function Footer() {
           <p className="kicker mb-4">Follow</p>
           <ul className="space-y-2 text-sm text-muted">
             <li><a href={channel.url} target="_blank" rel="noreferrer" className="hover:text-paper">YouTube {channel.handle} ↗</a></li>
-            <li><a href={github} target="_blank" rel="noreferrer" className="hover:text-paper">GitHub ↗</a></li>
             <li><Link href="/inbox" className="hover:text-paper">Inbox</Link></li>
             <li><Link href="/tuffie" className="hover:text-paper">Your Tuffie</Link></li>
           </ul>
@@ -381,6 +381,7 @@ function Frame({ children }: { children: React.ReactNode }) {
       </a>
       <Intro />
       <MoltenCursor />
+      <PagePour />
       <Header
         onMenu={() => {
           playClick()
@@ -388,13 +389,12 @@ function Frame({ children }: { children: React.ReactNode }) {
         }}
       />
       <MenuDialog dialog={dialog} nav={secondary} />
-      <ViewTransition key={path} enter="page" exit="page" default="none">
-        <main id="main" tabIndex={-1} className="min-h-[70vh] outline-none">
-          {cinematic(path) ? children : <div className="wrap pt-[calc(var(--header-h)+3rem)] pb-10">{children}</div>}
-        </main>
-      </ViewTransition>
+      <main id="main" tabIndex={-1} className="min-h-[70vh] outline-none">
+        {cinematic(path) ? children : <div className="wrap pt-[calc(var(--header-h)+3rem)] pb-10">{children}</div>}
+      </main>
       <Footer />
       <Companion />
+      <AccessDialog />
       <Lantern />
       <div className="grain" aria-hidden />
     </>

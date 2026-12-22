@@ -103,9 +103,6 @@ export default function Page() {
               <a className="btn" href={channel.url} target="_blank" rel="noreferrer">
                 YouTube {channel.handle} ↗
               </a>
-              <a className="btn" href="https://github.com/Rebelyouthz" target="_blank" rel="noreferrer">
-                GitHub ↗
-              </a>
               <Link className="btn" href="/press">
                 Press kit <span className="arrow" aria-hidden>→</span>
               </Link>

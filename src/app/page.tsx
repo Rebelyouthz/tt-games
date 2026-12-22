@@ -1,5 +1,5 @@
 import { asset } from "@/lib/asset"
-import { Shorts } from "@/components/shorts"
+import { PlayGate } from "@/components/access"
 import { CrateStory } from "@/components/crate-story"
 import { HeroShader } from "@/components/hero-shader"
 import { Film } from "@/components/media"
@@ -17,13 +17,15 @@ const shelf: ShelfCard[] = [
   { id: "unremembered", href: "/games/unremembered", meta: ["Godot 4.7", "Pixel 2.5D ARPG", "Private build"] },
   { id: "hnt", href: "/games/hnt", meta: ["Godot 4.7", "Co-op beat 'em up", "14 maps"] },
   { id: "core", href: "/games/waterdrop", meta: ["5 stacks", "9 builds", "800+ commits"], loop: "/media/loops/remnant" },
-  { id: "overlev", href: "/games/overlev", meta: ["Canvas", "Swedish", "New"] },
+  { id: "zero-point", href: "/games/zero-point", meta: ["Three.js", "Survivor ARPG", "3 maps"] },
+  { id: "abyssal-slime", href: "/games/abyssal-slime", meta: ["PixiJS", "Roguelite", "3 000 m"] },
+  { id: "overlev", href: "/games/overlev", meta: ["Canvas", "Swedish", "6 zones"] },
 ].map(({ id, href, meta, loop }) => {
   const e = getEntry(id)!
   return { id, href, meta, title: e.title, chapter: e.chapter ?? "", kicker: e.kicker, tagline: e.tagline, accent: e.accent, loop: loop ?? e.loop, still: e.still }
 })
 
-const words = ["Unremembered", "HnT", "Waterdrop Survivor", "Remnant", "Överlev", "Godot 4.7", "PixiJS", "Three.js", "Pixel art", "Co-op", "Roguelike", "Made at night"]
+const words = ["Unremembered", "HnT", "Waterdrop Survivor", "Zero Point: Recalled", "Abyssal Slime", "Överlev", "Godot 4.7", "PixiJS", "Three.js", "Pixel art", "Co-op", "Roguelike", "Made at night"]
 
 export default function Page() {
   const latest = roadmapSeed.filter((row) => row.date).slice(0, 3)
@@ -64,13 +66,13 @@ export default function Page() {
           </div>
         </div>
         <div className="wrap flex items-end justify-between gap-6 pb-8">
-          <Link href="/games/overlev" className="group flex items-center gap-3 text-left">
+          <Link href="/games/zero-point" className="group flex items-center gap-3 text-left">
             <span className="relative flex size-2.5">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-[var(--night)] opacity-60 motion-reduce:animate-none" />
               <span className="relative inline-flex size-2.5 rounded-full bg-[var(--night)]" />
             </span>
             <span className="text-sm text-muted group-hover:text-paper">
-              <span className="kicker mr-2 text-[var(--night)]">New</span>Överlev, out December 2026
+              <span className="kicker mr-2 text-[var(--night)]">New</span>Zero Point: Recalled joins the shelf
             </span>
           </Link>
           <span className="kicker hidden text-dim md:block">Scroll</span>
@@ -102,14 +104,10 @@ export default function Page() {
                 Cut from <span className="italic-serif text-gold">real captures.</span>
               </h2>
             </div>
-            <p className="lede text-muted">No mock-ups. Every frame is from a build: Unremembered, HnT, the Waterdrop line from the phone alpha to Remnant, and Överlev.</p>
+            <p className="lede text-muted">No mock-ups. Every frame is from a build: Unremembered, HnT, Waterdrop Survivor, Zero Point, Abyssal Slime and Överlev.</p>
           </div>
           <div className="reveal-clip">
             <Film base="/media/film/reel" title="TT Games, Showreel 2026" meta="Silent · 0:38" />
-          </div>
-          <div className="mt-16">
-            <p className="kicker mb-6">Highlights</p>
-            <Shorts />
           </div>
         </div>
       </section>
@@ -152,9 +150,7 @@ export default function Page() {
               ))}
             </ol>
             <div className="mt-10 flex flex-wrap gap-3">
-              <a href="https://rebelyouthz.github.io/waterdroppixi-2026-10-02/" target="_blank" rel="noreferrer" className="btn btn-solid" data-cursor="Play">
-                ▶ Play it now
-              </a>
+              <PlayGate id="core" />
               <Link href="/games/waterdrop" className="btn">
                 Follow the drop <span className="arrow" aria-hidden>→</span>
               </Link>

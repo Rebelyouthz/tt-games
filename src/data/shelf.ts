@@ -19,7 +19,7 @@ export const shelf: ShelfTitle[] = [
     title: "HnT",
     href: "/games/hnt",
     blurb: "Father and Son, one title, fourteen maps and a film between every act.",
-    passes: ["github.com/Rebelyouthz/HnT"],
+    passes: ["Godot 4.7 project"],
   },
   {
     id: "waterdrop",
@@ -43,11 +43,25 @@ export const shelf: ShelfTitle[] = [
     passes: ["Browser build, Base44"],
   },
   {
+    id: "zero-point",
+    title: "Zero Point: Recalled",
+    href: "/games/zero-point",
+    blurb: "A mother steps out of a time capsule by Stonehenge, a lifetime late. Three maps, a camp and a 65-skill Memory Weave.",
+    passes: ["Three.js build, WebGL 2"],
+  },
+  {
+    id: "abyssal-slime",
+    title: "Abyssal Slime",
+    href: "/games/abyssal-slime",
+    blurb: "A lab slime with a gun falls three kilometres down a mine with a saw for a ceiling.",
+    passes: ["PixiJS build"],
+  },
+  {
     id: "overlev",
     title: "Överlev",
     href: "/games/overlev",
     blurb: "TimmieTooth × Instinct. A pawn that fell off the board, six zones of Kista, and a King in H2O-Core.",
-    passes: ["github.com/Rebelyouthz/instinct"],
+    passes: ["Canvas build, one HTML file"],
   },
   {
     id: "covenant",

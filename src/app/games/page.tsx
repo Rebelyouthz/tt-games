@@ -6,14 +6,13 @@ import { eras } from "@/data/waterdrop"
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
-import { ViewTransition } from "react"
 
 export const metadata: Metadata = {
   title: "Games",
-  description: "Unremembered, HnT, the Waterdrop Survivor series and Överlev.",
+  description: "Unremembered, HnT, Zero Point: Recalled, Abyssal Slime, Överlev and the Waterdrop Survivor series.",
 }
 
-const ids = ["unremembered", "hnt", "overlev"]
+const ids = ["unremembered", "hnt", "zero-point", "abyssal-slime", "overlev"]
 
 export default function Page() {
   const singles = ids.map((id) => entries.find((e) => e.id === id)!).filter(Boolean)
@@ -30,18 +29,16 @@ export default function Page() {
             </span>
           </h1>
         </div>
-        <p className="lede text-muted">Three standalone worlds and one series that has been rebuilt more times than anyone should admit. Every card is a real capture.</p>
+        <p className="lede text-muted">Five standalone worlds and one series that has been rebuilt more times than anyone should admit. Every card is a real capture.</p>
       </header>
 
       <ul className="wrap grid gap-6 lg:grid-cols-3">
         {singles.map((entry, i) => (
           <li key={entry.id} className={i === 0 ? "min-w-0 lg:col-span-2 lg:row-span-2" : "min-w-0"}>
             <Link href={`/games/${entry.id}`} data-cursor="Enter" className="group relative isolate flex h-full min-h-[420px] flex-col justify-end overflow-hidden border border-[var(--line)] p-7 transition-colors hover:border-[var(--line-strong)] md:p-10">
-              <ViewTransition name={`game-${entry.id}`} share="morph">
                 <div className="absolute inset-0 -z-10 transition-transform duration-[1.2s] ease-[var(--ease-out)] group-hover:scale-[1.04]">
                   {entry.loop ? <LoopVideo base={entry.loop} eager={i === 0} /> : entry.still ? <Image src={entry.still} alt="" fill sizes="(min-width: 1024px) 66vw, 100vw" className="object-cover" /> : null}
                 </div>
-              </ViewTransition>
               <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[var(--bg-sunk)] via-[var(--bg-sunk)]/40 to-transparent" />
               <p className="kicker" style={{ color: entry.accent }}>
                 {entry.chapter ? `${entry.chapter} · ` : ""}

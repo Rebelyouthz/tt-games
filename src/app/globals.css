@@ -352,7 +352,6 @@
     inset: 0 0 auto;
     z-index: 50;
     height: var(--header-h);
-    view-transition-name: site-header;
     background: oklch(0.12 0.006 60 / 0.82);
     backdrop-filter: blur(14px) saturate(1.2);
     border-bottom: 1px solid var(--line);
@@ -394,6 +393,55 @@
   .nav-link:hover, .nav-link[aria-current="page"] { color: var(--paper); }
   .nav-link:hover::after, .nav-link[aria-current="page"]::after { transform: scaleX(1); transform-origin: left; }
 
+  /* ───────────────────────── Trailer chapters ───────────────────────── */
+
+  .chapter {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 1.5rem 1.25rem 1.75rem 0;
+    text-align: left;
+    cursor: pointer;
+  }
+  /* A rail over each chapter that fills with the game's colour while it plays. */
+  .chapter::before, .chapter::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: var(--line);
+  }
+  .chapter::after {
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .6s var(--ease-out);
+  }
+  .chapter:is(:hover, .is-on)::after { transform: none; }
+
+  /* ───────────────────────── The locked door (test builds) ───────────────────────── */
+
+  .door {
+    width: min(38rem, calc(100vw - 1.5rem));
+    max-height: calc(100dvh - 1.5rem);
+    margin: auto;
+    padding: 0;
+    overflow-y: auto;
+    border: 1px solid var(--line-strong);
+    border-top: 3px solid var(--blood);
+    background: var(--bg-sunk);
+    box-shadow: 0 40px 120px oklch(0 0 0 / .7);
+  }
+  .door::backdrop { background: oklch(0.1 0.02 27 / .78); backdrop-filter: blur(8px); }
+  @media (max-width: 639px) {
+    .door { width: 100vw; max-width: none; margin: auto 0 0; border-inline: 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .door[open] { animation: door-in .45s var(--ease-out); }
+    @keyframes door-in { from { opacity: 0; translate: 0 2rem; } }
+  }
+
   /* ───────────────────────── Full-screen menu (modal dialog) ───────────────────────── */
 
   dialog { color: inherit; }
@@ -426,10 +474,10 @@
     transform: translateY(calc(-100% - 1rem));
     transition: transform 0.85s var(--ease-pour);
   }
-  /* Molten gold leads; blood and dark metal follow, like the mark. */
-  .menu-curtain[data-layer="gold"] {
+  /* Blood leads and dark metal follows, like the mark. */
+  .menu-curtain[data-layer="blood"] {
     --dx: 5.5rem;
-    background: linear-gradient(to bottom, oklch(0.24 0.08 27), var(--blood) 62%, oklch(0.62 0.16 45) 86%, var(--gold) calc(100% - 5rem));
+    background: linear-gradient(to bottom, oklch(0.16 0.05 25), oklch(0.36 0.14 26) 60%, oklch(0.5 0.19 27) calc(100% - 6rem), oklch(0.4 0.16 26));
     transition-delay: 0.14s;
   }
   .menu-curtain[data-layer="ink"] {
@@ -442,7 +490,7 @@
     transform: translateY(0);
     @starting-style { transform: translateY(calc(-100% - 1rem)); }
   }
-  .menu[open] .menu-curtain[data-layer="gold"] { transition-delay: 0s; }
+  .menu[open] .menu-curtain[data-layer="blood"] { transition-delay: 0s; }
   .menu[open] .menu-curtain[data-layer="ink"] { transition-delay: 0.16s; }
 
   .menu-body {
@@ -558,7 +606,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .menu .menu-curtain { transform: none; transition: none; }
-    .menu .menu-curtain[data-layer="gold"] { display: none; }
+    .menu .menu-curtain[data-layer="blood"] { display: none; }
     .menu { opacity: 0; transition: opacity 0.15s, display 0.15s allow-discrete, overlay 0.15s allow-discrete; }
     .menu[open] { opacity: 1; @starting-style { opacity: 0; } }
     .menu[open] .menu-body { transition-delay: 0s; }
@@ -790,38 +838,27 @@
   }
   .phone > img { width: 100%; height: 100%; object-fit: cover; border-radius: 28px; }
 
-  /* ───────────────────────── View transitions ───────────────────────── */
+  /* ───────────────────────── Page change (components/pour.tsx) ───────────────────────── */
 
-  ::view-transition { pointer-events: none; }
-  ::view-transition-group(site-header) { animation: none; z-index: 100; }
-  ::view-transition-old(site-header) { display: none; }
-  ::view-transition-new(site-header) { animation: none; }
-
-  /* Page change: the new page pours down over the old one with the drip edge of the mark,
-     while the old page sinks back into the dark. Both snapshots are opaque (main has a background). */
-  ::view-transition-old(.page) { animation: vt-sink 0.95s cubic-bezier(0.4, 0, 0.2, 1) both; }
-  ::view-transition-new(.page) {
-    -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% max(0px, var(--pour)) no-repeat, var(--drip-lg) 3rem var(--pour) / 14rem 7rem repeat-x;
-    mask: linear-gradient(#000 0 0) 0 0 / 100% max(0px, var(--pour)) no-repeat, var(--drip-lg) 3rem var(--pour) / 14rem 7rem repeat-x;
-    animation: vt-pour 0.95s cubic-bezier(0.5, 0.05, 0.3, 1) both;
+  .page-pour {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    width: 100vw;
+    height: 100vh;
+    height: 100lvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
   }
-  @keyframes vt-sink { to { opacity: 0.35; filter: brightness(0.45); transform: translateY(2.5rem) scale(0.985); } }
-  @keyframes vt-pour { from { --pour: -7rem; } to { --pour: calc(100vh + 7rem); } }
+  .page-pour[hidden] { display: none; }
   main#main {
     background:
       radial-gradient(1200px 600px at 50% -10%, oklch(0.8 0.11 78 / 0.06), transparent 65%),
       var(--bg);
-  }
-
-  ::view-transition-group(.morph) { animation-duration: 0.55s; animation-timing-function: var(--ease-out); }
-
-  @media (prefers-reduced-motion: reduce) {
-    ::view-transition-old(*),
-    ::view-transition-new(*),
-    ::view-transition-group(*) {
-      animation-duration: 0s !important;
-      animation-delay: 0s !important;
-    }
   }
 
   /* ───────────────────────── Status and entrance ───────────────────────── */
@@ -1161,9 +1198,3 @@
 
 }
 
-/* Animatable length for the page pour (see ::view-transition-new(.page)). */
-@property --pour {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}

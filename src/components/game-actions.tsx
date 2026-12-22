@@ -1,5 +1,6 @@
 "use client"
 
+import { PlayGate } from "@/components/access"
 import { entries, roadmapSeed } from "@/data/catalog"
 import { prettyDate } from "@/lib/dates"
 import { toggleLike, toggleWishlist, useFan, visit } from "@/lib/fan"
@@ -11,7 +12,7 @@ const titleOf = (id: string) => entries.find((e) => e.id === id)?.title ?? id
  * Wishlist and like, saved in this browser. Both feed your Tuffie the first time,
  * and the line under the buttons says what happened.
  */
-export function GameActions({ id, repo }: { id: string; repo?: string | null }) {
+export function GameActions({ id }: { id: string }) {
   const fan = useFan()
   const [note, setNote] = useState("")
   const title = titleOf(id)
@@ -44,11 +45,6 @@ export function GameActions({ id, repo }: { id: string; repo?: string | null }) 
         </span>{" "}
         {liked ? "Liked" : "Like"}
       </button>
-      {repo ? (
-        <a className="btn" href={repo} target="_blank" rel="noreferrer">
-          Source ↗
-        </a>
-      ) : null}
       <p className="w-full min-h-[1.5em] text-sm text-muted" aria-live="polite">
         {note}
       </p>
@@ -96,18 +92,14 @@ export function RoadmapRows({ gameIds, accent }: { gameIds: string[]; accent?: s
   )
 }
 
-/** The calls to action in a game's hero: play if there is a build, wishlist always. */
-export function HeroActions({ id, play, more = { href: "#features", label: "See it in action" } }: { id: string; play?: { href: string; label: string }; more?: { href: string; label: string } }) {
+/** The calls to action in a game's hero: ask for the build if there is one, wishlist always. */
+export function HeroActions({ id, play, more = { href: "#features", label: "See it in action" } }: { id: string; play?: boolean; more?: { href: string; label: string } }) {
   const fan = useFan()
   const title = titleOf(id)
   const wished = fan.wishlist.includes(id)
   return (
     <div className="mt-9 flex flex-wrap items-center gap-3">
-      {play ? (
-        <a className="btn btn-solid" href={play.href} target="_blank" rel="noreferrer" data-cursor="Play">
-          ▶ {play.label}
-        </a>
-      ) : null}
+      {play ? <PlayGate id={id} /> : null}
       <button type="button" className={play ? "btn bg-black/30 backdrop-blur" : "btn btn-solid"} aria-pressed={wished} onClick={() => toggleWishlist(id, title)}>
         <Gem on={wished} /> {wished ? "Wishlisted" : "Wishlist"}
       </button>
@@ -120,9 +112,9 @@ export function HeroActions({ id, play, more = { href: "#features", label: "See 
 
 /**
  * A slim bar that rises from the bottom once the hero has scrolled away, so the next step
- * (play, wishlist) is always one tap from wherever the visitor is reading.
+ * (ask to play, wishlist) is always one tap from wherever the visitor is reading.
  */
-export function StickyCta({ id, play }: { id: string; play?: { href: string; label: string } }) {
+export function StickyCta({ id, play }: { id: string; play?: boolean }) {
   const fan = useFan()
   const [shown, setShown] = useState(false)
   useEffect(() => {
@@ -148,11 +140,7 @@ export function StickyCta({ id, play }: { id: string; play?: { href: string; lab
     <div className="sticky-cta" data-shown={shown} inert={!shown}>
       <p className="min-w-0 truncate font-[family-name:var(--font-display)] text-lg">{title}</p>
       <div className="flex shrink-0 gap-2">
-        {play ? (
-          <a className="btn btn-solid min-h-10 px-4 py-2" href={play.href} target="_blank" rel="noreferrer">
-            ▶ Play
-          </a>
-        ) : null}
+        {play ? <PlayGate id={id} short className="btn btn-solid min-h-10 px-4 py-2" /> : null}
         <button type="button" className={play ? "btn min-h-10 px-4 py-2" : "btn btn-solid min-h-10 px-4 py-2"} aria-pressed={wished} onClick={() => toggleWishlist(id, title)}>
           <Gem on={wished} /> {wished ? "Wishlisted" : "Wishlist"}
         </button>

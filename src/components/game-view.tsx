@@ -1,31 +1,28 @@
-import { Shorts } from "@/components/shorts"
-import { shorts } from "@/data/shorts"
 import { MoltenText } from "@/components/fx"
 import { GameActions, HeroActions, RoadmapRows, StickyCta, VisitTracker } from "@/components/game-actions"
-import { Gallery } from "@/components/gallery"
 import { LoopVideo } from "@/components/media"
-import { Features, Glance, Grow } from "@/components/pitch"
+import { Glance, Grow } from "@/components/pitch"
+import { TrailerStage } from "@/components/trailer-stage"
 import { PlanSteps } from "@/components/plan-steps"
 import { entries, getEntry, plans, type Entry } from "@/data/catalog"
 import { getPitch } from "@/data/pitch"
 import { prettyDate } from "@/lib/dates"
 import Image from "next/image"
 import Link from "next/link"
-import { ViewTransition, type ReactNode } from "react"
+import type { ReactNode } from "react"
 
 export function entryPath(entry: Entry) {
   return entry.series ? `/games/waterdrop#${entry.id}` : `/games/${entry.id}`
 }
 
-const order = ["unremembered", "hnt", "core", "overlev"]
+const order = ["unremembered", "hnt", "core", "zero-point", "abyssal-slime", "overlev"]
 
-/** Cinematic game page: full-bleed loop, story, how it plays, gallery, roadmap. */
+/** Cinematic game page: full-bleed loop, the trailer with its chapters, story, progression, roadmap. */
 export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
   const entry = getEntry(id)
   if (!entry) return null
   const plan = plans.find((p) => p.gameId === id)
   const pitch = getPitch(id)
-  const stills = [entry.still, ...(entry.stills ?? [])].filter(Boolean) as string[]
   const nextId = order[(order.indexOf(id) + 1) % order.length]
   const next = getEntry(nextId) ?? entries[0]
   return (
@@ -34,7 +31,6 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
 
       {/* Hero */}
       <header data-hero className="relative isolate flex min-h-[100svh] items-end overflow-hidden">
-        <ViewTransition name={`game-${id}`} share="morph">
           <div className="absolute inset-0 -z-10">
             {entry.loop ? (
               <LoopVideo base={entry.loop} eager label={`${entry.title} gameplay`} />
@@ -42,7 +38,6 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
               <Image src={entry.still} alt="" fill priority sizes="100vw" className="object-cover" />
             ) : null}
           </div>
-        </ViewTransition>
         <div className="scrim-left absolute inset-0 -z-10" />
         <div className="wrap pb-14 md:pb-20">
           <p className="kicker reveal" style={{ color: entry.accent }}>
@@ -62,25 +57,12 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
             <li className="chip bg-black/40 backdrop-blur">{entry.engine}</li>
             <li className="chip bg-black/40 backdrop-blur">Updated {prettyDate(entry.updated)}</li>
           </ul>
-          <HeroActions id={id} play={pitch?.play} more={pitch?.trailer ? { href: "#trailer", label: "Watch the trailer" } : undefined} />
+          <HeroActions id={id} play={pitch?.alpha} more={pitch?.trailer ? { href: "#trailer", label: "Watch the trailer" } : undefined} />
         </div>
       </header>
 
       {pitch ? <Glance pitch={pitch} /> : null}
-      {pitch ? <Features pitch={pitch} accent={entry.accent} title={entry.title} /> : null}
-      {shorts.some((s) => s.game === id) ? (
-        <section className="section border-t border-[var(--line)]" aria-labelledby="highlights">
-          <div className="wrap">
-            <p className="kicker" style={{ color: entry.accent }}>
-              Highlights
-            </p>
-            <h2 id="highlights" className="title-md mt-5 mb-10">
-              In <span className="italic-serif" style={{ color: entry.accent }}>nine by sixteen</span>
-            </h2>
-            <Shorts games={[id]} link={false} />
-          </div>
-        </section>
-      ) : null}
+      {pitch ? <TrailerStage pitch={pitch} accent={entry.accent} title={entry.title} /> : null}
 
       {/* Summary + facts */}
       <section className="section">
@@ -90,7 +72,7 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
             <p className="border-l-2 pl-5 text-lg" style={{ borderColor: entry.accent }}>
               {entry.standout}
             </p>
-            <GameActions id={id} repo={entry.repo} />
+            <GameActions id={id} />
           </div>
           <dl className="grid content-start gap-px self-start border border-[var(--line)] bg-[var(--line)]">
             {entry.facts.map((fact) => (
@@ -131,25 +113,6 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
         </section>
       ) : null}
 
-      {/* Stills */}
-      {stills.length ? (
-        <section className="section border-t border-[var(--line)]" aria-labelledby="stills">
-          <div className="wrap">
-            <p className="kicker">From the build</p>
-            <h2 id="stills" className="title-md mt-5 mb-10">
-              Stills
-            </h2>
-            <Gallery
-              label={`${entry.title} stills`}
-              items={stills.map((src, i) => ({ src, alt: `${entry.title}, still ${i + 1}` }))}
-              className="grid gap-4 md:grid-cols-2"
-              itemClassName="first:md:col-span-2"
-              sizes="(min-width: 768px) 50vw, 100vw"
-            />
-          </div>
-        </section>
-      ) : null}
-
       {extra}
 
       {pitch ? <Grow pitch={pitch} accent={entry.accent} /> : null}
@@ -185,7 +148,7 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
           </span>
         </div>
       </Link>
-      <StickyCta id={id} play={pitch?.play} />
+      <StickyCta id={id} play={pitch?.alpha} />
     </article>
   )
 }

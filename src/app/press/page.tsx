@@ -15,9 +15,9 @@ export const metadata: Metadata = {
 const studioFacts = [
   { label: "Studio", value: "TimmieTooth Games (TT Games)" },
   { label: "Team", value: "Solo developer" },
-  { label: "Games", value: "Unremembered, HnT, Överlev, Waterdrop Survivor" },
-  { label: "Engines", value: "Godot 4.7, PixiJS, canvas" },
-  { label: "Channels", value: `YouTube ${channel.handle} · GitHub Rebelyouthz` },
+  { label: "Games", value: "Unremembered, HnT, Waterdrop Survivor, Zero Point: Recalled, Abyssal Slime, Överlev" },
+  { label: "Engines", value: "Godot 4.7, Three.js, PixiJS, canvas" },
+  { label: "Channels", value: `YouTube ${channel.handle}` },
 ]
 
 const shots: Record<string, { src: string; alt: string }[]> = {
@@ -112,11 +112,6 @@ export default function Page() {
                   <Link href={e.series ? "/games/waterdrop" : `/games/${e.id}`} className="btn">
                     Game page <span className="arrow" aria-hidden>→</span>
                   </Link>
-                  {p.play ? (
-                    <a href={p.play.href} className="btn" target="_blank" rel="noreferrer">
-                      Play ↗
-                    </a>
-                  ) : null}
                 </div>
               </div>
               <ul className="grid grid-cols-2 gap-4">

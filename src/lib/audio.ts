@@ -73,3 +73,28 @@ export function playChime() {
   ping(ac, t, 1318.5, 0.06, 0.5)
   ping(ac, t + 0.09, 1975.5, 0.05, 0.7)
 }
+
+/** The page change: a wet, falling rush with a low thud as the screen is covered. */
+export function playPour() {
+  const ac = audio()
+  if (!ac) return
+  const t = ac.currentTime
+  const noise = ac.createBufferSource()
+  const buffer = ac.createBuffer(1, ac.sampleRate * 1.7, ac.sampleRate)
+  const data = buffer.getChannelData(0)
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+  noise.buffer = buffer
+  const filter = ac.createBiquadFilter()
+  filter.type = "bandpass"
+  filter.Q.value = 1.4
+  filter.frequency.setValueAtTime(1500, t)
+  filter.frequency.exponentialRampToValueAtTime(240, t + 0.62)
+  filter.frequency.exponentialRampToValueAtTime(900, t + 1.6)
+  const amp = ac.createGain()
+  amp.gain.setValueAtTime(0.0001, t)
+  amp.gain.exponentialRampToValueAtTime(0.09, t + 0.45)
+  amp.gain.exponentialRampToValueAtTime(0.0001, t + 1.65)
+  noise.connect(filter).connect(amp).connect(ac.destination)
+  noise.start(t)
+  ping(ac, t + 0.6, 62, 0.28, 0.4)
+}

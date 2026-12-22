@@ -88,7 +88,7 @@ export const eras: Era[] = [
     engine: "Three.js · global scripts",
     version: "0.810 alpha",
     edition: "sandbox",
-    repos: [{ name: "RasmusVersion", commits: 424, url: "https://github.com/Rebelyouthz/RasmusVersion" }],
+    repos: [{ name: "RasmusVersion", commits: 424 }],
     highlight: "424 commits in eleven weeks. The biggest single push in the series.",
     body: [
       "The prototype becomes a world. A sentient waterdrop in an alien-contaminated lake, trying to get back to the collective. A 3D camp, a crash site, an obelisk, and an AI called A.I.D.A. who talks to you between runs.",
@@ -173,7 +173,7 @@ export const eras: Era[] = [
     title: "Choose your form",
     engine: "React · PixiJS",
     edition: "core",
-    repos: [{ name: "waterdroppixi-2026-10-02", commits: 139, url: "https://github.com/Rebelyouthz/waterdroppixi-2026-10-02" }],
+    repos: [{ name: "waterdroppixi-2026-10-02", commits: 139 }],
     highlight: "Six forms. A.I.D.A. awakens. The first weapon is a rib snapped off the station.",
     body: [
       "The public canvas build. The menu asks you to choose a form: Pure Drop, Emberkin, Voidwalker, Runebearer, Eye-bound or Spectre. Six weapons, seven enemies, two bosses, a camp and a skill tree, all as data.",

@@ -4,7 +4,7 @@ import { LoopVideo } from "@/components/media"
 import { onLenis } from "@/lib/scroll"
 import Image from "next/image"
 import Link from "next/link"
-import { useEffect, useRef } from "react"
+import { useLayoutEffect, useRef } from "react"
 
 export type ShelfCard = {
   id: string
@@ -29,7 +29,9 @@ export function ShelfScroll({ items }: { items: ShelfCard[] }) {
   const track = useRef<HTMLDivElement>(null)
   const bar = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
+  // A layout effect, because GSAP wraps the pinned section in a spacer: that has to be undone
+  // before React removes the section on a page change, not after.
+  useLayoutEffect(() => {
     let cleanup = () => {}
     let cancelled = false
     void (async () => {
@@ -99,12 +101,12 @@ export function ShelfScroll({ items }: { items: ShelfCard[] }) {
         <header className="flex shrink-0 flex-col justify-end gap-6 lg:max-w-3xl lg:motion-safe:w-[34vw] lg:motion-safe:pr-8">
           <p className="kicker">The shelf</p>
           <h2 id="shelf-title" className="title-lg">
-            Four worlds,
+            Six worlds,
             <br />
             <span className="italic-serif text-gold">one night shift.</span>
           </h2>
           <p className="lede text-muted">
-            A pixel-art epic about stolen memories, a co-op brawler about a family invoice, a drop of water that has been rebuilt in five engines, and a pawn that fell off the board.
+            A pixel-art epic about stolen memories, a co-op brawler about a family invoice, a drop of water rebuilt in five engines, a mother nine minutes late, a slime in free fall, and a pawn that fell off the board.
           </p>
           <p className="kicker hidden text-dim lg:motion-safe:block">Scroll →</p>
         </header>

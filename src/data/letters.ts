@@ -15,6 +15,18 @@ export type Letter = {
 
 export const letters: Letter[] = [
   {
+    id: "two-more-worlds",
+    date: "2026-12-22",
+    title: "Two more worlds, and a locked door",
+    teaser: "Zero Point: Recalled and Abyssal Slime are on the shelf, and every game has a proper trailer.",
+    body: [
+      "Zero Point: Recalled is about a mother who told her daughter she would be gone for nine minutes. Abyssal Slime is about a slime that falls three kilometres. Both can be played from start to finish.",
+      "Every game now has one trailer, cut from the builds, with sound. Press a chapter under the film and it jumps there.",
+      "The builds themselves are behind a door now. Test rounds are for accounts: open a game, ask for alpha or beta, and your Tuffie stands in line for you.",
+    ],
+    link: { href: "/games", label: "See the shelf" },
+  },
+  {
     id: "site-rebuilt",
     date: "2026-12-09",
     title: "A new home for the games",
@@ -34,7 +46,6 @@ export const letters: Letter[] = [
     body: [
       "Överlev is a single-file canvas survivor made with Instinct. You are a pawn that fell off the board. Survive the night, build the camp and take the King.",
       "Six zones run from Kista City to H2O-Core, with a codex and a camp between runs.",
-      "Next: a public play link and a short trailer cut from the capture.",
     ],
     link: { href: "/games/overlev", label: "See Överlev" },
   },
