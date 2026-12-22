@@ -32,9 +32,24 @@ const shots: Record<string, { src: string; alt: string }[]> = {
     { src: "/media/hnt-hideout.jpg", alt: "HnT hideout" },
     { src: "/media/hnt-street.jpg", alt: "HnT street" },
   ],
-  overlev: [{ src: "/media/loops/overlev.webp", alt: "Överlev gameplay" }],
+  "zero-point": [
+    { src: "/media/press/zero-point-stones.webp", alt: "Zero Point: Recalled, a swarm among the standing stones" },
+    { src: "/media/press/zero-point-ice.webp", alt: "Zero Point: Recalled, the ice field" },
+    { src: "/media/press/zero-point-weave.webp", alt: "Zero Point: Recalled, the Memory Weave skill tree" },
+  ],
+  "abyssal-slime": [
+    { src: "/media/press/abyssal-slime-title.webp", alt: "Abyssal Slime title screen" },
+    { src: "/media/press/abyssal-slime-boss.webp", alt: "Abyssal Slime boss fight" },
+    { src: "/media/press/abyssal-slime-lab.webp", alt: "Abyssal Slime, the lab" },
+  ],
+  overlev: [
+    { src: "/media/press/overlev-fight.webp", alt: "Överlev gameplay" },
+    { src: "/media/press/overlev-king.webp", alt: "Överlev, the king" },
+    { src: "/media/press/overlev-tree.webp", alt: "Överlev, the skill tree" },
+  ],
   core: [
     { src: "/media/waterdrop/poster.webp", alt: "Waterdrop Survivor key art" },
+    { src: "/media/press/waterdrop-fight.webp", alt: "Waterdrop Survivor, a swarm in orbit" },
     { src: "/media/waterdrop-forms.jpg", alt: "Waterdrop Survivor, choose your form" },
     { src: "/media/remnant-title.jpg", alt: "Waterdrop Survivor: Remnant title" },
     { src: "/media/remnant-fight.jpg", alt: "Waterdrop Survivor: Remnant fight" },

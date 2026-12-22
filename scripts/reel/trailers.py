@@ -230,7 +230,7 @@ def make(name, places):
     ends["frames"] = round((at + ends["beats"] * beat) * FPS) - round(at * FPS)
     total = at + ends["beats"] * beat
 
-    spec = {"accent": t["accent"], "title": t["title"], "line": t["line"], "shots": [{"caption": s.get("caption"), "sub": s.get("sub")} for s in shots]}
+    spec = {"accent": t["accent"], "title": t["title"], "line": t["line"], "shots": [{"caption": s.get("caption"), "sub": s.get("sub"), "small": s.get("small", False)} for s in shots]}
     (tmp / "spec.json").write_text(json.dumps(spec))
     run("node", ROOT / "scripts/reel/type.cjs", tmp / "spec.json", tmp)
     cards = {k: tmp / f"{k}.png" for k in ("end-title", "end-logo", "end-line")}

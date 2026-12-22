@@ -15,6 +15,8 @@ const head = `<meta charset="utf-8"><link href="https://fonts.googleapis.com/css
 .c,.t{font-family:Fraunces;font-variation-settings:"opsz" 144,"SOFT" 30,"WONK" 1;text-shadow:0 6px 44px rgba(0,0,0,.65)}
 .c{font-weight:740;font-size:124px;line-height:.92;letter-spacing:-.04em}
 .s{margin-top:24px;font-family:Fraunces;font-style:italic;font-weight:420;font-size:48px;line-height:1.1;color:${t.accent};text-shadow:0 3px 20px rgba(0,0,0,.8)}
+.small{bottom:52px}.small .c{font-size:78px}.small .s{font-size:36px;margin-top:12px}
+.shade.low{background:linear-gradient(0deg,rgba(8,7,10,.94),rgba(8,7,10,.72) 15%,transparent 27%)}
 .end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .t{font-weight:780;font-size:${t.title.length > 16 ? 158 : 210}px;letter-spacing:-.045em;line-height:.88;max-width:1700px}
 .l{font-family:"Geist Mono";font-size:30px;letter-spacing:.16em;text-transform:uppercase;color:${t.accent};margin-top:64px}
@@ -36,8 +38,8 @@ img{height:170px}.hide{visibility:hidden}</style>`
   }
   for (const [i, s] of t.shots.entries()) {
     if (!s.caption) continue
-    const cap = (c, u) => `<div class="cap"><p class="c ${c}">${s.caption}</p><p class="s ${u}">${s.sub ?? "&nbsp;"}</p></div>`
-    await plate(`${i}-shade`, `<div class="shade"></div>`)
+    const cap = (c, u) => `<div class="cap ${s.small ? "small" : ""}"><p class="c ${c}">${s.caption}</p><p class="s ${u}">${s.sub ?? "&nbsp;"}</p></div>`
+    await plate(`${i}-shade`, `<div class="shade ${s.small ? "low" : ""}"></div>`)
     await plate(`${i}-title`, cap("", "hide"))
     await plate(`${i}-sub`, cap("hide", ""))
   }
