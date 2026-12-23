@@ -56,7 +56,7 @@ export function PagePour() {
     // Set up once the page is quiet, so the first visit never pays for it.
     const logo = new Image()
     const prepare = async () => {
-      logo.src = asset("/brand/tt-logo.avif")
+      logo.src = asset("/brand/tt-logo-960.avif")
       try {
         await logo.decode()
       } catch {

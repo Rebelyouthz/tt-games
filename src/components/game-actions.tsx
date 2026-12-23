@@ -1,8 +1,7 @@
 "use client"
 
 import { PlayGate } from "@/components/access"
-import { entries, roadmapSeed } from "@/data/catalog"
-import { prettyDate } from "@/lib/dates"
+import { entries } from "@/data/catalog"
 import { toggleLike, toggleWishlist, useFan, visit } from "@/lib/fan"
 import { useEffect, useState } from "react"
 
@@ -69,27 +68,6 @@ export function VisitTracker({ ids }: { ids: string[] }) {
     key.split(",").forEach((id) => visit(id, titleOf(id)))
   }, [key])
   return null
-}
-
-/** The dated roadmap rows for these games, newest first. */
-export function RoadmapRows({ gameIds, accent }: { gameIds: string[]; accent?: string }) {
-  const rows = roadmapSeed.filter((row) => gameIds.includes(row.gameId))
-  if (rows.length === 0) return null
-  return (
-    <ol className="border-l border-[var(--line)]">
-      {rows.map((row) => (
-        <li key={row.id} className="relative grid gap-1 py-4 pl-8 md:grid-cols-[9rem_1fr] md:gap-6">
-          <span className="absolute top-6 -left-[5px] size-2.5 rotate-45" style={{ background: accent ?? "var(--gold)" }} aria-hidden />
-          <span className="kicker pt-1">{prettyDate(row.date)}</span>
-          <span>
-            <span className="display block text-xl">{row.title}</span>
-            <span className="mt-1 block text-muted">{row.detail}</span>
-            {row.next ? <span className="mt-2 block text-sm text-dim">Next: {row.next}</span> : null}
-          </span>
-        </li>
-      ))}
-    </ol>
-  )
 }
 
 /** The calls to action in a game's hero: ask for the build if there is one, wishlist always. */

@@ -4,14 +4,14 @@ import { HiddenGem } from "@/components/gem"
 import { GameActions, HeroActions, StickyCta, VisitTracker } from "@/components/game-actions"
 import { Rail } from "@/components/rail"
 import { LoopVideo, YouTube } from "@/components/media"
-import { PlanSteps } from "@/components/plan-steps"
+import { Ribbon } from "@/components/ribbon"
 import { TrailerStage } from "@/components/trailer-stage"
-import { getEntry, lineage, plans } from "@/data/catalog"
+import { getEntry, lineage } from "@/data/catalog"
+import { seriesIds } from "@/data/games"
 import { getPitch } from "@/data/pitch"
 import { channel, eras, stats, youtube, type Era } from "@/data/waterdrop"
 import type { Metadata } from "next"
 import Image from "next/image"
-import Link from "next/link"
 import type { ReactNode } from "react"
 
 export const metadata: Metadata = {
@@ -64,15 +64,12 @@ function media(era: Era): ReactNode {
           ))}
         </div>
       )
-    case "v4": {
-      const plan = plans.find((p) => p.gameId === "v4")
-      return plan ? (
-        <div className="panel p-6 md:p-8">
-          <p className="kicker">Thirteen phases</p>
-          <PlanSteps plan={plan} accent="var(--water)" />
-        </div>
-      ) : null
-    }
+    case "v4":
+      return (
+        <a className="btn" href="#roadmap">
+          Its thirteen phases <span aria-hidden>↓</span>
+        </a>
+      )
     case "pixi": {
       const v = youtube.find((y) => y.id === "dUWKusSwXik")!
       return (
@@ -147,7 +144,7 @@ export default function Page() {
 
       {corePitch ? <TrailerStage pitch={corePitch} accent="var(--water)" title="Waterdrop Survivor" /> : null}
 
-      <Rail items={eras.map((e) => ({ anchor: e.anchor, label: e.title.split(":")[0] }))} label="Waterdrop builds" accent="var(--water)" numbered />
+      <Rail items={[...eras.map((e) => ({ anchor: e.anchor, label: e.title.split(":")[0] })), { anchor: "roadmap", label: "Roadmap" }]} label="Waterdrop builds" accent="var(--water)" numbered />
 
       {/* Eras */}
       <div className="relative">
@@ -199,6 +196,14 @@ export default function Page() {
         })}
       </div>
 
+      {/* Roadmap */}
+      <section id="roadmap" className="section border-b border-[var(--line)]" aria-labelledby="roadmap-title">
+        <h2 id="roadmap-title" className="title-md wrap">
+          Done, and <span className="italic-serif text-water">next</span>
+        </h2>
+        <Ribbon ids={seriesIds} label="Roadmap, Waterdrop Survivor" />
+      </section>
+
       {/* Numbers + lineage */}
       <section className="section" aria-labelledby="numbers">
         <div className="wrap grid gap-16 lg:grid-cols-[1.2fr_1fr]">
@@ -221,9 +226,6 @@ export default function Page() {
               <a className="btn" href={channel.url} target="_blank" rel="noreferrer">
                 YouTube {channel.handle} ↗
               </a>
-              <Link className="btn" href="/roadmap?game=waterdrop">
-                V4 roadmap <span className="arrow" aria-hidden>→</span>
-              </Link>
             </div>
           </div>
         </div>

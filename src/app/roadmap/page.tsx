@@ -10,18 +10,14 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <div className="pt-[calc(var(--header-h)+4rem)]">
-      <header className="wrap mb-14 grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-end">
-        <div>
-          <p className="kicker">Roadmap</p>
-          <h1 className="title-xl mt-5">
-            <MoltenText text="Done," />{" "}
-            <span className="italic-serif text-gold">
-              <MoltenText text="and next" />
-            </span>
-          </h1>
-        </div>
-        <p className="lede text-muted">Dated milestones from the commit history and the builds, newest first, and the long plans each game is working through.</p>
+    <div className="pt-[calc(var(--header-h)+2.2rem)] pb-10">
+      <header className="wrap mb-7 text-center">
+        <h1 className="title-xl">
+          <MoltenText text="Done," />{" "}
+          <span className="italic-serif text-gold">
+            <MoltenText text="and next" />
+          </span>
+        </h1>
       </header>
       <Suspense>
         <RoadmapBoard />

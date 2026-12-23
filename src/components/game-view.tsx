@@ -1,11 +1,11 @@
 import { HiddenGem } from "@/components/gem"
 import { MoltenText } from "@/components/fx"
-import { GameActions, HeroActions, RoadmapRows, StickyCta, VisitTracker } from "@/components/game-actions"
+import { GameActions, HeroActions, StickyCta, VisitTracker } from "@/components/game-actions"
 import { LoopVideo } from "@/components/media"
 import { Glance, Grow } from "@/components/pitch"
 import { Rail } from "@/components/rail"
 import { TrailerStage } from "@/components/trailer-stage"
-import { PlanSteps } from "@/components/plan-steps"
+import { Ribbon } from "@/components/ribbon"
 import { entries, getEntry, plans, type Entry } from "@/data/catalog"
 import { gameOrder } from "@/data/games"
 import { getPitch } from "@/data/pitch"
@@ -134,18 +134,14 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
 
       {/* Roadmap */}
       <section id="roadmap" className="section border-t border-[var(--line)]" aria-labelledby="roadmap-title">
-        <div className="wrap grid gap-14 lg:grid-cols-[1fr_1.4fr]">
-          <div>
-            <p className="kicker">Roadmap</p>
-            <h2 id="roadmap-title" className="title-md mt-5">
-              Done, and <span className="italic-serif" style={{ color: entry.accent }}>next</span>
-            </h2>
-            {plan ? <p className="mt-6 text-muted">{plan.caption}</p> : null}
-            {plan ? <PlanSteps plan={plan} accent={entry.accent} /> : null}
-            {id === "zero-point" ? <HiddenGem game={id} className="mt-8 ml-40" /> : null}
-          </div>
-          <RoadmapRows gameIds={[id]} accent={entry.accent} />
+        <div className="wrap flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
+          <h2 id="roadmap-title" className="title-md">
+            Done, and <span className="italic-serif" style={{ color: entry.accent }}>next</span>
+          </h2>
+          {id === "zero-point" ? <HiddenGem game={id} className="mr-auto" /> : null}
+          {plan ? <p className="max-w-[46ch] text-muted">{plan.caption}</p> : null}
         </div>
+        <Ribbon ids={[id]} label={`Roadmap, ${entry.title}`} />
       </section>
 
       {id === "abyssal-slime" || id === "overlev" ? (

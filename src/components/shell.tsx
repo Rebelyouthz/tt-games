@@ -57,7 +57,7 @@ function Intro() {
     >
       <div className="text-center">
         <picture>
-          <source srcSet={asset("/brand/tt-logo.avif")} type="image/avif" />
+          <source srcSet={asset("/brand/tt-logo-960.avif")} type="image/avif" />
           <img src={asset("/brand/tt-logo.webp")} alt="" width={1400} height={939} className="intro-logo mx-auto h-auto" fetchPriority="high" />
         </picture>
         <div className="intro-line" />

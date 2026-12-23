@@ -75,6 +75,17 @@ Kategori: Gaming. Barnanpassat: nej, det är blod i flera av spelen. Lägg hemsi
 >
 > #indiegame #chess #survivorslike
 
+## YouTube Shorts
+
+Tre stående klipp på 16 till 18 sekunder. Ladda upp dem som vanliga videor, YouTube gör dem till Shorts själv.
+Välj trailern för samma spel under "Relaterad video", så leder klippet vidare.
+
+| Fil | Titel | Beskrivning |
+| --- | --- | --- |
+| `zero-point-short.mp4` | She said nine minutes. Zero Point: Recalled #shorts | Alpha by request: rebelyouthz.github.io/tt-games |
+| `abyssal-slime-short.mp4` | The ceiling is a saw. Abyssal Slime #shorts | Alpha by request: rebelyouthz.github.io/tt-games |
+| `hnt-short.mp4` | Bring your dad to work. HnT #shorts | Alpha by request: rebelyouthz.github.io/tt-games |
+
 ## Reddit
 
 Läs reglerna i sidofältet först, de ändras. Ett inlägg i ett forum åt gången och några dagar emellan: samma film i flera forum samma timme brukar tas bort. Skriv att spelet är ditt, ladda upp filmen direkt på Reddit och lägg länken i en kommentar. Svara på kommentarerna den första timmen.

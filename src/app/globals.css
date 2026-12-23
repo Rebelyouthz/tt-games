@@ -1529,5 +1529,134 @@
   @media (width < 48rem) { .door-notes i { width: 5.6rem; height: 2.2rem; } }
 
   .btn-id svg { position: relative; z-index: 1; }
+
+  /* ───────────────────────── The ribbon: a year of work as one band of poured gold (components/ribbon.tsx) ───────────────────────── */
+
+  .road-index { margin-top: 0; }
+  .ribbon { margin-top: 0.4rem; }
+  .ribbon-box {
+    position: relative;
+    overflow: auto hidden;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    cursor: grab;
+    outline-offset: -4px;
+  }
+  .ribbon-box[data-drag] { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+  .ribbon-row { --w: 18rem; --band: 50%; display: flex; width: max-content; height: 30.5rem; margin: 0; padding: 0 calc(50vw - var(--w) / 2); list-style: none; }
+  .bead { position: relative; flex: none; width: var(--w); height: 100%; scroll-snap-align: center; container-type: scroll-state; }
+  /* The band itself: gold where the work is finished, an empty mould where it is not. */
+  .bead::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--band) - 0.45rem) 0 auto;
+    height: 0.9rem;
+    background: linear-gradient(180deg, oklch(0.96 0.06 92), var(--gold) 30%, oklch(0.62 0.15 52) 74%, oklch(0.36 0.09 40));
+  }
+  .bead:first-child::before { border-radius: 1rem 0 0 1rem; }
+  .bead:not([data-state="done"])::before { background: none; border-block: 1px dashed var(--line-strong); }
+  .bead[data-edge] + .bead::before {
+    border: 0;
+    background:
+      linear-gradient(180deg, oklch(0.96 0.06 92), var(--gold) 30%, oklch(0.62 0.15 52) 74%, oklch(0.36 0.09 40)) 0 0 / 50% 100% no-repeat,
+      linear-gradient(var(--line-strong), var(--line-strong)) 100% 0 / 50% 1px no-repeat,
+      linear-gradient(var(--line-strong), var(--line-strong)) 100% 100% / 50% 1px no-repeat;
+  }
+  /* A few drops hang from it. */
+  .bead[data-state="done"]:nth-child(3n + 1) {
+    background:
+      radial-gradient(circle, var(--gold-2) 15%, var(--gold) 50%, oklch(0.62 0.15 52) 68%, transparent 71%) calc(24% + 2px) calc(var(--band) + 2.2rem) / 11px 11px no-repeat,
+      linear-gradient(180deg, oklch(0.42 0.11 42), var(--gold)) 24% calc(var(--band) + 1.15rem) / 4px 1.5rem no-repeat;
+  }
+  .bead::after {
+    content: "";
+    position: absolute;
+    top: var(--band);
+    left: 50%;
+    width: 1.35rem;
+    height: 1.35rem;
+    translate: -50% -50%;
+    rotate: 45deg;
+    background: var(--accent);
+    border: 3px solid var(--bg);
+    outline: 1px solid var(--accent);
+  }
+  .bead:is([data-state="next"], [data-state="later"])::after { background: var(--bg); }
+  .bead[data-state="later"]::after { width: 0.95rem; height: 0.95rem; outline-color: var(--line-strong); }
+  .bead-more::after { display: none; }
+  .bead-card {
+    position: absolute;
+    inset-inline: 0.55rem;
+    padding: 1.05rem 1.15rem 1.15rem;
+    background: var(--bg-raise);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--accent);
+    transition: translate 0.45s var(--ease-out), background-color 0.3s;
+  }
+  .bead-card::before { content: ""; position: absolute; left: 50%; width: 1px; height: 2rem; background: var(--accent); }
+  .is-over .bead-card { bottom: calc(100% - var(--band) + 2.6rem); }
+  .is-over .bead-card::before { top: 100%; }
+  .is-under .bead-card { top: calc(var(--band) + 2.6rem); }
+  .is-under .bead-card::before { bottom: calc(100% + 3px); }
+  .bead:is([data-state="next"], [data-state="later"]) .bead-card { background: none; border-style: dashed; border-top-style: solid; }
+  .bead[data-state="later"] .bead-card { border-top-color: var(--line-strong); }
+  .bead-top { display: flex; justify-content: space-between; gap: 0.8rem; font-size: 0.8rem; color: var(--muted); }
+  .bead-top a { color: var(--accent); text-underline-offset: 0.25em; }
+  .bead-top a:hover { text-decoration: underline; }
+  .bead-card h3 { margin-top: 0.5rem; font-size: 1.32rem; line-height: 1.12; }
+  .bead-text { margin-top: 0.5rem; font-size: 0.9rem; line-height: 1.45; color: var(--muted); }
+  .bead-stop {
+    position: absolute;
+    inset-inline: 0;
+    text-align: center;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 2.6rem;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--gold);
+  }
+  .is-over .bead-stop { top: calc(var(--band) + 1.9rem); }
+  .is-under .bead-stop { bottom: calc(100% - var(--band) + 1.9rem); }
+  .bead[data-state="now"] .bead-stop { color: var(--paper); }
+  .bead-more p { position: absolute; bottom: calc(100% - var(--band) + 2.6rem); inset-inline: 0.55rem; display: grid; gap: 0.3rem; font-size: 0.9rem; color: var(--muted); }
+  .bead-more .display { font-size: 2.2rem; color: var(--paper); }
+
+  .ribbon-stops { display: flex; align-items: center; justify-content: center; gap: 0.8rem; margin-top: 1rem; }
+  .ribbon-stops .btn[disabled] { opacity: 0.35; }
+  .ribbon-stops ul { display: flex; min-width: 0; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+  .ribbon-stops li button { display: grid; justify-items: center; align-content: end; gap: 0.35rem; min-width: 3.6rem; min-height: 2.75rem; padding: 0.3rem 0.5rem 0.45rem; font-size: 0.85rem; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; }
+  .ribbon-stops li button:hover { color: var(--paper); }
+  .ribbon-stops li button[aria-current] { color: var(--paper); border-color: var(--gold); }
+  .stop-dots { display: flex; gap: 3px; }
+  .stop-dots i { width: 6px; height: 6px; rotate: 45deg; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .bead[data-state="now"]::after { animation: bead-pulse 2.4s var(--ease-in-out) infinite; }
+    /* Where the browser can tell, the card in the middle steps forward. Every card reads fine without it. */
+    @container scroll-state(snapped: x) {
+      .bead-card { background: var(--bg-raise-2); }
+      .is-over .bead-card, .is-under .bead-card { translate: 0 -4px; }
+    }
+  }
+  @keyframes bead-pulse { 50% { scale: 1.28; } }
+
+  @media (width < 48rem) {
+    .ribbon-row { --w: min(80vw, 20rem); --band: 4.6rem; height: 20.5rem; }
+    .bead :is(.bead-card, .bead-card::before) { bottom: auto; }
+    .bead .bead-card { top: calc(var(--band) + 2.2rem); }
+    .bead .bead-card::before { top: auto; bottom: calc(100% + 3px); height: 1.6rem; }
+    .bead .bead-stop { top: auto; bottom: calc(100% - var(--band) + 1.3rem); }
+    .bead-more p { bottom: auto; top: calc(var(--band) + 2.2rem); }
+    /* The Tuffie sits in the corner. */
+    .ribbon-stops { justify-content: flex-start; }
+    .ribbon-stops .deck-step { display: none; }
+    /* Seven names do not fit a phone, so this row scrolls instead of hiding them. */
+    .road-index { justify-content: flex-start; padding-inline: 1.6rem; overflow-x: auto; scrollbar-width: none; }
+    .road-index li { flex: 0 0 8.4rem; }
+    .road-index .deck-tab { height: 3.2rem; }
+    .road-index .deck-tab span { position: relative; width: auto; height: auto; overflow: visible; clip-path: none; }
+  }
 }
 

@@ -33,6 +33,6 @@ Next.js (App Router) and React, Tailwind CSS 4 with OKLCH tokens in `src/app/glo
 | `src/components/fx.tsx` | Molten cursor and molten type |
 | `src/components/tuffie.tsx` | The Tuffie, drawn in SVG |
 | `scripts/capture/` | Bots that film the games: web builds on a virtual clock, Godot builds with the engine's movie writer |
-| `scripts/reel/` | `trailers.py` cuts one trailer per game with sound, `sting.cjs` the logo opening for YouTube, `loop.sh` the hero loops, `build.sh` the motion comic |
+| `scripts/reel/` | `trailers.py` cuts one trailer per game with sound, `sting.cjs` the logo opening for YouTube, `shorts.py` the upright YouTube Shorts, `thumbs.sh` the small stills for tabs and cases, `loop.sh` the hero loops, `build.sh` the motion comic |
 | `supabase/` | The database: tables and rules, and `test.sh`, which tries to break them |
 | `scripts/drips.mjs` | Draws the drip masks used by the menu and the buttons |

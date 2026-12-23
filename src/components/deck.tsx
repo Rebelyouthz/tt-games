@@ -3,7 +3,7 @@
 import { PlayGate } from "@/components/access"
 import { LoopVideo } from "@/components/media"
 import { games } from "@/data/games"
-import { asset } from "@/lib/asset"
+import { asset, thumb } from "@/lib/asset"
 import { playClick } from "@/lib/audio"
 import { cn } from "@/lib/cn"
 import { useMotionPaused } from "@/lib/motion"
@@ -267,7 +267,7 @@ export function Deck() {
           <li key={g.id}>
             <button type="button" onClick={() => k !== i && show(k, k > i ? 220 : -220)} aria-current={k === i || undefined} aria-label={g.title} className={cn("deck-tab", k === i && "is-on")} style={{ ["--accent" as string]: g.accent }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={asset(`${g.loop}.webp`)} alt="" loading="lazy" draggable={false} />
+              <img src={thumb(g.loop)} alt="" loading="lazy" draggable={false} />
               <span>{g.title}</span>
             </button>
           </li>

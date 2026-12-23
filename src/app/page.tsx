@@ -76,7 +76,7 @@ export default function Page() {
           </div>
           <div className="mx-auto w-[min(300px,64vw)]">
             <div className="frame aspect-[1179/1748] rotate-2 shadow-[0_40px_120px_oklch(0_0_0/.6)]">
-              <Image src="/media/waterdrop/poster.webp" alt="The Waterdrop Survivor mascot on Mayan stones, cigar and revolver" fill sizes="300px" className="object-cover" />
+              <Image src="/media/waterdrop/poster-s.webp" alt="The Waterdrop Survivor mascot on Mayan stones, cigar and revolver" fill sizes="300px" className="object-cover" />
             </div>
             <p className="mt-5 text-center text-sm text-muted">{stats.map((s) => `${s.value} ${s.label.toLowerCase()}`).join(" · ")}</p>
           </div>

@@ -2,7 +2,7 @@
 
 import { VideoSources } from "@/components/media"
 import type { Trailer } from "@/data/films"
-import { asset } from "@/lib/asset"
+import { asset, thumb } from "@/lib/asset"
 import { playClick } from "@/lib/audio"
 import { watched } from "@/lib/fan"
 import Link from "next/link"
@@ -107,7 +107,7 @@ export function Rack({ films }: { films: Trailer[] }) {
               }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={asset(`${f.base}.webp`)} alt="" loading="lazy" decoding="async" draggable={false} />
+              <img src={thumb(f.base)} alt="" loading="lazy" decoding="async" draggable={false} />
               <span className="case-title">{f.title}</span>
               <span className="case-time">{f.length}</span>
             </button>

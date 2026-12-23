@@ -1,7 +1,7 @@
 "use client"
 
 import { LoopVideo } from "@/components/media"
-import { asset } from "@/lib/asset"
+import { thumb } from "@/lib/asset"
 import { playClick } from "@/lib/audio"
 import Link from "next/link"
 import { useRef, useState } from "react"
@@ -80,7 +80,7 @@ export function Blades({ items, label, current, onPick }: { items: Blade[]; labe
                 <LoopVideo base={b.loop} />
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={asset(`${b.loop}.webp`)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+                <img src={thumb(b.loop)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
               )
             ) : null}
             <span className="blade-shade" />

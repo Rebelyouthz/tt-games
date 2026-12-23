@@ -43,3 +43,6 @@ export const games: Game[] = gameOrder.map((id) => {
     alpha: e.status === "playable",
   }
 })
+
+/** The builds of the Waterdrop series: one game on the roadmap, whichever build a line belongs to. */
+export const seriesIds = ["core", "remnant", "v4", "sandbox"]
