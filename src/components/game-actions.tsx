@@ -94,7 +94,9 @@ export function HeroActions({ id, play, more = { href: "#features", label: "See 
  */
 export function StickyCta({ id, play }: { id: string; play?: boolean }) {
   const fan = useFan()
-  const [shown, setShown] = useState(false)
+  const [past, setShown] = useState(false)
+  const [tools, setTools] = useState(false)
+  const shown = past && !tools
   useEffect(() => {
     const hero = document.querySelector("[data-hero]")
     const foot = document.querySelector("footer")
@@ -110,7 +112,20 @@ export function StickyCta({ id, play }: { id: string; play?: boolean }) {
     })
     io.observe(hero)
     if (foot) io.observe(foot)
-    return () => io.disconnect()
+    // Out of the way while somebody is building a skill tree or fitting a weapon.
+    const busy = new Set<Element>()
+    const quiet = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) busy[e.isIntersecting ? "add" : "delete"](e.target)
+        setTools(busy.size > 0)
+      },
+      { rootMargin: "-50% 0px -35% 0px" },
+    )
+    for (const el of document.querySelectorAll("#tree, #mods")) quiet.observe(el)
+    return () => {
+      io.disconnect()
+      quiet.disconnect()
+    }
   }, [])
   const title = titleOf(id)
   const wished = fan.wishlist.includes(id)

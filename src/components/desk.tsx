@@ -1,8 +1,10 @@
 "use client"
 
+import { titleOf } from "@/components/access"
 import { SignIn } from "@/components/sign-in"
-import { getEntry } from "@/data/catalog"
 import { answer, asked, type Asked } from "@/lib/access"
+import { aboutName } from "@/components/mail"
+import { everyLetter, reply as answerLetter, type Mail } from "@/lib/mail"
 import { ago } from "@/lib/dates"
 import { connected, numbers, useStudio, type Numbers } from "@/lib/studio"
 import Link from "next/link"
@@ -21,13 +23,15 @@ export function Desk() {
 function Open() {
   const [n, setN] = useState<Numbers | null>(null)
   const [rows, setRows] = useState<Asked[]>([])
+  const [post, setPost] = useState<Mail[]>([])
   const [error, setError] = useState("")
   useEffect(() => {
     const read = () =>
-      Promise.all([numbers(), asked()])
-        .then(([a, b]) => {
+      Promise.all([numbers(), asked(), everyLetter()])
+        .then(([a, b, c]) => {
           setN(a)
           setRows(b)
+          setPost(c)
           setError("")
         })
         .catch(() => setError("The numbers could not be read."))
@@ -78,6 +82,7 @@ function Open() {
         <Bars title="Visits, last 30 days" days={n.days} of="visits" />
         <Bars title="Joined, last 30 days" days={n.days} of="joined" />
       </div>
+      <Post post={post} waiting={n.letters} add={(m) => setPost((l) => [...l, m])} fail={setError} />
       <section aria-labelledby="ask">
         <h2 id="ask" className="title-sm mb-5">
           {waiting.length ? `${waiting.length} asking to be let in` : "Nobody is waiting at the door"}
@@ -87,7 +92,7 @@ function Open() {
             <li key={r.id} className="flex flex-wrap items-center gap-x-6 gap-y-3 bg-[var(--bg)] p-4">
               <span className="display min-w-40 text-lg">{r.tuffie || "Somebody"}</span>
               <span className="text-sm text-muted">
-                {getEntry(r.game)?.title ?? r.game}, {r.channel} · {ago(r.created_at)}
+                {titleOf(r.game)}, {r.channel} · {ago(r.created_at)}
               </span>
               {r.note ? <span className="basis-full text-sm">{r.note}</span> : null}
               <span className="ml-auto flex gap-3">
@@ -108,6 +113,53 @@ function Open() {
         </ul>
       </section>
     </div>
+  )
+}
+
+/** Every conversation, the ones that wait for an answer first. */
+function Post({ post, waiting, add, fail }: { post: Mail[]; waiting: number; add: (m: Mail) => void; fail: (e: string) => void }) {
+  const talks = [...Map.groupBy(post, (m) => m.fan_id!)].sort(([, a], [, b]) => Number(a.at(-1)!.from_studio) - Number(b.at(-1)!.from_studio) || b.at(-1)!.created_at.localeCompare(a.at(-1)!.created_at))
+  return (
+    <section aria-labelledby="post">
+      <h2 id="post" className="title-sm mb-5">
+        {waiting ? `${waiting} waiting for an answer` : "Every letter is answered"}
+      </h2>
+      <ul className="grid gap-px border border-[var(--line)] bg-[var(--line)]">
+        {talks.map(([fan, list]) => (
+          <li key={fan} className="bg-[var(--bg)]">
+            <details open={!list.at(-1)!.from_studio}>
+              <summary className="cursor-pointer p-4">
+                <span className="display text-lg">{list.findLast((m) => !m.from_studio)?.tuffie || "Somebody"}</span>{" "}
+                <span className="text-sm text-muted">
+                  {aboutName(list.findLast((m) => !m.from_studio)?.about ?? "")} · {ago(list.at(-1)!.created_at)}
+                </span>
+              </summary>
+              <div className="grid gap-3 px-4 pb-5">
+                {list.map((m) => (
+                  <p key={m.id} className="mail-one mail-body" data-studio={m.from_studio || undefined}>
+                    {m.body}
+                  </p>
+                ))}
+                <form
+                  className="flex flex-wrap gap-3"
+                  onSubmit={async (e) => {
+                    e.preventDefault()
+                    const form = e.currentTarget
+                    const made = await answerLetter(fan, String(new FormData(form).get("reply")).trim()).catch(() => "The reply did not go out. Try again.")
+                    if (typeof made === "string") return fail(made)
+                    form.reset()
+                    add(made)
+                  }}
+                >
+                  <textarea name="reply" className="field flex-1" rows={2} required minLength={2} maxLength={2000} aria-label="Your reply" placeholder="Reply as TT Games" />
+                  <button className="btn btn-solid self-end">Reply</button>
+                </form>
+              </div>
+            </details>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 

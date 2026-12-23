@@ -1239,6 +1239,8 @@
   }
   .companion:hover { scale: 1.08; }
   .companion-want { position: absolute; top: -0.1rem; right: 0.1rem; width: 0.8rem; aspect-ratio: 1; rotate: 45deg; background: var(--blood); border: 1px solid var(--gold); }
+  .companion[data-gone] > .tuffie { opacity: 0.22; filter: grayscale(1); }
+  .companion-hi { position: absolute; right: 70%; bottom: 82%; padding: 0.3rem 0.8rem; background: var(--paper); color: var(--bg-sunk); font: 600 0.95rem var(--font-display); white-space: nowrap; clip-path: polygon(0 0, 100% 0, 100% 100%, 90% 78%, 0 78%); padding-bottom: 0.7rem; animation: mail-in 0.6s var(--ease-out); }
   .companion-spark {
     position: absolute;
     left: 50%;
@@ -1491,6 +1493,8 @@
   .note-input:focus { outline: none; border-color: var(--gold); }
   .note-act { min-height: 1.6rem; text-decoration: underline; text-underline-offset: 3px; }
   .note-act:hover { color: var(--paper); }
+  .note-answer { flex-basis: 100%; padding: 0.7rem 0.9rem; background: oklch(0.29 0.07 50); overflow-wrap: anywhere; }
+  .note-answer span { color: var(--gold-2); font-weight: 600; }
   .note[data-hidden] { opacity: 0.55; }
   .wall-bare { padding: 3rem 1rem; border: 1px dashed var(--line-strong); text-align: center; font: italic 400 1.4rem/1.3 var(--font-display); color: var(--muted); }
   @media (prefers-reduced-motion: no-preference) {

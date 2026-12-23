@@ -1,4 +1,4 @@
--- The studio's server: accounts, Tuffies, the wall, the visit tally and the alpha/beta door.
+-- The studio's server: accounts, Tuffies, the wall, letters, the visit tally, and the door to builds and apps.
 -- Paste the whole file into the Supabase SQL editor and run it once.
 -- Sign-in itself (Google, Apple, e-mail link) is Supabase Auth.
 --
@@ -44,6 +44,8 @@ create table wall_notes (
   color text not null check (color in ('gold', 'blood', 'ember', 'water', 'moss')),
   wear jsonb not null default '{}' check (jsonb_typeof(wear) = 'object' and length(wear::text) < 120),
   up boolean not null default true,
+  -- What the studio wrote underneath it.
+  answer text not null default '' check (char_length(answer) <= 500),
   created_at timestamptz not null default now()
 );
 create index on wall_notes (created_at desc) where up;
@@ -51,15 +53,15 @@ create index on wall_notes (user_id, created_at);
 alter table wall_notes enable row level security;
 revoke all on wall_notes from anon, authenticated;
 -- Column by column: who wrote a note (user_id) can never be read, and a writer can only fill in the note.
-grant select (id, name, body, game, stage, color, wear, up, created_at) on wall_notes to anon, authenticated;
+grant select (id, name, body, game, stage, color, wear, up, answer, created_at) on wall_notes to anon, authenticated;
 grant insert (name, body, game, stage, color, wear) on wall_notes to authenticated;
-grant update (up) on wall_notes to authenticated;
+grant update (up, answer) on wall_notes to authenticated;
 grant delete on wall_notes to authenticated;
 
 create policy "everybody reads the wall" on wall_notes for select to anon, authenticated using (up);
 create policy "the owner reads all of it" on wall_notes for select to authenticated using ((select is_owner()));
 create policy "write as yourself" on wall_notes for insert to authenticated with check ((select auth.uid()) = user_id and up);
-create policy "the owner hides notes" on wall_notes for update to authenticated using ((select is_owner())) with check ((select is_owner()));
+create policy "the owner hides and answers notes" on wall_notes for update to authenticated using ((select is_owner())) with check ((select is_owner()));
 create policy "take your own down" on wall_notes for delete to authenticated using ((select auth.uid()) = user_id or (select is_owner()));
 
 -- Three notes in ten minutes, twenty in a day.
@@ -101,6 +103,40 @@ begin
 end $$;
 create trigger wall_reported after insert on wall_reports for each row execute function wall_reported();
 
+-- ───────────── letters: one private conversation per account ─────────────
+
+create table messages (
+  id uuid primary key default gen_random_uuid(),
+  -- Whose conversation it is. The studio's replies carry the same id.
+  fan_id uuid not null default auth.uid() references auth.users on delete cascade,
+  from_studio boolean not null default false,
+  tuffie text not null default '' check (char_length(tuffie) <= 24),
+  about text not null default '' check (char_length(about) <= 40),
+  body text not null check (char_length(btrim(body)) between 2 and 2000),
+  created_at timestamptz not null default now()
+);
+create index on messages (fan_id, created_at);
+create index on messages (created_at desc);
+alter table messages enable row level security;
+revoke all on messages from anon, authenticated;
+grant select, delete on messages to authenticated;
+grant insert (fan_id, from_studio, tuffie, about, body) on messages to authenticated;
+create policy "read your own conversation" on messages for select to authenticated using ((select auth.uid()) = fan_id or (select is_owner()));
+create policy "write to the studio, or as it" on messages for insert to authenticated
+  with check (((select auth.uid()) = fan_id and not from_studio) or ((select is_owner()) and from_studio));
+create policy "take back what you wrote" on messages for delete to authenticated using (((select auth.uid()) = fan_id and not from_studio) or (select is_owner()));
+
+-- Five letters an hour from one account. The studio may answer as often as it likes.
+create function mail_pace() returns trigger
+  language plpgsql security definer set search_path = '' as $$
+begin
+  if not new.from_studio and (select count(*) from public.messages where fan_id = new.fan_id and not from_studio and created_at > now() - interval '1 hour') >= 5 then
+    raise exception 'slow down' using errcode = 'P0001';
+  end if;
+  return new;
+end $$;
+create trigger mail_pace before insert on messages for each row execute function mail_pace();
+
 -- ───────────── visits: one row per day, nothing about anybody ─────────────
 
 create table visit_days (
@@ -130,6 +166,7 @@ begin
     'joined_week', (select count(*) from auth.users where created_at > now() - interval '7 days'),
     'notes', (select count(*) from public.wall_notes),
     'waiting', (select count(*) from public.access_requests where status = 'pending'),
+    'letters', (select count(*) from (select distinct on (fan_id) from_studio from public.messages order by fan_id, created_at desc) last where not last.from_studio),
     'days', (select json_agg(d order by d.day) from (
       select g::date as day, coalesce(v.visits, 0) as visits, coalesce(v.people, 0) as people,
         (select count(*) from auth.users u where u.created_at::date = g::date) as joined
@@ -138,9 +175,9 @@ begin
   ));
 end $$;
 
--- ───────────── the alpha and beta door ─────────────
+-- ───────────── the door to builds and apps ─────────────
 
-create type access_channel as enum ('alpha', 'beta');
+create type access_channel as enum ('alpha', 'beta', 'demo', 'app');
 create type access_status as enum ('pending', 'granted', 'declined');
 
 create table access_requests (
@@ -155,7 +192,8 @@ create table access_requests (
   unique (user_id, game, channel)
 );
 
--- Where each build lives. Never readable without a granted request.
+-- Where each build and app lives. A demo or an app is for every account; alpha and beta need a granted request.
+-- An app goes in under its page's name, e.g. ('spright', 'app', 'https://…').
 create table builds (
   game text not null,
   channel access_channel not null,
@@ -178,9 +216,9 @@ create policy "ask for access" on access_requests
 create policy "the owner answers" on access_requests
   for update to authenticated using ((select is_owner())) with check ((select is_owner()));
 
-create policy "granted players see their build" on builds
+create policy "accounts see what is open, and what they were let into" on builds
   for select to authenticated using (
-    exists (
+    channel in ('demo', 'app') or exists (
       select 1 from access_requests r
       where r.user_id = (select auth.uid()) and r.game = builds.game
         and r.channel = builds.channel and r.status = 'granted'
@@ -189,7 +227,7 @@ create policy "granted players see their build" on builds
 
 -- ───────────── who may call what ─────────────
 
-revoke execute on function is_owner(), wall_mine(), wall_pace(), wall_reported(), count_visit(boolean), studio_numbers() from public, anon, authenticated;
+revoke execute on function is_owner(), wall_mine(), wall_pace(), wall_reported(), mail_pace(), count_visit(boolean), studio_numbers() from public, anon, authenticated;
 grant execute on function is_owner(), wall_mine(), studio_numbers() to authenticated;
 grant execute on function count_visit(boolean) to anon, authenticated;
 

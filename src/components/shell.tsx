@@ -283,17 +283,13 @@ function Footer() {
                   </Link>
                 </li>
               ))}
-            <li>
-              <Link href="/apps" className="hover:text-paper">
-                Applications
-              </Link>
-            </li>
           </ul>
         </div>
         <div>
           <p className="kicker mb-4">Follow</p>
           <ul className="space-y-2 text-sm text-muted">
             <li><a href={channel.url} target="_blank" rel="noreferrer" className="hover:text-paper">YouTube {channel.handle} ↗</a></li>
+            <li><Link href="/inbox#write" className="hover:text-paper">Write to the studio</Link></li>
             <li><Link href="/inbox" className="hover:text-paper">Inbox</Link></li>
             <li><Link href="/tuffie" className="hover:text-paper">Your Tuffie</Link></li>
             <li><Link href="/wall" className="hover:text-paper">The wall</Link></li>

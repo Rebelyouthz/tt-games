@@ -40,7 +40,7 @@ export const entries: Entry[] = [
     method: "Detailed pixel 2.5D, story-driven ARPG",
     status: "private",
     statusLabel: "Private build",
-    updated: "2026-11-04",
+    updated: "2026-12-23",
     accent: "oklch(0.83 0.045 80)",
     series: null,
     tagline: "A man with no memory. An Order that steals names.",

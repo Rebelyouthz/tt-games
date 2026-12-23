@@ -6,7 +6,7 @@ import { games } from "@/data/games"
 import { ago } from "@/lib/dates"
 import { stageOf, useFan } from "@/lib/fan"
 import { connected, useStudio } from "@/lib/studio"
-import { mine, PAGE, pin, putBack, readWall, report, takeDown, type Note } from "@/lib/wall"
+import { answerNote, mine, PAGE, pin, putBack, readWall, report, takeDown, type Note } from "@/lib/wall"
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 
@@ -161,6 +161,13 @@ export function Wall() {
             {error}
           </p>
         ) : null}
+        <p className="text-sm text-muted">
+          The studio answers on the wall. For something private,{" "}
+          <Link href="/inbox#write" className="underline underline-offset-4">
+            write a letter
+          </Link>
+          .
+        </p>
         {!connected ? <p className="text-sm text-dim">The shared wall opens together with sign-in. Until then your notes hang here in your own browser, and only you can see them.</p> : null}
       </div>
 
@@ -185,6 +192,25 @@ export function Wall() {
                   <p className="display text-lg">{n.name}</p>
                   <p className="note-body">{n.body}</p>
                 </div>
+                {n.answer ? (
+                  <p className="note-answer">
+                    <span>TT Games</span> {n.answer}
+                  </p>
+                ) : null}
+                {owner ? (
+                  <form
+                    className="flex basis-full gap-3"
+                    onSubmit={async (e) => {
+                      e.preventDefault()
+                      const answer = String(new FormData(e.currentTarget).get("answer") ?? "").trim()
+                      if (await answerNote(n.id, answer).catch(() => false)) setNotes((l) => (l ?? []).map((x) => (x.id === n.id ? { ...x, answer } : x)))
+                      else setError("The answer did not stick. Try again.")
+                    }}
+                  >
+                    <input name="answer" className="note-input" maxLength={500} defaultValue={n.answer} placeholder="Answer as TT Games" aria-label={`Answer ${n.name}`} />
+                    <button className="note-act">Answer</button>
+                  </form>
+                ) : null}
                 <div className="note-foot text-sm text-dim">
                   <span>
                     {title(n.game) ? <span style={{ color: accent(n.game) }}>{title(n.game)} · </span> : null}

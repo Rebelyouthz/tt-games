@@ -15,6 +15,19 @@ export type Letter = {
 
 export const letters: Letter[] = [
   {
+    id: "the-post-goes-both-ways",
+    date: "2026-12-23",
+    title: "The post goes both ways now",
+    teaser: "Write to the studio, take the apps for a spin, and send your Tuffie out into the games.",
+    body: [
+      "There is a second tab in here: To the studio. Ideas, bugs, a question about a job. Your Tuffie carries it, and the answer comes back to the same place. On the wall, the studio answers right under your note.",
+      "The game pages got deeper. Read the story, turn the whole skill tree and build your own, look through the menus, and fit weapons on the mod bench in Zero Point and Unremembered. The parts are the ones in the games.",
+      "The tools the studio built on the side have their own shelf: Clipper, Spright, Gungvågen, Skepnad, AI Slop Detector and The Maker. Every one can be tried on its page.",
+      "And your Tuffie can go out. Pick a game, pick how long, and it comes home with a postcard and something in its pocket. There are eighteen things to find.",
+    ],
+    link: { href: "/apps", label: "See the apps" },
+  },
+  {
     id: "tuffie-moves-in",
     date: "2026-12-22",
     title: "Your Tuffie has moved in",

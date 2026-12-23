@@ -2,8 +2,8 @@ import { Gallery } from "@/components/gallery"
 import { GameView } from "@/components/game-view"
 import { Film } from "@/components/media"
 import { storyArt } from "@/data/comic"
+import { asset } from "@/lib/asset"
 import type { Metadata } from "next"
-import Image from "next/image"
 
 export const metadata: Metadata = {
   title: "Unremembered",
@@ -32,7 +32,7 @@ function Extra() {
           <p className="kicker mb-6">Story art · tap to enlarge</p>
           <Gallery
             label="Unremembered story art"
-            items={storyArt.map((a) => ({ src: a.src, alt: a.alt, caption: a.caption }))}
+            items={storyArt.map((a) => ({ src: a.src, thumb: a.src.replace(".jpg", "-s.webp"), alt: a.alt, caption: a.caption }))}
             className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6"
             aspect="aspect-[4/3]"
             sizes="(min-width: 1024px) 16vw, (min-width: 768px) 33vw, 50vw"
@@ -40,7 +40,18 @@ function Extra() {
         </div>
 
         <figure className="frame">
-          <Image src="/media/unremembered-ash-turnaround.jpg" alt="Ash turnaround: front, side and back reference for the 3D model" width={1536} height={1024} sizes="(min-width: 1400px) 1400px, 100vw" className="h-auto w-full" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- its own srcset, no optimiser on static hosting */}
+          <img
+            src={asset("/media/unremembered-ash-turnaround.jpg")}
+            srcSet={`${asset("/media/unremembered-ash-turnaround-s.webp")} 800w, ${asset("/media/unremembered-ash-turnaround.jpg")} 1536w`}
+            alt="Ash turnaround: front, side and back reference for the 3D model"
+            width={1536}
+            height={1024}
+            sizes="(min-width: 1400px) 1400px, 60vw"
+            loading="lazy"
+            decoding="async"
+            className="h-auto w-full"
+          />
           <figcaption className="absolute bottom-0 left-0 z-[2] p-5 text-sm text-muted">Ash, turnaround reference for the Blender model</figcaption>
         </figure>
       </div>

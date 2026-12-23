@@ -13,9 +13,11 @@ export type Note = {
   color: TuffieColor
   wear: Partial<Record<Slot, string>>
   up: boolean
+  /** What the studio wrote underneath. */
+  answer?: string
   created_at: string
 }
-const columns = "id, name, body, game, stage, color, wear, up, created_at"
+const columns = "id, name, body, game, stage, color, wear, up, answer, created_at"
 export const PAGE = 24
 
 export async function readWall(game: string, before?: string) {
@@ -54,5 +56,10 @@ export async function report(id: string) {
 export async function putBack(id: string) {
   const db = await studio()
   const { error } = await db.from("wall_notes").update({ up: true }).eq("id", id)
+  return !error
+}
+export async function answerNote(id: string, answer: string) {
+  const db = await studio()
+  const { error } = await db.from("wall_notes").update({ answer }).eq("id", id)
   return !error
 }

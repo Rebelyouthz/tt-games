@@ -3,10 +3,10 @@
 /**
  * The visitor's side of the site: their account, their Tuffie, what they follow and what they
  * have read. One small external store (useSyncExternalStore) saved to localStorage and kept in
- * step across tabs. When someone signs in, src/lib/cloud.ts keeps a copy of the same state.
+ * step across tabs. When someone signs in, src/lib/studio.ts keeps a copy of the same state.
  */
 
-import { dishes, errands, needs, owns, rooms, wardrobe, type Need, type Slot } from "@/data/tuffie"
+import { dishes, errands, keepsakes, needs, owns, rooms, trips, wardrobe, type Need, type Slot } from "@/data/tuffie"
 import { useSyncExternalStore } from "react"
 
 export type TuffieColor = "gold" | "blood" | "water" | "moss" | "ember"
@@ -38,6 +38,12 @@ export type FanState = {
   day: { date: string; counts: Record<string, number>; pages: string[] }
   /** Most drops caught in one round of Gold Rain. */
   best: number
+  /** Out on a trip to a game, until `until`. */
+  away: { game: string; trip: string; until: number } | null
+  /** What it has carried home. */
+  keeps: string[]
+  /** Everything it has ever done, by kind: this is where its temper comes from. */
+  life: Record<string, number>
 }
 
 const KEY = "tt-fan-v1"
@@ -52,6 +58,9 @@ const empty: FanState = {
   streak: { days: 0, best: 0, last: "" },
   day: { date: "", counts: {}, pages: [] },
   best: 0,
+  away: null,
+  keeps: [],
+  life: {},
 }
 
 export const stages: { id: Stage; name: string; at: number; line: string }[] = [
@@ -78,6 +87,8 @@ export const rules = [
   { id: "visit", text: "Visit a game page", xp: 5, how: "each game, once a day" },
   { id: "letter", text: "Read a studio letter", xp: 8, how: "once per letter" },
   { id: "gem", text: "Find a hidden gem", xp: 30, how: "one on every game page" },
+  { id: "app", text: "Look in on an app", xp: 10, how: "once per app" },
+  { id: "trip", text: "Send it out on a trip", xp: 6, how: "up to 32 for a whole night" },
   { id: "feed", text: "Feed your Tuffie", xp: 12, how: "once a day" },
   { id: "polish", text: "Polish it until it shines", xp: 8, how: "once a day" },
   { id: "rain", text: "Play Gold Rain", xp: 1, how: "per two drops, up to 60 a day" },
@@ -161,6 +172,8 @@ export function stageOf(s: FanState) {
 /** Where the needs are at `now`: they run down on their own, and rest comes back asleep. */
 export function careNow(s: FanState, now: number) {
   const { care } = s
+  // Out there it looks after itself.
+  if (s.away) return { ...care }
   const hours = care.at ? Math.max(0, (now - care.at) / 36e5) : 0
   const out = { ...care }
   for (const n of needs) {
@@ -293,7 +306,7 @@ function fresh() {
 function count(id: string, n = 1) {
   fresh()
   const was = state.day.counts[id] ?? 0
-  commit({ ...state, day: { ...state.day, counts: { ...state.day.counts, [id]: was + n } } })
+  commit({ ...state, day: { ...state.day, counts: { ...state.day.counts, [id]: was + n } }, life: id === "catch" ? state.life : { ...state.life, [id]: (state.life[id] ?? 0) + n } })
   if (!state.account) return
   const e = errands(state.day.date).find((x) => x.id === id)
   if (e && was < e.need && was + n >= e.need) pay(e.pay, `Errand done: ${e.text.toLowerCase()}`)
@@ -315,7 +328,7 @@ export function checkIn() {
 function tend(change: Partial<Record<Need, number>>, asleep = false) {
   load()
   const care = careNow(state, Date.now())
-  for (const n of needs) care[n.id] = Math.min(100, care[n.id] + (change[n.id] ?? 0))
+  for (const n of needs) care[n.id] = Math.max(0, Math.min(100, care[n.id] + (change[n.id] ?? 0)))
   commit({ ...state, care: { ...care, at: Date.now(), asleep } })
   tick()
 }
@@ -370,6 +383,47 @@ export function rained(caught: number) {
   return { record, xp: Math.max(0, xp) }
 }
 
+/* ───────────── trips ───────────── */
+
+export function sendOff(game: string, trip: string) {
+  load()
+  const t = trips.find((x) => x.id === trip)
+  if (!t || !state.account || state.away) return
+  const now = Date.now()
+  commit({ ...state, care: { ...careNow(state, now), at: now, asleep: false }, away: { game, trip, until: now + t.minutes * 60_000 } })
+  tick()
+  count("trip")
+}
+/** Opens the door when it is back. Returns what it brought, or null while it is still out. */
+export function welcome() {
+  load()
+  const { away } = state
+  const t = trips.find((x) => x.id === away?.trip)
+  if (!away || !t || Date.now() < away.until) return null
+  const left = keepsakes.filter((k) => k.game === away.game && !state.keeps.includes(k.id))
+  const found = t.brings ? (left[(state.life.trip ?? 0) % Math.max(1, left.length)] ?? null) : null
+  commit({ ...state, away: null, keeps: found ? [...state.keeps, found.id] : state.keeps })
+  // Happy, tired, dusty and hungry, the longer the more.
+  const wear = Math.min(45, 10 + t.minutes / 12)
+  tend({ joy: 45, rest: -wear, shine: -wear, food: -wear })
+  // Everything from this game is already on the shelf: it comes home with extra sparks.
+  const extra = t.brings && !found ? 10 : 0
+  pay(t.xp + extra, "Came home from a trip")
+  return { game: away.game, found, xp: t.xp + extra, n: state.life.trip ?? 0 }
+}
+export type Homecoming = NonNullable<ReturnType<typeof welcome>>
+/** It changed its mind at the garden gate. Nothing lost, nothing found. */
+export function callBack() {
+  load()
+  if (state.away) commit({ ...state, care: { ...state.care, at: Date.now() }, away: null })
+}
+
+/** A look at one of the studio's apps. */
+export function lookedAt(app: string, title: string) {
+  award(`app:${app}`, 10, `Looked in on ${title}`)
+  count("app")
+}
+
 /* ───────────── things ───────────── */
 
 export function buy(id: string) {
@@ -412,7 +466,7 @@ export function adopt(other: unknown) {
   if (!o || o.v !== 1 || typeof o.xp !== "number") return
   const theirs = { ...empty, ...o }
   const [lead, rest] = theirs.account && (!state.account || theirs.xp >= state.xp) ? [theirs, state] : [state, theirs]
-  const both = (k: "wishlist" | "likes" | "letters" | "owned" | "gems") => [...new Set([...lead[k], ...rest[k]])]
+  const both = (k: "wishlist" | "likes" | "letters" | "owned" | "gems" | "keeps") => [...new Set([...lead[k], ...rest[k]])]
   commit({
     ...lead,
     account: lead.account ?? rest.account,
@@ -421,6 +475,8 @@ export function adopt(other: unknown) {
     letters: both("letters"),
     owned: both("owned"),
     gems: both("gems"),
+    keeps: both("keeps"),
+    life: Object.fromEntries([...new Set([...Object.keys(lead.life), ...Object.keys(rest.life)])].map((k) => [k, Math.max(lead.life[k] ?? 0, rest.life[k] ?? 0)])),
     claimed: { ...rest.claimed, ...lead.claimed },
     best: Math.max(lead.best, rest.best),
     streak: lead.streak.last >= rest.streak.last ? { ...lead.streak, best: Math.max(lead.streak.best, rest.streak.best) } : rest.streak,

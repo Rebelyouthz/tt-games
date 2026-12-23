@@ -1,14 +1,16 @@
 "use client"
 
+import "./trips.css"
 import { MoltenText } from "@/components/fx"
 import { SignIn } from "@/components/sign-in"
 import { TuffieArt, Worn } from "@/components/tuffie"
+import { Keepsakes, Postcard, Trips, timeLeft } from "@/components/trips"
 import { entries } from "@/data/catalog"
 import { letters } from "@/data/letters"
-import { badges, dishes, errands, needs, owns, rooms, trail, trailGames, wardrobe, type Slot, type Wear } from "@/data/tuffie"
+import { badges, dishes, errands, keepsakes, needs, owns, rooms, temperOf, trail, trailGames, wardrobe, type Slot, type Wear } from "@/data/tuffie"
 import { asset } from "@/lib/asset"
 import { cn } from "@/lib/cn"
-import { buy, careNow, checkIn, colors, feed, hatch, moodOf, moveTo, pet, polish, putOn, recolor, rules, signOut, sleep, stageOf, stages, today, useClock, useFan, type FanState, type TuffieColor } from "@/lib/fan"
+import { buy, callBack, careNow, checkIn, colors, feed, hatch, moodOf, moveTo, pet, polish, putOn, recolor, rules, signOut, sleep, stageOf, stages, today, useClock, useFan, welcome, type FanState, type Homecoming, type TuffieColor } from "@/lib/fan"
 import { leave, useStudio } from "@/lib/studio"
 import dynamic from "next/dynamic"
 import Link from "next/link"
@@ -50,7 +52,7 @@ function Unhatched() {
           </span>
         </h1>
         <p className="lede mt-5 max-w-xl text-muted">
-          Every studio account is a Tuffie: a little creature of molten gold. Name it and it hatches. Then it wants food, a polish, a game of Gold Rain and something nice to wear.
+          Every studio account is a Tuffie: a little creature of molten gold. Name it and it hatches. Then it wants food, a polish and something nice to wear, and now and then it goes out into one of the games and brings you something back.
         </p>
         <Meter label="Warmth" value={fan.xp} max={next?.at ?? 40} note={fan.xp >= (next?.at ?? 40) ? "Warm enough. It is ready." : "It will hatch cold too. It just complains more."} />
 
@@ -101,6 +103,11 @@ function Den() {
   const name = account.tuffie
   const room = rooms.find((r) => r.id === fan.room) ?? rooms[0]
   const want = needs.find((n) => care[n.id] < 20)
+  const temper = temperOf(fan)
+  const out = fan.away
+  const there = out ? trailGames.find((g) => g.id === out.game) : undefined
+  const back = Boolean(out && now >= out.until)
+  const [card, setCard] = useState<Homecoming | null>(null)
 
   useEffect(checkIn, [])
 
@@ -127,8 +134,13 @@ function Den() {
   return (
     <>
       <section className="den wrap" aria-labelledby="den-title">
-        <div className="den-room" data-room={room.id}>
-          {room.view ? (
+        <div className="den-room" data-room={room.id} data-out={out ? "" : undefined}>
+          {out ? (
+            // The window shows where it is, and it is in there somewhere.
+            <div className="den-view den-away" style={{ backgroundImage: `url(${asset(`/media/film/${out.game}-trailer.webp`)})` }}>
+              <TuffieArt stage={stage.id} color={account.color} wear={fan.wear} mood="happy" className="den-tiny" />
+            </div>
+          ) : room.view ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={asset(room.view)} alt="" className="den-view" />
           ) : (
@@ -144,8 +156,19 @@ function Den() {
               </li>
             ))}
           </ul>
+          {out ? (
+            <button type="button" className="den-door" data-back={back || undefined} disabled={!back} onClick={() => setCard(welcome())}>
+              <svg viewBox="0 0 120 168" aria-hidden>
+                <path d="M10 166V62a50 50 0 0 1 100 0v104z" fill="oklch(0.3 0.06 45)" stroke="var(--gold)" strokeWidth="4" />
+                <path d="M34 166V34M60 166V13M86 166V34" stroke="oklch(0.2 0.04 45)" strokeWidth="3" />
+                <circle cx="93" cy="102" r="6" fill="var(--gold-2)" />
+              </svg>
+              <span>{back ? "Open the door" : timeLeft(out.until - now)}</span>
+            </button>
+          ) : null}
           <button
             type="button"
+            hidden={Boolean(out)}
             className="den-pet"
             data-cursor={care.asleep ? "Wake" : care.shine < 90 ? "Rub" : "Pet"}
             aria-label={care.asleep ? `Wake ${name}` : `Pet ${name}`}
@@ -178,7 +201,7 @@ function Den() {
             </span>
           ) : null}
           <p className="den-say" aria-live="polite">
-            {note || (care.asleep ? `${name} is asleep. Tap to wake it.` : want ? `${name} ${want.low}.` : `${name} is doing fine.`)}
+            {out ? (back ? `Somebody is knocking.` : `${name} is out in ${there?.title}.`) : note || (care.asleep ? `${name} is asleep. Tap to wake it.` : want ? `${name} ${want.low}.` : temper && now ? `“${temper.talk[Math.floor(now / 90_000) % 3]}”` : `${name} is doing fine.`)}
           </p>
         </div>
 
@@ -189,6 +212,11 @@ function Den() {
           <p className="mt-2 text-muted">
             <span className="text-gold">{stage.name}</span> · {stage.line}
           </p>
+          {temper ? (
+            <p className="mt-1 text-muted">
+              <span className="text-gold">{temper.name}</span> · {temper.line}
+            </p>
+          ) : null}
           <Meter
             label={next ? `To ${next.name}` : "Fully grown"}
             value={next ? fan.xp - stage.at : 1}
@@ -213,7 +241,25 @@ function Den() {
             </div>
           </dl>
 
-          <div className="den-care">
+          {out ? (
+            <div className="den-care">
+              {back ? (
+                <button type="button" className="btn btn-solid" onClick={() => setCard(welcome())}>
+                  Open the door
+                </button>
+              ) : (
+                <>
+                  <Link href={there?.href ?? "/games"} className="btn btn-solid">
+                    Go and wave at it
+                  </Link>
+                  <button type="button" className="btn" onClick={() => (callBack(), setNote(`${name} came straight back. A little offended.`))}>
+                    Call it home
+                  </button>
+                </>
+              )}
+            </div>
+          ) : null}
+          <div className="den-care" hidden={Boolean(out)}>
             <button type="button" className="btn btn-solid" popoverTarget="den-menu" disabled={care.asleep}>
               Feed
             </button>
@@ -241,6 +287,7 @@ function Den() {
             >
               {care.asleep ? "Wake" : "Sleep"}
             </button>
+            <Trips fan={fan} name={name} disabled={care.asleep} />
           </div>
           <div ref={menu} id="den-menu" popover="auto" className="den-menu" aria-label="What is there to eat">
             <p className="display text-xl">Tonight’s menu</p>
@@ -271,6 +318,8 @@ function Den() {
 
       <Dresser fan={fan} />
 
+      {card ? <Postcard card={card} fan={fan} stage={stage.id} onClose={() => (setCard(null), say(`${name} is home.`))} /> : null}
+
       <dialog ref={rain} className="rain-dialog" aria-label="Gold Rain" onClose={() => setPlaying(false)} data-lenis-prevent>
         {playing ? <GoldRain onClose={() => rain.current?.close()} /> : null}
       </dialog>
@@ -278,7 +327,7 @@ function Den() {
   )
 }
 
-/* ───────────── the dresser: six drawers ───────────── */
+/* ───────────── the dresser: seven drawers ───────────── */
 
 function Drawer({ title, note, open, children }: { title: string; note: string; open?: boolean; children: React.ReactNode }) {
   return (
@@ -366,6 +415,10 @@ function Dresser({ fan }: { fan: FanState }) {
             )
           })}
         </ul>
+      </Drawer>
+
+      <Drawer title="From its travels" note={`${fan.keeps.length} of ${keepsakes.length} keepsakes`}>
+        <Keepsakes fan={fan} />
       </Drawer>
 
       <Drawer title="Wardrobe" note={`${mine} of ${wardrobe.length} pieces`}>

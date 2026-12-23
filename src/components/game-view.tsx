@@ -1,12 +1,18 @@
 import { HiddenGem } from "@/components/gem"
 import { MoltenText } from "@/components/fx"
+import { ModBench } from "@/components/bench"
 import { GameActions, HeroActions, StickyCta, VisitTracker } from "@/components/game-actions"
 import { LoopVideo } from "@/components/media"
+import { Menus } from "@/components/menus"
 import { Glance, Grow } from "@/components/pitch"
+import { Plot } from "@/components/plot"
 import { Rail } from "@/components/rail"
 import { TrailerStage } from "@/components/trailer-stage"
 import { Ribbon } from "@/components/ribbon"
+import { SkillWheel } from "@/components/wheel"
 import { entries, getEntry, plans, type Entry } from "@/data/catalog"
+import { benches } from "@/data/bench"
+import { depths } from "@/data/depth"
 import { gameOrder } from "@/data/games"
 import { getPitch } from "@/data/pitch"
 import { prettyDate } from "@/lib/dates"
@@ -24,12 +30,16 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
   if (!entry) return null
   const plan = plans.find((p) => p.gameId === id)
   const pitch = getPitch(id)
+  const depth = depths[id]
   const nextId = gameOrder[(gameOrder.indexOf(id) + 1) % gameOrder.length]
   const next = getEntry(nextId) ?? entries[0]
   const stops = [
     pitch && { anchor: "trailer", label: "Trailer" },
     { anchor: "about", label: "The game" },
-    entry.story?.length ? { anchor: "story-part", label: "Story" } : null,
+    depth && { anchor: "story-part", label: "Story" },
+    depth && { anchor: "tree", label: "Skill tree" },
+    benches[id] && { anchor: "mods", label: "Mods" },
+    depth && { anchor: "menus", label: "Menus" },
     pitch && { anchor: "grow", label: "Progression" },
     { anchor: "roadmap", label: "Roadmap" },
   ].filter((x) => !!x)
@@ -82,6 +92,9 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
               {entry.standout}
             </p>
             <GameActions id={id} />
+            <Link href={`/inbox?about=${id}#write`} className="inline-block text-muted underline underline-offset-4 hover:text-paper">
+              Ask the studio about {entry.title}
+            </Link>
           </div>
           <dl className="grid content-start gap-px self-start border border-[var(--line)] bg-[var(--line)]">
             {entry.facts.map((fact) => (
@@ -103,32 +116,13 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
         </div>
       </section>
 
-      {/* Story */}
-      {entry.story?.length ? (
-        <section id="story-part" className="section border-t border-[var(--line)]" aria-labelledby="story">
-          <div className="wrap grid gap-12 lg:grid-cols-[1fr_2fr]">
-            <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:self-start">
-              <p className="kicker">The story</p>
-              <h2 id="story" className="title-md mt-5">
-                What <span className="italic-serif" style={{ color: entry.accent }}>happens</span>
-              </h2>
-              {id === "unremembered" ? <HiddenGem game={id} className="mt-6 ml-24" /> : null}
-            </div>
-            <ol className="space-y-12">
-              {entry.story.map((paragraph, i) => (
-                <li key={paragraph.slice(0, 24)} className="reveal-up grid grid-cols-[3.5rem_1fr] gap-4 md:grid-cols-[5rem_1fr]">
-                  <span className="display text-5xl leading-none font-light text-transparent italic [-webkit-text-stroke:1px_var(--accent)] md:text-6xl" aria-hidden>
-                    {i + 1}
-                  </span>
-                  <p className="prose-measure text-lg leading-relaxed text-paper/90">{paragraph}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-      ) : null}
+      {depth ? <Plot id={id} lead={depth.lead} beats={depth.beats} gem={id === "unremembered"} /> : null}
 
       {extra}
+
+      {depth ? <SkillWheel game={id} title={entry.title} name={depth.tree.name} line={depth.tree.line} /> : null}
+      {benches[id] ? <ModBench game={id} accent={entry.accent} /> : null}
+      {depth ? <Menus title={entry.title} shots={depth.menus} accent={entry.accent} /> : null}
 
       {pitch ? <Grow pitch={pitch} accent={entry.accent} /> : null}
 

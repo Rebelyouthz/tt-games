@@ -2,16 +2,21 @@ import { MoltenText } from "@/components/fx"
 import { CommitChart } from "@/components/commit-chart"
 import { HiddenGem } from "@/components/gem"
 import { GameActions, HeroActions, StickyCta, VisitTracker } from "@/components/game-actions"
+import { Menus } from "@/components/menus"
+import { Plot } from "@/components/plot"
 import { Rail } from "@/components/rail"
 import { LoopVideo, YouTube } from "@/components/media"
 import { Ribbon } from "@/components/ribbon"
 import { TrailerStage } from "@/components/trailer-stage"
+import { SkillWheel } from "@/components/wheel"
 import { getEntry, lineage } from "@/data/catalog"
+import { depths } from "@/data/depth"
 import { seriesIds } from "@/data/games"
 import { getPitch } from "@/data/pitch"
 import { channel, eras, stats, youtube, type Era } from "@/data/waterdrop"
 import type { Metadata } from "next"
 import Image from "next/image"
+import Link from "next/link"
 import type { ReactNode } from "react"
 
 export const metadata: Metadata = {
@@ -100,6 +105,7 @@ function media(era: Era): ReactNode {
 }
 
 const corePitch = getPitch("core")
+const depth = depths.waterdrop
 
 export default function Page() {
   const editionIds = ["core", "remnant", "v4", "sandbox"]
@@ -144,10 +150,40 @@ export default function Page() {
 
       {corePitch ? <TrailerStage pitch={corePitch} accent="var(--water)" title="Waterdrop Survivor" /> : null}
 
-      <Rail items={[...eras.map((e) => ({ anchor: e.anchor, label: e.title.split(":")[0] })), { anchor: "roadmap", label: "Roadmap" }]} label="Waterdrop builds" accent="var(--water)" numbered />
+      <Rail
+        items={[
+          { anchor: "story-part", label: "Story" },
+          { anchor: "tree", label: "Skill tree" },
+          { anchor: "menus", label: "Menus" },
+          { anchor: "builds", label: "Every build" },
+          { anchor: "roadmap", label: "Roadmap" },
+        ]}
+        label="Waterdrop Survivor"
+        accent="var(--water)"
+      />
 
-      {/* Eras */}
-      <div className="relative">
+      <Plot id="waterdrop" lead={depth.lead} beats={depth.beats} />
+      <SkillWheel game="waterdrop" title="Waterdrop Survivor" name={depth.tree.name} line={depth.tree.line} />
+      <Menus title="Waterdrop Survivor" shots={depth.menus} accent="var(--water)" />
+
+      {/* Every build, first to last */}
+      <div id="builds" className="relative scroll-mt-[calc(var(--header-h)+4rem)] border-t border-[var(--line)]">
+        <nav aria-label="Every build" className="section wrap pb-0">
+          <h2 className="title-lg">
+            Every build, <span className="italic-serif text-water">first to last</span>
+          </h2>
+          <ol className="mt-8 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+            {eras.map((e, i) => (
+              <li key={e.id}>
+                <a href={`#${e.anchor}`} className="flex items-baseline gap-4 border-t border-[var(--line)] py-3 transition-colors hover:text-water">
+                  <span className="mono w-5 text-sm text-water">{i + 1}</span>
+                  <span className="flex-1">{e.title.split(":")[0]}</span>
+                  <span className="text-sm text-dim">{e.span}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
         {eras.map((era, i) => {
           const edition = era.edition ? getEntry(era.edition) : null
           return (
@@ -226,6 +262,9 @@ export default function Page() {
               <a className="btn" href={channel.url} target="_blank" rel="noreferrer">
                 YouTube {channel.handle} ↗
               </a>
+              <Link className="btn" href="/inbox?about=waterdrop#write">
+                Ask the studio about it
+              </Link>
             </div>
           </div>
         </div>

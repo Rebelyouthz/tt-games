@@ -50,3 +50,16 @@ insert into builds values ('zero-point', 'alpha', 'https://…');
 ```
 
 Adressen visas bara för den som blivit insläppt. Den som fått adressen kan dela den, så själva spelsidan behöver ligga någonstans som inte är publik i övrigt.
+
+Appar och demos är öppna för alla som har konto, utan att du släpper in dem en och en. De behöver bara en adress. Lägg filen någonstans där den går att ladda ner, till exempel som en release på GitHub, och kör:
+
+```sql
+insert into builds values ('spright', 'app', 'https://…');
+insert into builds values ('waterdrop', 'demo', 'https://…');
+```
+
+Apparna heter `clipper`, `spright`, `gungvagen`, `skepnad`, `ai-detector` och `the-maker`. Saknas adressen säger sidan att appen är på väg och lägger den på besökarens lista.
+
+## Brev och svar
+
+Alla med konto kan skriva till dig från inboxen. Breven ligger på `/desk`, ett samtal per person, och där svarar du. Svaret landar i deras inbox. Bara du och den som skrev kan läsa det. På väggen kan du svara direkt under en lapp när du är inloggad; det svaret ser alla.

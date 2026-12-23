@@ -92,6 +92,8 @@ const pool: Errand[] = [
   { id: "pet", text: "Pet it five times", need: 5, pay: 8 },
   { id: "pages", text: "Look in on two games", href: "/games", need: 2, pay: 15 },
   { id: "watch", text: "Watch a trailer", href: "/reel", need: 1, pay: 15 },
+  { id: "trip", text: "Send it out on a trip", need: 1, pay: 12 },
+  { id: "app", text: "Look in on an app", href: "/apps", need: 1, pay: 12 },
 ]
 export function errands(day: string): Errand[] {
   let seed = [...day].reduce((n, c) => (n * 33 + c.charCodeAt(0)) >>> 0, 5381)
@@ -100,6 +102,74 @@ export function errands(day: string): Errand[] {
     seed = (seed * 1664525 + 1013904223) >>> 0
     return left.splice(Math.floor((seed / 2 ** 32) * left.length), 1)[0]
   })
+}
+
+/* ───────────── trips: it goes out into a game and comes home with something ───────────── */
+
+export type Trip = { id: string; name: string; line: string; minutes: number; xp: number; brings: boolean }
+export const trips: Trip[] = [
+  { id: "peek", name: "A quick look", line: "Back before you miss it.", minutes: 20, xp: 6, brings: false },
+  { id: "walk", name: "A long walk", line: "Comes home with something in its pocket.", minutes: 180, xp: 16, brings: true },
+  { id: "night", name: "All night", line: "Do not wait up.", minutes: 480, xp: 32, brings: true },
+]
+
+export type Keepsake = { id: string; game: string; name: string; line: string; art: string }
+/** Three from every game. `art` is a shape drawn in a 24 by 24 box. */
+export const keepsakes: Keepsake[] = [
+  { id: "zp-coupling", game: "zero-point", name: "Warden coupling", line: "Still warm. The Warden did not want to let go of it.", art: "M8 3h8v5h4v8h-4v5H8v-5H4V8h4zM10 10v4h4v-4z" },
+  { id: "zp-stone", game: "zero-point", name: "Chip of the circle", line: "It hums if you stand still.", art: "M6 20 4 11l5-7 7 1 4 8-3 7z" },
+  { id: "zp-thread", game: "zero-point", name: "Thread of memory", line: "Somebody is still looking for this one.", art: "M4 18c0-9 16 2 16-7S6 4 6 8s12 4 12 9-8 4-14 1z" },
+  { id: "as-tooth", game: "abyssal-slime", name: "Saw tooth", line: "The ceiling will not miss it.", art: "M3 19h18L17 5l-3 7-3-9-3 9z" },
+  { id: "as-label", game: "abyssal-slime", name: "Lab label", line: "Specimen. Do not feed. Oops.", art: "M4 6h13l4 6-4 6H4zM8 10v1h6v-1zM8 13v1h4v-1z" },
+  { id: "as-glow", game: "abyssal-slime", name: "Deep glow", line: "From three kilometres down, where nobody turned a light on.", art: "M12 2c5 6 7 9 7 12a7 7 0 0 1-14 0c0-3 2-6 7-12z" },
+  { id: "un-page", game: "unremembered", name: "Torn page", line: "There is a name on it. It has been crossed out twice.", art: "M6 3h9l4 4v11l-3-1-2 3-3-2-3 3-2-3zM9 9v1h7V9zM9 13v1h5v-1z" },
+  { id: "un-bolt", game: "unremembered", name: "Crossbow bolt", line: "Pulled out of a door. The door was fine.", art: "M3 21 15 9l-2-2 8-4-4 8-2-2L5 21zM3 17l4 4" },
+  { id: "un-ember", game: "unremembered", name: "Ember glass", line: "The kind they pour into swords.", art: "M12 2l6 7-3 13H9L6 9z" },
+  { id: "wd-cigar", game: "waterdrop", name: "Half a cigar", line: "He said it was fine to take.", art: "M3 14h14v4H3zM18 14h3v4h-3zM18 11c0-3 3-3 3-6h-2c0 2-3 3-3 6z" },
+  { id: "wd-timber", game: "waterdrop", name: "Good timber", line: "A.I.D.A. asked for ten. This is one.", art: "M4 15 15 4l5 5L9 20zM8 14l1 1 6-6-1-1z" },
+  { id: "wd-rune", game: "waterdrop", name: "Wet rune", line: "It drips up.", art: "M7 3h10v18H7zM11 7v10h2v-4h2l-2-6z" },
+  { id: "hn-invoice", game: "hnt", name: "The invoice", line: "Overdue. The amount is written in red.", art: "M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM8 8v1h8V8zM8 12v1h5v-1z" },
+  { id: "hn-ticket", game: "hnt", name: "Pawn ticket", line: "One watch, two rings, somebody's good name.", art: "M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z" },
+  { id: "hn-shoe", game: "hnt", name: "Lost shoe", line: "Left foot. Its owner left in a hurry.", art: "M3 17V8h5l3 4 8 2c2 0 2 2 2 3v2H3z" },
+  { id: "ov-pawn", game: "overlev", name: "Fallen pawn", line: "It rolled off the board and kept going.", art: "M12 3a4 4 0 0 1 2 7l2 7h2v4H6v-4h2l2-7a4 4 0 0 1 2-7z" },
+  { id: "ov-map", game: "overlev", name: "Map of Kista", line: "Six zones. Five of them have been crossed out.", art: "M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 6v9h1V6zM15 8v10h1V8z" },
+  { id: "ov-vial", game: "overlev", name: "Vial from the Core", line: "Water, probably.", art: "M9 2h6v3h-1v4l5 9a3 3 0 0 1-3 4H8a3 3 0 0 1-3-4l5-9V5H9z" },
+]
+/** What it writes home. Picked by how many times it has been out. */
+const cards: Record<string, string[]> = {
+  "zero-point": ["The stones are bigger than they look. I sat on one.", "A lady with a sword asked if I had seen her daughter. I said I would look.", "It rained rust. I am fine."],
+  "abyssal-slime": ["I fell for a while. It was nice.", "The ceiling here is a saw. Who builds that?", "Met somebody shaped like me. They had a gun."],
+  unremembered: ["I forgot what I was going to write.", "The coast smells of tar. A man let me hold his shield.", "Everybody here is looking for their own name."],
+  waterdrop: ["Everything is wet and everyone is angry.", "Chopped wood for a computer. She said thank you.", "I counted nine of him. Every one had a cigar."],
+  hnt: ["A father and a son were fighting. Not each other.", "Somebody sent me a bill.", "The harbour is loud. I kicked a cone."],
+  overlev: ["They play chess here, but you have to run.", "Kista at night. Do not take the escalator.", "The King saw me. I bowed."],
+}
+export const postcard = (game: string, n: number) => cards[game]?.[n % 3] ?? ""
+
+/* ───────────── temper: what it turns into depends on what you do with it ───────────── */
+
+export type Temper = { id: string; from: string[]; name: string; line: string; talk: string[] }
+export const tempers: Temper[] = [
+  { id: "glutton", from: ["feed"], name: "Glutton", line: "You feed it a lot. It has noticed.", talk: ["Is that a spoon I hear?", "I could eat. I could always eat.", "Second supper is a real thing."] },
+  { id: "show-off", from: ["polish"], name: "Show-off", line: "All that polishing went to its head.", talk: ["Look at me. No, from this side.", "I can see the whole room in my belly.", "Careful, fingerprints."] },
+  { id: "daredevil", from: ["play"], name: "Daredevil", line: "Too much Gold Rain. It thinks it can fly.", talk: ["Again. Again. Again.", "I was not scared. I was loud.", "Is there a higher place to fall from?"] },
+  { id: "wanderer", from: ["trip", "pages", "app"], name: "Wanderer", line: "Always halfway out of the door.", talk: ["What is behind that hill?", "I know a shortcut. It is longer.", "My pockets are full of places."] },
+  { id: "softie", from: ["pet"], name: "Softie", line: "You petted it, and now it is like this.", talk: ["Stay a bit.", "Your hand was cold. I fixed it.", "I saved you the warm spot."] },
+  { id: "critic", from: ["watch"], name: "Critic", line: "It has seen all the trailers and has opinions.", talk: ["The sound was good. The rest was also good.", "I would have cut that a little earlier.", "I cried at the logo."] },
+]
+/** Its temper shows once it has done enough of anything. */
+export function temperOf(s: FanState) {
+  let best: Temper | null = null
+  let top = 7
+  for (const t of tempers) {
+    // A pet is cheap and a long trip is not, so they do not weigh the same.
+    const n = t.from.reduce((sum, k) => sum + (s.life[k] ?? 0) * (k === "pet" ? 0.5 : k === "trip" ? 3 : 1), 0)
+    if (n > top) {
+      top = n
+      best = t
+    }
+  }
+  return best
 }
 
 export type Badge = { id: string; name: string; line: string; has: (s: FanState, stage: Stage) => boolean }
@@ -111,5 +181,8 @@ export const badges: Badge[] = [
   { id: "week", name: "Regular", line: "Come by seven days in a row.", has: (s) => s.streak.best >= 7 },
   { id: "rain", name: "Rainmaker", line: "Catch 40 drops in one round.", has: (s) => s.best >= 40 },
   { id: "dressed", name: "Overdressed", line: "Wear three things at once.", has: (s) => Object.values(s.wear).filter(Boolean).length >= 3 },
+  { id: "abroad", name: "Out and about", line: "Bring home a keepsake from every game.", has: (s) => new Set(s.keeps.map((k) => keepsakes.find((x) => x.id === k)?.game)).size >= trailGames.length },
+  { id: "keeper", name: "Full shelf", line: "Find all eighteen keepsakes.", has: (s) => s.keeps.length >= keepsakes.length },
+  { id: "tools", name: "Handy", line: "Look in on all six apps.", has: (s) => Object.keys(s.claimed).filter((k) => k.startsWith("app:")).length >= 6 },
   { id: "crowned", name: "Royalty", line: "Reach the crown.", has: (_, stage) => stage === "crowned" },
 ]

@@ -2,8 +2,9 @@
 
 import { TuffieArt } from "@/components/tuffie"
 import { letters } from "@/data/letters"
+import { unreadMail, useMail } from "@/lib/mail"
 import { playChime } from "@/lib/audio"
-import { needs } from "@/data/tuffie"
+import { needs, trailGames } from "@/data/tuffie"
 import { careNow, moodOf, onReward, stageOf, useClock, useFan, type Reward } from "@/lib/fan"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -34,15 +35,25 @@ export function Companion() {
   const name = fan.account?.tuffie ?? "Your egg"
   const care = careNow(fan, now || fan.care.at)
   const want = fan.account && !care.asleep ? needs.find((n) => care[n.id] < 20) : undefined
+  // On a trip it is not here, unless this is where it went.
+  const home = fan.away && now >= fan.away.until
+  const met = fan.away && !home && path.startsWith(trailGames.find((g) => g.id === fan.away?.game)?.href ?? "-")
+  const gone = Boolean(fan.away) && !met
   return (
     <Link
       href="/tuffie"
       className="companion"
+      data-gone={gone || undefined}
       data-cursor={fan.account ? "Visit" : "Hatch"}
-      aria-label={fan.account ? `${name}, your Tuffie: ${want ? want.low : stage.name}` : "Your Tuffie egg"}
+      aria-label={fan.account ? `${name}, your Tuffie: ${home ? "is back and knocking" : gone ? "is out on a trip" : want ? want.low : stage.name}` : "Your Tuffie egg"}
     >
-      <TuffieArt stage={stage.id} color={fan.account?.color ?? "gold"} crack={progress} mood={spark ? "happy" : fan.account ? moodOf(care) : "idle"} wear={fan.wear} soot={fan.account ? 1 - care.shine / 100 : 0} className="h-full w-full" />
-      {want && !spark ? <span className="companion-want" aria-hidden /> : null}
+      <TuffieArt stage={stage.id} color={fan.account?.color ?? "gold"} crack={progress} mood={spark || met ? "happy" : fan.account ? moodOf(care) : "idle"} wear={fan.wear} soot={fan.account ? 1 - care.shine / 100 : 0} className="h-full w-full" />
+      {met ? (
+        <span className="companion-hi" aria-hidden>
+          Oh. Hi!
+        </span>
+      ) : null}
+      {(want || home) && !spark ? <span className="companion-want" aria-hidden /> : null}
       {spark ? (
         <span key={spark.at} className="companion-spark" aria-hidden>
           +{spark.xp}
@@ -58,8 +69,9 @@ export function Companion() {
 /** Header link to the studio letters, with the unread count for Tuffie owners. */
 export function InboxLink() {
   const fan = useFan()
+  const post = useMail()
   if (!fan.account) return null
-  const unread = letters.filter((l) => !fan.letters.includes(l.id)).length
+  const unread = letters.filter((l) => !fan.letters.includes(l.id)).length + unreadMail(post)
   return (
     <Link href="/inbox" className="relative grid size-10 place-items-center text-muted transition-colors hover:text-paper" aria-label={unread ? `Inbox, ${unread} unread` : "Inbox"}>
       <svg viewBox="0 0 24 24" className="size-[1.15rem] fill-none stroke-current" strokeWidth="1.6" aria-hidden>

@@ -1,6 +1,9 @@
+import "@/components/apps/apps.css"
+import { AppMark } from "@/components/apps/mark"
 import { Deck } from "@/components/deck"
 import { Rack } from "@/components/rack"
 import { TuffieArt } from "@/components/tuffie"
+import { apps } from "@/data/apps"
 import { getEntry, roadmapSeed } from "@/data/catalog"
 import { rack } from "@/data/films"
 import { eras, stats } from "@/data/waterdrop"
@@ -34,7 +37,7 @@ export default function Page() {
             <TuffieArt stage="molten" wear={{ head: "tophat", neck: "scarf" }} />
             <span>
               <span className="display title-md">Raise a Tuffie</span>
-              <span className="max-w-[34ch] text-muted">Feed it, polish it, play Gold Rain with it. Six gems are hidden on the game pages, and it wants them all.</span>
+              <span className="max-w-[34ch] text-muted">Feed it, dress it, and send it out into one of the games. It comes home with a postcard and something in its pocket.</span>
             </span>
           </Link>
           <Link href="/wall" className="door-way" style={{ ["--tone" as string]: "oklch(0.2 0.015 65)" }}>
@@ -45,9 +48,36 @@ export default function Page() {
             </span>
             <span>
               <span className="display title-md">Write on the wall</span>
-              <span className="max-w-[34ch] text-muted">A note to the studio, or to whoever comes after you. Your Tuffie holds the pen.</span>
+              <span className="max-w-[34ch] text-muted">A note to the studio, or to whoever comes after you. The studio answers.</span>
             </span>
           </Link>
+        </div>
+      </section>
+
+      {/* ───── The apps ───── */}
+      <section className="section border-t border-[var(--line)]" aria-labelledby="apps-title">
+        <div className="wrap">
+          <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+            <h2 id="apps-title" className="title-md">
+              Built on the <span className="italic-serif text-gold">side</span>
+            </h2>
+            <Link href="/apps" className="btn">
+              All six apps <span className="arrow" aria-hidden>→</span>
+            </Link>
+          </div>
+          <ul className="app-tiles">
+            {apps.map((a) => (
+              <li key={a.slug}>
+                <Link href={`/apps/${a.slug}`} style={{ ["--accent" as string]: a.accent }}>
+                  <span className="app-tile-art">
+                    <AppMark slug={a.slug} />
+                  </span>
+                  <span className="display text-xl">{a.title}</span>
+                  <span className="text-sm text-muted">{a.line}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

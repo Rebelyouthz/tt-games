@@ -150,6 +150,7 @@ export type Numbers = {
   joined_week: number
   notes: number
   waiting: number
+  letters: number
   days: { day: string; visits: number; people: number; joined: number }[]
 }
 export async function numbers() {

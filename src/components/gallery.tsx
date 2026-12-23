@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn"
 import Image from "next/image"
 import { useCallback, useEffect, useRef, useState } from "react"
 
-export type GalleryItem = { src: string; alt: string; caption?: string; width?: number; height?: number }
+export type GalleryItem = { src: string; /** Small version for the grid. */ thumb?: string; alt: string; caption?: string; width?: number; height?: number }
 
 /** Thumbnails that open a native modal <dialog> lightbox with arrow-key paging. */
 export function Gallery({
@@ -49,7 +49,7 @@ export function Gallery({
         {items.map((it, i) => (
           <li key={it.src} className={itemClassName}>
             <button type="button" data-cursor="View" onClick={() => open(i)} className={cn("frame group block w-full cursor-zoom-in", aspect)} aria-label={`Open: ${it.alt}`}>
-              <Image src={it.src} alt={it.alt} fill sizes={sizes} className="object-cover transition duration-700 ease-[var(--ease-out)] group-hover:scale-[1.04]" />
+              <Image src={it.thumb ?? it.src} alt={it.alt} fill sizes={sizes} className="object-cover transition duration-700 ease-[var(--ease-out)] group-hover:scale-[1.04]" />
             </button>
             {it.caption ? <p className="mt-2 text-sm text-muted">{it.caption}</p> : null}
           </li>

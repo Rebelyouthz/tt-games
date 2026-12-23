@@ -62,7 +62,6 @@ export default function Page() {
           )
         })}
       </ul>
-      <p className="mt-16 text-sm text-[var(--dim)]">Yatzy, Skepnad and ElectroKarma are not on this shelf.</p>
     </div>
   )
 }

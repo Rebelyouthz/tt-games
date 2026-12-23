@@ -1,16 +1,18 @@
 "use client"
 
 /**
- * The door to the alpha and beta builds. No build address is ever shipped with the site: with a
+ * The door to the builds and the apps. Any account may take an app or a demo at once; alpha and
+ * beta are asked for. No build address is ever shipped with the site: with a
  * Supabase project connected (NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_KEY, tables in
- * supabase/schema.sql) the server hands it only to accounts that were let in. Without one, a
+ * supabase/schema.sql) the server hands it only to accounts that may have it. Without one, a
  * request is kept in this browser and the dialog says so.
  */
 
 import { connected, onSession, signedIn, studio } from "@/lib/studio"
 import { useSyncExternalStore } from "react"
 
-export type Channel = "alpha" | "beta"
+/** "demo" and "app" are open to every account. */
+export type Channel = "alpha" | "beta" | "demo" | "app"
 export type Request = { game: string; channel: Channel; status: "saved" | "pending" | "granted" | "declined"; at: string }
 
 type State = { open: string | null; requests: Request[]; ready: boolean }
@@ -80,7 +82,7 @@ export async function ask(game: string, channel: Channel, tuffie: string, note: 
   return error && error.code !== "23505" ? error.message : null
 }
 
-/** The build's address, which the server only gives to a granted account. */
+/** The address of a build or an app, which the server only gives to an account that may have it. */
 export async function buildUrl(game: string, channel: Channel) {
   const db = await studio()
   const { data } = await db.from("builds").select("url").eq("game", game).eq("channel", channel).maybeSingle()
