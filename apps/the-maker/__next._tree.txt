@@ -1,10 +1,11 @@
 :HL["/tt-games/_next/static/chunks/3be004qzo84xf.css","style"]
-:HL["/tt-games/_next/static/chunks/2a77brlttjbcz.css","style"]
+:HL["/tt-games/_next/static/chunks/0w3nsbjhg8jes.css","style"]
 :HL["/tt-games/_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/tt-games/_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/tt-games/_next/static/media/e63a1e1e84be0eb7-s.p.20jfceqj9zyw9.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/tt-games/_next/static/media/eb0019bf3bafce60-s.p.3slq8sz4zhb1g.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/tt-games/_next/static/chunks/1_d4-b6cc2-tc.css","style"]
 3:[["children",{"s":"__PAGE__","h":160}]]
-2:[["children",{"s":{"n":"slug","t":"d","k":"the-maker","s":[]},"h":96,"c":"$Q3"}]]
-1:[["children",{"s":"apps","h":96,"c":"$Q2"}]]
-0:{"b":"sz0ddY7pbrUp3StZwTlI1","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+2:[["children",{"s":{"n":"slug","t":"d","k":"the-maker","s":[]},"h":65632,"c":"$Q3"}]]
+1:[["children",{"s":"apps","h":131168,"c":"$Q2"}]]
+0:{"b":"xeP21ePQOFJ70jHwIvWHL","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}
