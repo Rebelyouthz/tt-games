@@ -71,7 +71,7 @@ export function Rack({ films }: { films: Trailer[] }) {
         </p>
         {film.href ? (
           <Link href={film.href} className="btn">
-            To the game
+            {film.id === "studio" ? "To the games" : "To the game"}
           </Link>
         ) : null}
       </div>

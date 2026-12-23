@@ -1526,6 +1526,7 @@
   .door-way > .door-notes { position: absolute; inset: 1.4rem 1.6rem auto auto; display: grid; justify-items: end; gap: 0.7rem; }
   .door-notes i { display: block; width: 8.5rem; height: 3.4rem; background: oklch(0.3 0.025 65); border-top: 4px solid var(--c); rotate: var(--r); transition: rotate 0.5s var(--ease-out); }
   .door-way:hover .door-notes i { rotate: 0deg; }
+  @media (width < 48rem) { .door-notes i { width: 5.6rem; height: 2.2rem; } }
 
   .btn-id svg { position: relative; z-index: 1; }
 }
