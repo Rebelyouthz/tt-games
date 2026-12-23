@@ -1,0 +1,27 @@
+@layer components {
+  .post-tabs { display: flex; margin: 0 0 2rem 0.5rem; }
+  .post-tabs button { padding: 0.8rem 1.7rem; margin-right: -1px; border: 1px solid var(--line); color: var(--muted); cursor: pointer; transform: skewX(-12deg); transition: background 0.3s, color 0.3s; }
+  .post-tabs button > span { display: block; transform: skewX(12deg); }
+  .post-tabs button:hover { color: var(--paper); }
+  .post-tabs button[aria-selected="true"] { background: var(--gold); color: var(--bg-sunk); font-weight: 600; }
+  .post-tabs b { margin-inline-start: 0.5rem; padding: 0 0.45rem; background: var(--blood); color: var(--paper); font-size: 0.85em; }
+
+  .mail { display: grid; gap: 2.5rem; }
+  .mail-list { display: grid; align-content: start; gap: 1.1rem; }
+  .mail-none { padding: 3rem 1.5rem; border: 1px dashed var(--line-strong); text-align: center; font: italic 400 1.35rem/1.4 var(--font-display); color: var(--muted); }
+  .mail-one { justify-self: end; width: min(100%, 38rem); padding: 1.1rem 1.3rem 0.8rem; background: var(--bg-raise-2); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 1rem), calc(100% - 1rem) 100%, 0 100%); animation: mail-in 0.5s var(--ease-out); }
+  .mail-one[data-studio] { justify-self: start; background: oklch(0.29 0.07 50); clip-path: polygon(0 0, 100% 0, 100% 100%, 1rem 100%, 0 calc(100% - 1rem)); }
+  .mail-one[data-kept] { background: none; border: 1px dashed var(--line-strong); clip-path: none; }
+  @keyframes mail-in { from { translate: 0 1.4rem; opacity: 0; } }
+  .mail-body { white-space: pre-line; overflow-wrap: anywhere; }
+  .mail-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem 1rem; margin-top: 0.7rem; font-size: 0.86rem; color: var(--muted); }
+  .mail-pen { display: grid; align-content: start; gap: 1rem; }
+  .mail-pen form { display: grid; gap: 1.1rem; padding: 1.5rem; border: 1px solid var(--line); border-top: 4px solid var(--gold); background: oklch(0.15 0.009 62); }
+  .mail-from { display: flex; align-items: center; gap: 1rem; }
+  .mail-from .tuffie { flex: none; width: 4.2rem; }
+  .mail-from .is-off { animation: mail-off 1.4s var(--ease-in-out); }
+  @keyframes mail-off { 0% { translate: 0; } 35% { translate: 0 -0.8rem; } 60% { translate: 16rem 0; opacity: 0; } 61% { translate: -7rem 0; opacity: 0; } 100% { translate: 0; opacity: 1; } }
+  .mail-pen textarea { resize: vertical; line-height: 1.55; }
+  @media (min-width: 60rem) { .mail { grid-template-columns: 1fr 25rem; gap: 4rem; } .mail-pen { position: sticky; top: calc(var(--header-h) + 1.5rem); align-self: start; } }
+  @media (prefers-reduced-motion: reduce) { .mail-one, .mail-from .is-off { animation: none; } }
+}

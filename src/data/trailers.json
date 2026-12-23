@@ -1,0 +1,63 @@
+{
+  "zero-point": {
+    "length": 52.11,
+    "chapters": {
+      "fight": 0.0,
+      "cards": 14.61,
+      "skills": 20.53,
+      "camp": 25.26,
+      "boss": 33.55
+    }
+  },
+  "abyssal-slime": {
+    "length": 59.57,
+    "chapters": {
+      "fight": 0.0,
+      "cards": 13.48,
+      "zones": 17.83,
+      "loot": 23.91,
+      "lab": 30.43,
+      "boss": 41.3
+    }
+  },
+  "overlev": {
+    "length": 40.78,
+    "chapters": {
+      "fight": 0.0,
+      "cards": 12.19,
+      "camp": 18.75
+    }
+  },
+  "hnt": {
+    "length": 45.54,
+    "chapters": {
+      "fight": 0.0,
+      "maps": 13.93,
+      "hub": 21.43,
+      "boss": 31.61
+    }
+  },
+  "unremembered": {
+    "length": 39.38,
+    "chapters": {
+      "fight": 0.0,
+      "finish": 12.5,
+      "skills": 18.75,
+      "world": 23.75
+    }
+  },
+  "waterdrop": {
+    "length": 47.08,
+    "chapters": {
+      "journey": 3.69,
+      "forms": 12.92,
+      "fight": 15.69,
+      "cards": 22.15,
+      "camp": 25.38
+    }
+  },
+  "studio": {
+    "length": 73.71,
+    "chapters": {}
+  }
+}

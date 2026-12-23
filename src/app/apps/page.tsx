@@ -1,34 +1,50 @@
-import { apps } from "@/data/shelf"
-import { AppMark } from "@/components/app-mark"
-import { Reveal } from "@/components/reveal"
-import { Gate } from "@/components/ui"
+import "@/components/apps/apps.css"
+import { PlayGate } from "@/components/access"
+import { AppMark } from "@/components/apps/mark"
+import { MoltenText } from "@/components/fx"
+import { apps } from "@/data/apps"
 import type { Metadata } from "next"
 import Link from "next/link"
 
-export const metadata: Metadata = { title: "Applications" }
+export const metadata: Metadata = { title: "The apps", description: "Tools TT Games built for itself: clips, sprites, a phone that weighs a gram, a live disguise, and more. Free with an account." }
 
 export default function Page() {
   return (
-    <div className="space-y-8">
-      <header className="flex items-end gap-4">
-        <AppMark />
-        <div>
-          <p className="text-xs tracking-[0.16em] text-gold uppercase">TT Applications</p>
-          <h1 className="text-5xl">Applications</h1>
-        </div>
+    <div className="pt-[calc(var(--header-h)+2.5rem)] pb-20">
+      <header className="wrap flex flex-wrap items-end justify-between gap-x-12 gap-y-5">
+        <h1 className="title-lg">
+          <MoltenText text="Built on the" />{" "}
+          <span className="italic-serif text-gold">
+            <MoltenText text="side" />
+          </span>
+        </h1>
+        <p className="lede max-w-[44ch] text-muted">Six tools that were missing, so they got made. Every one can be tried on its page, and they are yours with an account.</p>
       </header>
-      <p className="max-w-2xl">Tools found on this machine or under Rebelyouthz. A page says only what the folder or the repository description actually says.</p>
-      <div className="grid gap-4 md:grid-cols-2">
-        {apps.map((app) => (
-          <Reveal key={app.slug}>
-            <Link href={`/apps/${app.slug}`} className="plate block p-4">
-              <Gate texture="iron" accent="#e07a2f" label={app.title} />
-              <span className="mt-3 block text-2xl">{app.title}</span>
-              <span className="mt-1 block text-sm text-muted">{app.status}</span>
+      <ul className="apps">
+        {apps.map((a) => (
+          <li key={a.slug} className="app" style={{ ["--accent" as string]: a.accent }}>
+            <Link href={`/apps/${a.slug}`} className="app-art" tabIndex={-1} aria-hidden>
+              <AppMark slug={a.slug} />
             </Link>
-          </Reveal>
+            <div className="app-text">
+              <h2 className="title-md">
+                <Link href={`/apps/${a.slug}`}>{a.title}</Link>
+              </h2>
+              <p className="lede mt-3">{a.line}</p>
+              <p className="mt-3 text-sm text-muted">
+                {a.runs}
+                {a.state === "Works" ? "" : ". Still being built"}
+              </p>
+              <p className="mt-6 flex flex-wrap gap-3">
+                <Link href={`/apps/${a.slug}#try`} className="btn btn-solid">
+                  Try it here
+                </Link>
+                {a.state === "Works" ? <PlayGate id={a.slug} className="btn" /> : null}
+              </p>
+            </div>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   )
 }

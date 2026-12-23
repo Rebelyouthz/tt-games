@@ -1,243 +1,361 @@
 "use client"
 
-import { LogoMark } from "@/components/mark"
-import { CrestScene } from "@/components/scene"
-import { TuffieSprite } from "@/components/sprite"
-import { StudioProvider, useStudio } from "@/components/studio"
-import { isMuted, playClick, setMuted } from "@/lib/audio"
-import { barks } from "@/data/catalog"
-import { questFlags } from "@/lib/model"
-import { motion } from "motion/react"
+import { asset } from "@/lib/asset"
+import "lenis/dist/lenis.css"
+import { MoltenCursor } from "@/components/fx"
+import { AccessDialog } from "@/components/access"
+import { Blades } from "@/components/blades"
+import { JumpBox } from "@/components/jump"
+import { PagePour } from "@/components/pour"
+import { Companion, InboxLink } from "@/components/companion"
+import { games } from "@/data/games"
+import { gameBlades, studioBlades } from "@/data/pages"
+import { channel } from "@/data/waterdrop"
+import { isMuted, playClick, setMuted, subscribeMuted } from "@/lib/audio"
+import { applyMotion, setMotionPaused, useMotionPaused } from "@/lib/motion"
+import { checkIn } from "@/lib/fan"
+import { countVisit } from "@/lib/studio"
+import { startSmoothScroll, stopSmoothScroll } from "@/lib/scroll"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Component, createContext, useContext, useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 
-const PhaseContext = createContext<"boot" | "intro" | "mark" | "live">("boot")
-export function usePhase() {
-  return useContext(PhaseContext)
+function isCurrent(path: string, href: string) {
+  return href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`)
 }
 
-class Boundary extends Component<{ children: React.ReactNode; fallback: React.ReactNode }, { failed: boolean }> {
-  state = { failed: false }
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children
-  }
-}
+/* ───────────── Intro curtain: CSS-only, once per session, skipped for reduced motion ───────────── */
 
-const links = [
-  { href: "/games", label: "Games" },
-  { href: "/teaser", label: "Teaser" },
-  { href: "/apps", label: "Apps" },
-  { href: "/roadmap", label: "Roadmap" },
-  { href: "/studio", label: "Studio" },
-  { href: "/wall", label: "Wall" },
-  { href: "/account", label: "Account" },
-]
-
-function Corner() {
-  const { profile, pet, jump, look } = useStudio()
-  const path = usePathname()
-  const [line, setLine] = useState("")
-  const [idle, setIdle] = useState(false)
-  const [hop, setHop] = useState(false)
-  const last = useRef("")
-  const tag = useMemo(() => {
-    if (!pet) return "default"
-    if (pet.stage === "egg") {
-      const flags = profile ? questFlags(profile) : null
-      const soon = flags ? Object.values(flags).filter(Boolean).length >= 3 || Date.now() > pet.hatchAt - 60 * 60 * 1000 : false
-      return soon ? "hatch_soon" : "egg"
+function Intro() {
+  const [gone, setGone] = useState(false)
+  useEffect(() => {
+    // Already played this session, or reduced motion: the CSS keeps the curtain hidden.
+    if (document.documentElement.dataset.intro === "seen" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const done = () => {
+      try {
+        sessionStorage.setItem("tt-intro", "1")
+      } catch {}
+      document.documentElement.dataset.intro = "seen"
+      setGone(true)
     }
-    if (pet.hunger < 20) return "hunger_low"
-    if (pet.mood < 20) return "mood_low"
-    if (pet.energy <= 0 && pet.stage !== "newborn") return "energy_empty"
-    if (path.startsWith("/games/waterdrop")) return "game_waterdrop"
-    if (path.includes("/hnt")) return "game_hnt"
-    if (path.includes("/unremembered")) return "game_unremembered"
-    if (path.startsWith("/shop")) return "shop"
-    if (path.startsWith("/roadmap")) return "roadmap"
-    if (path.startsWith("/wall")) return "wall"
-    if (path.startsWith("/tuffie/breed")) return "breed_ready"
-    if (idle) return "idle"
-    return "default"
-  }, [idle, path, pet, profile])
-
-  useEffect(() => {
-    const pool = barks.filter((bark) => bark.tag === tag)
-    const choices = pool.filter((bark) => bark.id !== last.current)
-    const pick = (choices.length ? choices : pool)[Math.floor(Math.random() * Math.max(1, (choices.length ? choices : pool).length))]
-    if (!pick) return
-    last.current = pick.id
-    setLine(pick.text)
-  }, [tag, jump])
-
-  useEffect(() => {
-    if (!jump) return
-    setHop(true)
-    const timer = setTimeout(() => setHop(false), 500)
-    return () => clearTimeout(timer)
-  }, [jump])
-
-  useEffect(() => {
-    let timer = window.setTimeout(() => setIdle(true), 60000)
-    const wake = () => {
-      setIdle(false)
-      window.clearTimeout(timer)
-      timer = window.setTimeout(() => setIdle(true), 60000)
-    }
-    window.addEventListener("pointermove", wake)
+    const timer = window.setTimeout(done, 2600)
+    window.addEventListener("keydown", done, { once: true })
     return () => {
-      window.removeEventListener("pointermove", wake)
       window.clearTimeout(timer)
+      window.removeEventListener("keydown", done)
     }
   }, [])
-
-  if (!profile || !pet) return null
+  if (gone) return null
   return (
-    <Link href="/tuffie" className={`fixed bottom-4 right-4 z-30 w-28 ${hop || profile?.look?.pose === "hop" ? "jump" : ""}`} style={{ transform: `rotate(${look * 16 + (profile?.look?.pose === "lean" ? -10 : 0)}deg)` }} onClick={() => playClick()}>
-      {line ? <span className="plate mb-2 block px-2 py-1 text-center text-xs">{line}</span> : null}
-      <TuffieSprite pet={pet} sleeping={idle} />
-    </Link>
+    <div
+      className="intro"
+      aria-hidden
+      onClick={() => {
+        document.documentElement.dataset.intro = "seen"
+        setGone(true)
+      }}
+    >
+      <div className="text-center">
+        <picture>
+          <source srcSet={asset("/brand/tt-logo-960.avif")} type="image/avif" />
+          <img src={asset("/brand/tt-logo.webp")} alt="" width={1400} height={939} className="intro-logo mx-auto h-auto" fetchPriority="high" />
+        </picture>
+        <div className="intro-line" />
+      </div>
+    </div>
   )
 }
 
+/* ───────────── Full-screen menu: every game as a slice, every other page under it ───────────── */
+
+function MenuDialog({ dialog }: { dialog: React.RefObject<HTMLDialogElement | null> }) {
+  const path = usePathname()
+  // When the page pour takes the click, it closes the menu itself once the screen is covered.
+  const close = (e: React.MouseEvent) => {
+    if (!e.defaultPrevented) dialog.current?.close()
+  }
+  const rest = [{ id: "home", href: "/", title: "Home", note: "The hand of cards" }, { id: "reel", href: "/reel", title: "Trailers", note: "One film per game" }, ...studioBlades]
+  return (
+    <dialog ref={dialog} className="menu" aria-label="Menu" data-lenis-prevent>
+      <div className="menu-curtain" data-layer="blood" aria-hidden />
+      <div className="menu-curtain" data-layer="ink" aria-hidden />
+      <div className="menu-body">
+        <div className="wrap flex h-[var(--header-h)] items-center justify-between">
+          <p className="kicker">The games</p>
+          <form method="dialog">
+            <button className="btn min-h-10 px-4 py-2" autoFocus>
+              Close <span aria-hidden>✕</span>
+            </button>
+          </form>
+        </div>
+        <Blades items={gameBlades} label="Games" current={(h) => isCurrent(path, h)} onPick={close} />
+        <nav aria-label="Pages" className="wrap menu-pages">
+          <ul>
+            {rest.map((item, i) => (
+              <li key={item.id} style={{ ["--i" as string]: i }}>
+                <Link
+                  href={item.href}
+                  aria-current={isCurrent(path, item.href) ? "page" : undefined}
+                  onClick={(e) => {
+                    playClick()
+                    close(e)
+                  }}
+                >
+                  <span className="menu-page">{item.title}</span>
+                  <span className="menu-note">{item.note}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </dialog>
+  )
+}
+
+/* ───────────── Dropdown: a row of slices that falls out of the header ───────────── */
+
+function Drop({ id, label, items, active }: { id: string; label: string; items: React.ComponentProps<typeof Blades>["items"]; active: boolean }) {
+  const path = usePathname()
+  const panel = useRef<HTMLDivElement>(null)
+  const timer = useRef(0)
+  const openedAt = useRef(0)
+
+  const plan = (e: React.PointerEvent, open: boolean, wait: number) => {
+    if (e.pointerType !== "mouse") return
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => {
+      const el = panel.current
+      if (!el || el.matches(":popover-open") === open) return
+      if (open) openedAt.current = performance.now()
+      el.togglePopover(open)
+    }, wait)
+  }
+  useEffect(() => {
+    panel.current?.hidePopover?.()
+    return () => window.clearTimeout(timer.current)
+  }, [path])
+
+  return (
+    <li>
+      <button
+        type="button"
+        className="nav-link nav-drop"
+        popoverTarget={id}
+        data-active={active || undefined}
+        onPointerEnter={(e) => plan(e, true, 110)}
+        onPointerLeave={(e) => plan(e, false, 280)}
+        // Hovering already opened it: the click that follows must not shut it again.
+        onClick={(e) => performance.now() - openedAt.current < 700 && e.preventDefault()}
+      >
+        {label}
+        <i aria-hidden />
+      </button>
+      <div ref={panel} id={id} popover="auto" className="drop" onPointerEnter={(e) => plan(e, true, 0)} onPointerLeave={(e) => plan(e, false, 280)}>
+        <Blades items={items} label={label} current={(h) => isCurrent(path, h)} onPick={(e) => !e.defaultPrevented && panel.current?.hidePopover()} />
+      </div>
+    </li>
+  )
+}
+
+/* ───────────── Header ───────────── */
+
+function IconButton({ label, pressed, onClick, children }: { label: string; pressed?: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-pressed={pressed}
+      title={label}
+      onClick={onClick}
+      className="grid size-10 place-items-center text-muted transition-colors hover:text-paper max-sm:hidden"
+    >
+      {children}
+    </button>
+  )
+}
+
+function Header({ onMenu, onJump }: { onMenu: () => void; onJump: () => void }) {
+  const path = usePathname()
+  const paused = useMotionPaused()
+  const muted = useSyncExternalStore(subscribeMuted, isMuted, () => true)
+  return (
+    <header className="site-header">
+      <div className="wrap flex h-full items-center gap-6">
+        <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="TT Games, home" onClick={() => playClick()}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={asset("/brand/tt-logo-small.webp")} alt="" width={320} height={215} className="h-9 w-auto md:h-10" />
+        </Link>
+        <nav aria-label="Main" className="hidden flex-1 justify-center md:flex">
+          <ul className="flex items-center gap-8">
+            <Drop id="drop-games" label="Games" items={gameBlades} active={isCurrent(path, "/games")} />
+            <li>
+              <Link href="/reel" className="nav-link" aria-current={isCurrent(path, "/reel") ? "page" : undefined} onClick={() => playClick()}>
+                Trailers
+              </Link>
+            </li>
+            <Drop id="drop-studio" label="Studio" items={studioBlades} active={studioBlades.some((b) => isCurrent(path, b.href))} />
+          </ul>
+        </nav>
+        <div className="ml-auto flex items-center gap-1 md:ml-0">
+          <button type="button" className="jump-open" onClick={onJump} aria-label="Jump to a page" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" className="size-[1.05rem] fill-none stroke-current" strokeWidth="1.8" aria-hidden>
+              <circle cx="10.5" cy="10.5" r="6" />
+              <path d="m15 15 5 5" />
+            </svg>
+          </button>
+          <InboxLink />
+          <IconButton label={paused ? "Play motion" : "Pause motion"} pressed={paused} onClick={() => setMotionPaused(!paused)}>
+            {paused ? (
+              <svg viewBox="0 0 24 24" className="size-4 fill-current" aria-hidden>
+                <path d="M7 4.5v15l12-7.5z" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" className="size-4 fill-current" aria-hidden>
+                <path d="M6 4h4v16H6zM14 4h4v16h-4z" />
+              </svg>
+            )}
+          </IconButton>
+          <IconButton
+            label={muted ? "Sound off" : "Sound on"}
+            pressed={!muted}
+            onClick={() => {
+              const next = !muted
+              setMuted(next)
+              if (!next) playClick()
+            }}
+          >
+            <svg viewBox="0 0 24 24" className="size-[1.1rem] fill-none stroke-current" strokeWidth="1.6" aria-hidden>
+              <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none" />
+              {muted ? <path d="M16 9.5l5 5m0-5l-5 5" /> : <path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" />}
+            </svg>
+          </IconButton>
+          <button type="button" className="btn ml-2 min-h-10 px-4 py-2" onClick={onMenu} aria-haspopup="dialog">
+            <span className="flex w-4 flex-col gap-[5px]" aria-hidden>
+              <span className="h-px w-full bg-current" />
+              <span className="h-px w-2/3 bg-current" />
+            </span>
+            Menu
+          </button>
+        </div>
+      </div>
+    </header>
+  )
+}
+
+/* ───────────── Footer ───────────── */
+
+function Footer() {
+  return (
+    <footer className="relative mt-24 overflow-hidden border-t border-[var(--line)]">
+      <div className="wrap grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="space-y-5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={asset("/brand/tt-logo-small.webp")} alt="TT Games, TimmieTooth Games" width={320} height={215} loading="lazy" className="h-20 w-auto" />
+          <p className="max-w-xs text-sm text-muted">Forgotten heroes, furious families and one very small drop. Made by TimmieTooth Games.</p>
+        </div>
+        <div>
+          <p className="kicker mb-4">Games</p>
+          <ul className="space-y-2 text-sm text-muted">
+            {games.map((g) => (
+              <li key={g.id}>
+                <Link href={g.href} className="hover:text-paper">
+                  {g.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p className="kicker mb-4">Studio</p>
+          <ul className="space-y-2 text-sm text-muted">
+            <li>
+              <Link href="/reel" className="hover:text-paper">
+                Trailers
+              </Link>
+            </li>
+            {studioBlades
+              .filter((b) => b.id !== "tuffie" && b.id !== "inbox" && b.id !== "wall")
+              .map((b) => (
+                <li key={b.id}>
+                  <Link href={b.href} className="hover:text-paper">
+                    {b.title}
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        </div>
+        <div>
+          <p className="kicker mb-4">Follow</p>
+          <ul className="space-y-2 text-sm text-muted">
+            <li><a href={channel.url} target="_blank" rel="noreferrer" className="hover:text-paper">YouTube {channel.handle} ↗</a></li>
+            <li><Link href="/inbox#write" className="hover:text-paper">Write to the studio</Link></li>
+            <li><Link href="/inbox" className="hover:text-paper">Inbox</Link></li>
+            <li><Link href="/tuffie" className="hover:text-paper">Your Tuffie</Link></li>
+            <li><Link href="/wall" className="hover:text-paper">The wall</Link></li>
+          </ul>
+        </div>
+      </div>
+      <div className="wrap flex flex-wrap justify-between gap-4 border-t border-[var(--line)] py-6 text-xs text-dim">
+        <span className="mono">© 2026 TimmieTooth Games</span>
+        <span className="mono">Made at night. Cut from real captures.</span>
+      </div>
+    </footer>
+  )
+}
+
+/* ───────────── Frame ───────────── */
+
+/** Pages that lay out their own full-bleed sections; the rest get the standard column. */
+const cinematic = (path: string) => path === "/" || ["/games", "/reel", "/roadmap", "/studio", "/tuffie", "/inbox", "/press", "/wall", "/desk"].some((p) => path === p || path.startsWith(`${p}/`))
+
 function Frame({ children }: { children: React.ReactNode }) {
   const path = usePathname()
-  const { profile, owner, setLook } = useStudio()
-  const [phase, setPhase] = useState<"boot" | "intro" | "mark" | "live">("boot")
-  const [reduce, setReduce] = useState(false)
-  const [muted, setMuteState] = useState(false)
+  const paused = useMotionPaused()
+  const dialog = useRef<HTMLDialogElement>(null)
+  const jump = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => applyMotion(paused), [paused])
   useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)")
-    setReduce(media.matches)
-    setMuteState(isMuted())
-    setPhase(sessionStorage.getItem("tt-intro") === "1" ? "live" : "intro")
+    checkIn()
+    void countVisit()
   }, [])
 
   useEffect(() => {
-    let frame = 0
-    let lenis: { raf: (time: number) => void; destroy: () => void } | null = null
-    const start = async () => {
-      try {
-        const { default: Lenis } = await import("lenis")
-        await import("lenis/dist/lenis.css")
-        lenis = new Lenis({ lerp: 0.085 })
-      } catch {
-        return
-      }
-      const loop = (time: number) => {
-        lenis?.raf(time)
-        frame = requestAnimationFrame(loop)
-      }
-      frame = requestAnimationFrame(loop)
-    }
-    if (!reduce) void start()
-    return () => {
-      cancelAnimationFrame(frame)
-      lenis?.destroy()
-    }
-  }, [reduce])
-
-  const finish = () => {
-    sessionStorage.setItem("tt-intro", "1")
-    setPhase("live")
-  }
-
-  useEffect(() => {
-    if (phase !== "mark" || reduce) return
-    const timer = window.setTimeout(finish, 1900)
-    return () => window.clearTimeout(timer)
-  }, [phase, reduce])
-
-  const nav = [...links, ...(profile ? [{ href: "/tuffie", label: "Den" }, { href: "/shop", label: "Shop" }, { href: "/inbox", label: "Inbox" }] : []), ...(owner ? [{ href: "/desk", label: "Desk" }] : [])]
-
-  if (phase !== "live") {
-    return (
-      <PhaseContext.Provider value={phase}>
-        <div className="fixed inset-0 z-50 grid place-items-center bg-[#070605] text-paper">
-          {phase === "intro" && !reduce ? (
-            <Boundary fallback={<button className="plate px-4 py-3" onClick={() => setPhase("mark")}>Enter</button>}>
-              <div className="absolute inset-0">
-                <CrestScene mode="intro" onDone={() => setPhase("mark")} />
-              </div>
-            </Boundary>
-          ) : (
-            <div className="w-[min(860px,90vw)]">
-              <LogoMark live={!reduce && phase === "mark"} />
-            </div>
-          )}
-          {phase === "intro" ? (
-            <button className="plate absolute top-6 right-6 z-10 px-4 py-2 text-sm" onClick={() => setPhase("mark")}>
-              Skip
-            </button>
-          ) : (
-            <button className="plate absolute top-6 right-6 z-10 px-4 py-2 text-sm" onClick={finish}>
-              Enter
-            </button>
-          )}
-        </div>
-      </PhaseContext.Provider>
-    )
-  }
+    void startSmoothScroll()
+    return () => stopSmoothScroll()
+  }, [])
 
   return (
-    <PhaseContext.Provider value={phase}>
-      <div className="min-h-screen">
-        <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[#090807]/90 backdrop-blur">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
-            <Link href="/" className="w-24 shrink-0" onClick={() => playClick()} aria-label="Home">
-              <LogoMark live={!reduce} />
-            </Link>
-            <nav className="flex flex-1 flex-wrap gap-2">
-              {nav.map((item, index) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onMouseEnter={() => setLook(index / Math.max(1, nav.length - 1) * 2 - 1)}
-                  onMouseLeave={() => setLook(0)}
-                  onClick={() => playClick()}
-                  className="plate px-3 py-2 text-sm"
-                >
-                  <span className="sheen" />
-                  <span className="relative">{item.label}</span>
-                </Link>
-              ))}
-            </nav>
-            <button
-              className="plate px-3 py-2 text-xs tracking-[0.14em] uppercase"
-              onClick={() => {
-                const next = !muted
-                setMuted(next)
-                setMuteState(next)
-                if (!next) playClick()
-              }}
-            >
-              {muted ? "Sound off" : "Sound on"}
-            </button>
-          </div>
-        </header>
-        <motion.div key={path} initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
-          <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
-        </motion.div>
-        <footer className="mx-auto flex max-w-6xl flex-wrap gap-4 px-4 py-10 text-sm text-muted">
-          <span>TT Games / TimmieTooth Games</span>
-          <span>Facebook — account not opened</span>
-          <span>X — account not opened</span>
-          <span>YouTube — account not opened</span>
-        </footer>
-        <Corner />
-      </div>
-    </PhaseContext.Provider>
+    <>
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
+      <Intro />
+      <MoltenCursor />
+      <PagePour />
+      <Header
+        onMenu={() => {
+          playClick()
+          dialog.current?.showModal()
+        }}
+        onJump={() => {
+          playClick()
+          jump.current?.showModal()
+        }}
+      />
+      <MenuDialog dialog={dialog} />
+      <JumpBox dialog={jump} />
+      <main id="main" tabIndex={-1} className="min-h-[70vh] outline-none">
+        {cinematic(path) ? children : <div className="wrap pt-[calc(var(--header-h)+3rem)] pb-10">{children}</div>}
+      </main>
+      <Footer />
+      <Companion />
+      <AccessDialog />
+    </>
   )
 }
 
 export function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <StudioProvider>
-      <Frame>{children}</Frame>
-    </StudioProvider>
-  )
+  return <Frame>{children}</Frame>
 }

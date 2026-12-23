@@ -1,6 +1,8 @@
 # TT Games
 
-Studio site for TimmieTooth Games. English UI. HnT, Unremembered, and Waterdrop Survivor as a series. The account is a Tuffie.
+The studio site for TimmieTooth Games: Zero Point: Recalled, Abyssal Slime, Unremembered, Waterdrop Survivor, HnT and Överlev, with trailers, highlights, roadmaps and your Tuffie.
+
+The plan is in [docs/PLAN.md](docs/PLAN.md).
 
 ## Run
 
@@ -9,28 +11,28 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000
+Open http://localhost:3000. `npm run build` and `npx eslint src` must stay clean.
 
-The intro plays once per visit. Skip is in the corner. Sound sits in the menu.
+## Publish
 
-## What is local
+`npm run build:pages` writes a static copy to `out/`. That folder is what the `gh-pages` branch holds, served at https://rebelyouthz.github.io/tt-games/.
 
-Seats, the egg, wishlist, the wall, the inbox, the den, sparring, and the desk are stored in this browser. They work with no accounts.
+## Stack
 
-Supabase and Stripe turn on when the variables in `.env.example` are filled. Copy that file to `.env.local`. The shop accepts a Stripe **test** key (`sk_test_`) and refuses a live key.
+Next.js (App Router) and React, Tailwind CSS 4 with OKLCH tokens in `src/app/globals.css`, GSAP and Lenis for the few things the platform cannot do yet. No other runtime libraries.
 
-Media URLs, roadmap rows, barks, and inbox notes are edited on `/desk` by the first seat on this machine, or by the email in `NEXT_PUBLIC_TT_OWNER_EMAIL`.
+## Where things are
 
-A trailer or still is a URL in the desk: `video https://…`, `still https://…`, or `build https://…` on the selected game. Empty gates are intentional.
-
-## Waterdrop editions
-
-Core is the 2 Oct 2026 public canvas build. Space Edition and Remnant are named and were not found in a repository. V4 Native is the private Godot scaffold. Sandbox is the THREE.js build in RasmusVersion. Earlier canvas repos are passes of Core, not extra editions.
-
-## Free accounts still to create
-
-- Supabase (free): https://supabase.com/dashboard/sign-up — then Auth providers for Google, and run `supabase/schema.sql` if you want the hosted tables. Apple sign-in is drawn and switched off.
-- Stripe test mode (free, no live charges): https://dashboard.stripe.com/register — use a test secret key only.
-- Vercel Hobby (free personal): https://vercel.com/signup — this folder was not deployed.
-
-No custom domain, no Apple Developer program, no paid plan.
+| Path | What |
+| --- | --- |
+| `src/data/` | Games, roadmap, Waterdrop eras, studio letters, the opening comic |
+| `src/lib/fan.ts` | The visitor's account, Tuffie, wishlist, likes and read letters (saved in the browser) |
+| `src/data/tuffie.ts` | What a Tuffie eats, wears and lives in, the daily errands and the hidden gems |
+| `src/lib/studio.ts` | The server: sign-in, the Tuffie's copy, the visit tally. Off until its keys exist, see [docs/SERVER.md](docs/SERVER.md) |
+| `src/components/{wall,desk,rack,gold-rain}.tsx` | The wall, the owner's numbers, the trailer rack, the mini-game |
+| `src/components/fx.tsx` | Molten cursor and molten type |
+| `src/components/tuffie.tsx` | The Tuffie, drawn in SVG |
+| `scripts/capture/` | Bots that film the games: web builds on a virtual clock, Godot builds with the engine's movie writer |
+| `scripts/reel/` | `trailers.py` cuts one trailer per game with sound, `sting.cjs` the logo opening for YouTube, `shorts.py` the upright YouTube Shorts, `thumbs.sh` the small stills for tabs and cases, `loop.sh` the hero loops, `build.sh` the motion comic |
+| `supabase/` | The database: tables and rules, and `test.sh`, which tries to break them |
+| `scripts/drips.mjs` | Draws the drip masks used by the menu and the buttons |
