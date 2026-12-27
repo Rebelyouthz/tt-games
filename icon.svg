@@ -1,4 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#090807"/>
-  <text x="32" y="42" text-anchor="middle" font-family="Palatino, serif" font-size="28" fill="#e4b15a">TT</text>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2a0"/><stop offset=".5" stop-color="#e7a93f"/><stop offset="1" stop-color="#a4501c"/></linearGradient>
+  </defs>
+  <path fill="#0b0908" d="M0 0h64v64H0z"/>
+  <path fill="url(#g)" d="M9 13h46v11H37.500v17c0 6-2 9.500-5.500 14-3.500-4.500-5.500-8-5.500-14V24H21v6.500a4 4 0 0 1-8 0V24H9z"/>
 </svg>

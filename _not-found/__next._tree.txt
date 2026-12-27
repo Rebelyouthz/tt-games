@@ -1,5 +1,5 @@
 :HL["/tt-games/_next/static/chunks/3be004qzo84xf.css","style"]
-:HL["/tt-games/_next/static/chunks/0w3nsbjhg8jes.css","style"]
+:HL["/tt-games/_next/static/chunks/1zno7mcc85g8g.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"xeP21ePQOFJ70jHwIvWHL","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"rNcsErjd1iSRSaMfHRWsA","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
