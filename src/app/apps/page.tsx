@@ -3,10 +3,10 @@ import { PlayGate } from "@/components/access"
 import { AppMark } from "@/components/apps/mark"
 import { MoltenText } from "@/components/fx"
 import { apps } from "@/data/apps"
-import type { Metadata } from "next"
+import { share } from "@/lib/share"
 import Link from "next/link"
 
-export const metadata: Metadata = { title: "The apps", description: "Tools TT Games built for itself: clips, sprites, a phone that weighs a gram, a live disguise, and more. Free with an account." }
+export const metadata = share("/apps", "apps", "The apps", "Tools TT Games built for itself: clips, sprites, a phone that weighs a gram, a live disguise, and more. Free with an account.")
 
 export default function Page() {
   return (
@@ -18,7 +18,7 @@ export default function Page() {
             <MoltenText text="side" />
           </span>
         </h1>
-        <p className="lede max-w-[44ch] text-muted">Six tools that were missing, so they got made. Every one can be tried on its page, and they are yours with an account.</p>
+        <p className="lede max-w-[44ch] text-muted">Six tools that were missing, so they got made. Every one can be tried on its page. Gungvågen and Skepnad open right now with an account.</p>
       </header>
       <ul className="apps">
         {apps.map((a) => (

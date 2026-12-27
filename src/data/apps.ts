@@ -12,6 +12,8 @@ export type App = {
   steps: [string, string][]
   facts: [string, string][]
   missing: string[]
+  /** Runs in the browser and is up already: any account may open it. */
+  open?: string
 }
 
 export const apps: App[] = [
@@ -82,6 +84,7 @@ export const apps: App[] = [
       ["In the test", "0.37 g read as 0.367"],
     ],
     missing: ["It is a toy. Do not weigh medicine on it."],
+    open: "/run/gungvagen/index.html",
   },
   {
     slug: "skepnad",
@@ -105,6 +108,7 @@ export const apps: App[] = [
       ["Living places", "20"],
     ],
     missing: ["The app itself speaks Swedish only", "Streaming straight to YouTube or Twitch needs the computer version"],
+    open: "https://rebelyouthz.github.io/skepnad/",
   },
   {
     slug: "ai-detector",

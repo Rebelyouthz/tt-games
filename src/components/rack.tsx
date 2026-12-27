@@ -83,7 +83,6 @@ export function Rack({ films }: { films: Trailer[] }) {
               className="case"
               aria-pressed={k === i}
               data-cursor="Pull"
-              aria-label={`${f.title}, ${f.length}`}
               onPointerDown={(e) => {
                 delete e.currentTarget.dataset.back
                 pull.current = { y: e.clientY, el: e.currentTarget, far: 0 }

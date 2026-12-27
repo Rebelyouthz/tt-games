@@ -298,6 +298,7 @@ function Footer() {
       </div>
       <div className="wrap flex flex-wrap justify-between gap-4 border-t border-[var(--line)] py-6 text-xs text-dim">
         <span className="mono">© 2026 TimmieTooth Games</span>
+        <Link href="/privacy" className="mono underline-offset-4 hover:text-paper hover:underline">Privacy</Link>
         <span className="mono">Made at night. Cut from real captures.</span>
       </div>
     </footer>
@@ -350,7 +351,9 @@ function Frame({ children }: { children: React.ReactNode }) {
         {cinematic(path) ? children : <div className="wrap pt-[calc(var(--header-h)+3rem)] pb-10">{children}</div>}
       </main>
       <Footer />
-      <Companion />
+      <aside aria-label="Your Tuffie">
+        <Companion />
+      </aside>
       <AccessDialog />
     </>
   )

@@ -3,13 +3,9 @@ import { GameView } from "@/components/game-view"
 import { Film } from "@/components/media"
 import { storyArt } from "@/data/comic"
 import { asset } from "@/lib/asset"
-import type { Metadata } from "next"
+import { share } from "@/lib/share"
 
-export const metadata: Metadata = {
-  title: "Unremembered",
-  description: "Memories of the Forgotten. A detailed pixel 2.5D action RPG about a man with no memory and an Order that steals names.",
-  openGraph: { images: ["/media/loops/unremembered.webp"] },
-}
+export const metadata = share("/games/unremembered", "unremembered", "Unremembered", "Memories of the Forgotten. A detailed pixel 2.5D action RPG about a man with no memory and an Order that steals names.")
 
 function Extra() {
   return (

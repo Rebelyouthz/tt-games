@@ -4,14 +4,11 @@ import { entries } from "@/data/catalog"
 import { gameTrailers, studioFilm } from "@/data/films"
 import { pitches } from "@/data/pitch"
 import { channel } from "@/data/waterdrop"
-import type { Metadata } from "next"
+import { share } from "@/lib/share"
 import Image from "next/image"
 import Link from "next/link"
 
-export const metadata: Metadata = {
-  title: "Press kit",
-  description: "Fact sheets, logos, key art, screenshots and films for TimmieTooth Games and its games. Free to use in coverage.",
-}
+export const metadata = share("/press", "home", "Press kit", "Fact sheets, logos, key art, screenshots and films for TimmieTooth Games and its games. Free to use in coverage.")
 
 const studioFacts = [
   { label: "Studio", value: "TimmieTooth Games (TT Games)" },

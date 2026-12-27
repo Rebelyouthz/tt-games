@@ -6,6 +6,7 @@ import { getEntry } from "@/data/catalog"
 import { SignIn } from "@/components/sign-in"
 import { ask, buildUrl, closeDoor, openDoor, useAccess, type Channel } from "@/lib/access"
 import { connected, useStudio } from "@/lib/studio"
+import { asset } from "@/lib/asset"
 import { cn } from "@/lib/cn"
 import { useFan } from "@/lib/fan"
 import Link from "next/link"
@@ -32,13 +33,21 @@ function Lock({ open = false }: { open?: boolean }) {
 /** Every "play" on the site: a locked door that opens the request dialog. */
 export function PlayGate({ id, className = "btn btn-solid", short = false }: { id: string; className?: string; short?: boolean }) {
   const { requests } = useAccess()
+  const fan = useFan()
   const mine = requests.find((r) => r.game === id)
   const app = Boolean(getApp(id))
   const granted = mine?.status === "granted"
+  const up = getApp(id)?.open
+  if (up && fan.account)
+    return (
+      <a href={asset(up)} target="_blank" rel="noreferrer" className={className} data-cursor="Open">
+        <Lock open /> Open the app
+      </a>
+    )
   return (
     <button type="button" className={className} onClick={() => openDoor(id)} aria-haspopup="dialog" data-cursor={granted ? "Play" : "Locked"}>
       <Lock open={granted} />
-      {app ? (mine ? "On your list" : "Get the app") : granted ? "Play" : mine ? (short ? "Asked" : "Access requested") : short ? "Get access" : "Request alpha access"}
+      {app ? (mine ? "On your list" : up ? "Open the app" : "Get the app") : granted ? "Play" : mine ? (short ? "Asked" : "Access requested") : short ? "Get access" : "Request alpha access"}
     </button>
   )
 }

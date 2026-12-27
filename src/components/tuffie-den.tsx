@@ -11,7 +11,7 @@ import { badges, dishes, errands, keepsakes, needs, owns, rooms, temperOf, trail
 import { asset } from "@/lib/asset"
 import { cn } from "@/lib/cn"
 import { buy, callBack, careNow, checkIn, colors, feed, hatch, moodOf, moveTo, pet, polish, putOn, recolor, rules, signOut, sleep, stageOf, stages, today, useClock, useFan, welcome, type FanState, type Homecoming, type TuffieColor } from "@/lib/fan"
-import { leave, useStudio } from "@/lib/studio"
+import { clearBrowser, forgetMe, leave, useStudio } from "@/lib/studio"
 import dynamic from "next/dynamic"
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
@@ -354,6 +354,7 @@ function Dresser({ fan }: { fan: FanState }) {
   const { stage } = stageOf(fan)
   const { email } = useStudio()
   const [leaving, setLeaving] = useState(false)
+  const [trouble, setTrouble] = useState("")
   const list = errands(today())
   const counts = fan.day.date === today() ? fan.day.counts : {}
   const pages = fan.day.date === today() ? fan.day.pages.length : 0
@@ -553,22 +554,43 @@ function Dresser({ fan }: { fan: FanState }) {
             <div className="mt-6">
               {leaving ? (
                 <div className="grid gap-3 border border-[var(--blood)] p-4">
-                  <p className="text-sm">{email ? `You are signed out here. ${account.tuffie} stays on your account and comes back when you sign in.` : `This clears ${account.tuffie}, your wishlist and your likes from this browser. There is no copy anywhere else.`}</p>
-                  <div className="flex gap-3">
+                  <p className="text-sm">{email ? `You are signed out here. ${account.tuffie} stays on your account and comes back when you sign in.` : `This clears ${account.tuffie}, your wishlist, your notes and your unsent letters from this browser. There is no copy anywhere else.`}</p>
+                  <div className="flex flex-wrap gap-3">
                     <button
                       type="button"
                       className="btn btn-solid"
                       onClick={async () => {
                         await leave()
+                        if (!email) clearBrowser()
                         signOut()
                       }}
                     >
                       {email ? "Sign out" : "Clear it"}
                     </button>
+                    {email ? (
+                      <button
+                        type="button"
+                        className="btn"
+                        onClick={async () => {
+                          if (!window.confirm(`Delete the account for good? ${account.tuffie}, your notes, your letters and your requests are erased. This cannot be undone.`)) return
+                          const problem = await forgetMe().catch(() => "The studio could not be reached. Nothing was deleted.")
+                          if (problem) return setTrouble(problem)
+                          clearBrowser()
+                          signOut()
+                        }}
+                      >
+                        Delete the account
+                      </button>
+                    ) : null}
                     <button type="button" className="btn" onClick={() => setLeaving(false)} autoFocus>
                       Stay
                     </button>
                   </div>
+                  {trouble ? (
+                    <p role="alert" className="text-sm">
+                      {trouble}
+                    </p>
+                  ) : null}
                 </div>
               ) : (
                 <button type="button" className="text-sm text-muted underline underline-offset-4 hover:text-paper" onClick={() => setLeaving(true)}>

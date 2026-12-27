@@ -106,3 +106,7 @@ delete from messages;
 select t.is('my letters can be taken back, the reply stays', (select count(*) from messages), 1::bigint);
 delete from wall_notes where id in (select wall_mine());
 select t.is('my own come down', (select count(*) from wall_notes), 0::bigint);
+select forget_me();
+reset role;
+select t.is('deleting the account takes the account', (select count(*) from auth.users where id = '00000000-0000-0000-0000-000000000002'), 0::bigint);
+select t.is('and its letters', (select count(*) from messages where fan_id = '00000000-0000-0000-0000-000000000002'), 0::bigint);

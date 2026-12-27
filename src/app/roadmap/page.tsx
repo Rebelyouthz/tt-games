@@ -1,12 +1,9 @@
 import { MoltenText } from "@/components/fx"
 import { RoadmapBoard } from "@/components/roadmap-board"
-import type { Metadata } from "next"
+import { share } from "@/lib/share"
 import { Suspense } from "react"
 
-export const metadata: Metadata = {
-  title: "Roadmap",
-  description: "What is done, the date on it, and the next step, for every TT Games project. Plus the long-range plans from each game's design documents.",
-}
+export const metadata = share("/roadmap", "roadmap", "Roadmap", "What is done, the date on it, and the next step, for every TT Games project. Plus the long-range plans from each game's design documents.")
 
 export default function Page() {
   return (

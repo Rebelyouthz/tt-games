@@ -1,8 +1,8 @@
 import { MoltenText } from "@/components/fx"
 import { Inbox } from "@/components/inbox"
-import type { Metadata } from "next"
+import { share } from "@/lib/share"
 
-export const metadata: Metadata = { title: "Inbox", description: "Letters from TimmieTooth Games, and a private line back to the studio." }
+export const metadata = share("/inbox", "tuffie", "Inbox", "Letters from TimmieTooth Games, and a private line back to the studio.")
 
 export default function Page() {
   return (

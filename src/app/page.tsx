@@ -8,16 +8,19 @@ import { getEntry, roadmapSeed } from "@/data/catalog"
 import { rack } from "@/data/films"
 import { eras, stats } from "@/data/waterdrop"
 import { prettyDate } from "@/lib/dates"
+import { facts, share } from "@/lib/share"
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 
-export const metadata: Metadata = { title: { absolute: "TT Games — TimmieTooth Games" } }
+const about = share("/", "home", "TT Games", "Zero Point: Recalled, Abyssal Slime, Unremembered, Waterdrop Survivor, HnT and Överlev. Trailers, skill trees, roadmaps, apps, and a Tuffie of your own.")
+export const metadata: Metadata = { ...about, title: { absolute: "TT Games · TimmieTooth Games" } }
 
 export default function Page() {
   const latest = roadmapSeed.filter((row) => row.date).slice(0, 3)
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={facts("WebSite", "/", "home", "TT Games", String(about.description))} />
       <Deck />
 
       {/* ───── Trailers ───── */}

@@ -45,6 +45,7 @@ export function RoadmapBoard() {
         ))}
       </ul>
       <p className="wrap mt-5 min-h-[1.6em] text-center text-muted">{plan?.caption ?? "What is finished, what is being poured, and what comes after it."}</p>
+      <h2 className="sr-only">{current.id === "all" ? "Every game" : current.label}</h2>
       <Ribbon key={current.id} ids={current.ids} label={current.id === "all" ? "Roadmap" : `Roadmap, ${current.label}`} />
     </>
   )

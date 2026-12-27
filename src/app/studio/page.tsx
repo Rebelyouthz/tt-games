@@ -1,14 +1,11 @@
 import { MoltenText } from "@/components/fx"
 import { Devlog } from "@/components/devlog"
 import { channel } from "@/data/waterdrop"
-import type { Metadata } from "next"
+import { share } from "@/lib/share"
 import Image from "next/image"
 import Link from "next/link"
 
-export const metadata: Metadata = {
-  title: "Studio",
-  description: "TT Games is TimmieTooth Games: a small studio making Unremembered, HnT, the Waterdrop Survivor series and Överlev.",
-}
+export const metadata = share("/studio", "home", "Studio", "TT Games is TimmieTooth Games: a small studio making Unremembered, HnT, the Waterdrop Survivor series and Överlev.")
 
 const rules = [
   ["Playable first", "Every idea becomes a build you can run. Waterdrop Survivor has been rebuilt nine times because each version had to be played to be judged."],

@@ -15,6 +15,18 @@ export type Letter = {
 
 export const letters: Letter[] = [
   {
+    id: "two-apps-are-open",
+    date: "2026-12-27",
+    title: "Two of the apps are open",
+    teaser: "Weigh something on your phone, or be a pirate on camera. Your account is the key.",
+    body: [
+      "Gungvågen and Skepnad run straight in the browser, so nobody has to wait for them. Press Open the app and go. Gungvågen speaks English now, and Swedish if you ask it. Skepnad speaks Swedish.",
+      "Clipper, Spright and The Maker open together with studio sign-in. Put them on your list until then. AI Slop Detector is still being built.",
+      "There is also a page that says what this site keeps and what it does not, and how to make it all go away.",
+    ],
+    link: { href: "/apps", label: "Open one" },
+  },
+  {
     id: "the-post-goes-both-ways",
     date: "2026-12-23",
     title: "The post goes both ways now",

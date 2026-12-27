@@ -1,8 +1,8 @@
 import { MoltenText } from "@/components/fx"
 import { Wall } from "@/components/wall"
-import type { Metadata } from "next"
+import { share } from "@/lib/share"
 
-export const metadata: Metadata = { title: "The wall", description: "Notes to the studio and to each other, pinned by the Tuffies of TT Games." }
+export const metadata = share("/wall", "wall", "The wall", "Notes to the studio and to each other, pinned by the Tuffies of TT Games.")
 
 export default function Page() {
   return (

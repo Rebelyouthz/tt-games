@@ -19,16 +19,9 @@ const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono"
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
-  title: { default: "TT Games — TimmieTooth Games", template: "%s — TT Games" },
-  description:
-    "TimmieTooth Games: Zero Point: Recalled, Abyssal Slime, Unremembered, Waterdrop Survivor, HnT and Överlev. Trailers, roadmaps, alpha access and a Tuffie of your own.",
-  openGraph: {
-    title: "TT Games — TimmieTooth Games",
-    description: "Forgotten heroes, furious families and one very small drop.",
-    images: [{ url: asset("/media/film/zero-point-trailer.webp"), width: 1920, height: 1080 }],
-    type: "website",
-  },
-  twitter: { card: "summary_large_image" },
+  title: { default: "TT Games · TimmieTooth Games", template: "%s · TT Games" },
+  description: "Trailers, skill trees, roadmaps, apps and alpha access from TimmieTooth Games.",
+  manifest: asset("/app.webmanifest"),
 }
 
 export const viewport: Viewport = {

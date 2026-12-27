@@ -154,6 +154,13 @@ create function count_visit(first boolean) returns void
     on conflict (day) do update set visits = v.visits + 1, people = v.people + first::int
   $$;
 
+-- Everything tied to an account hangs on this one row, so it all goes with it.
+create function forget_me() returns void
+  language sql security definer set search_path = ''
+  as $$ delete from auth.users where id = auth.uid() $$;
+revoke execute on function forget_me() from public, anon;
+grant execute on function forget_me() to authenticated;
+
 create function studio_numbers() returns json
   language plpgsql stable security definer set search_path = '' as $$
 begin

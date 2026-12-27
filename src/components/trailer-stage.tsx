@@ -68,7 +68,7 @@ export function TrailerStage({ pitch, accent, title }: { pitch: Pitch; accent: s
               <VideoSources base={base} />
             </video>
           ) : (
-            <button type="button" className="absolute inset-0 block h-full w-full cursor-pointer text-left" data-cursor="Play" onClick={() => play(0)} aria-label={`Play the ${title} trailer, ${clock(info?.length ?? 0)}, with sound`}>
+            <button type="button" className="absolute inset-0 block h-full w-full cursor-pointer text-left" data-cursor="Play" onClick={() => play(0)} aria-label={`Play the ${title} trailer: ${clock(info?.length ?? 0)} · sound on`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={asset(`${base}.webp`)} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-[var(--ease-out)] group-hover:scale-[1.03]" />
               <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent" />

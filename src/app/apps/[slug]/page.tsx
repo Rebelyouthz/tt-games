@@ -8,6 +8,7 @@ import { FigureDemo, MakerDemo, SlopDemo } from "@/components/apps/small-demos"
 import { SpriteDemo } from "@/components/apps/sprite-demo"
 import { MoltenText } from "@/components/fx"
 import { apps, getApp } from "@/data/apps"
+import { facts, share } from "@/lib/share"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -30,7 +31,7 @@ export function generateStaticParams() {
 type Props = { params: Promise<{ slug: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const app = getApp((await params).slug)
-  return { title: app?.title, description: app ? `${app.line} ${app.lead}` : undefined }
+  return app ? share(`/apps/${app.slug}`, app.slug, app.title, `${app.line} ${app.lead}`) : {}
 }
 
 export default async function Page({ params }: Props) {
@@ -40,6 +41,7 @@ export default async function Page({ params }: Props) {
   const next = apps[(apps.indexOf(app) + 1) % apps.length]
   return (
     <article className="app-page" style={{ ["--accent" as string]: app.accent }}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={facts("SoftwareApplication", `/apps/${app.slug}`, app.slug, app.title, app.line, { operatingSystem: app.runs })} />
       <Look slug={app.slug} title={app.title} />
       <header className="wrap app-head">
         <div>

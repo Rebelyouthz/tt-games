@@ -3,14 +3,10 @@ import { Film } from "@/components/media"
 import { Rack } from "@/components/rack"
 import { rack } from "@/data/films"
 import { channel } from "@/data/waterdrop"
-import type { Metadata } from "next"
+import { share } from "@/lib/share"
 import Link from "next/link"
 
-export const metadata: Metadata = {
-  title: "Trailers",
-  description: "One trailer per game, cut from the actual builds: fights, menus, skill trees and level-ups, with sound.",
-  openGraph: { images: ["/media/film/zero-point-trailer.webp"] },
-}
+export const metadata = share("/reel", "reel", "Trailers", "One trailer per game, cut from the actual builds: fights, menus, skill trees and level-ups, with sound.")
 
 export default function Page() {
   return (

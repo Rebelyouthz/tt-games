@@ -1,13 +1,10 @@
 import { LoopVideo } from "@/components/media"
 import { games } from "@/data/games"
 import { eras } from "@/data/waterdrop"
-import type { Metadata } from "next"
+import { share } from "@/lib/share"
 import Link from "next/link"
 
-export const metadata: Metadata = {
-  title: "Games",
-  description: "Zero Point: Recalled, Abyssal Slime, Unremembered, the Waterdrop Survivor series, HnT and Överlev.",
-}
+export const metadata = share("/games", "games", "Games", "Zero Point: Recalled, Abyssal Slime, Unremembered, the Waterdrop Survivor series, HnT and Överlev.")
 
 export default function Page() {
   return (

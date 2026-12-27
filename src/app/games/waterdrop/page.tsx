@@ -14,17 +14,12 @@ import { depths } from "@/data/depth"
 import { seriesIds } from "@/data/games"
 import { getPitch } from "@/data/pitch"
 import { channel, eras, stats, youtube, type Era } from "@/data/waterdrop"
-import type { Metadata } from "next"
+import { facts, share } from "@/lib/share"
 import Image from "next/image"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
-export const metadata: Metadata = {
-  title: "Waterdrop Survivor",
-  description:
-    "Every Waterdrop Survivor build, first to last: the February 2026 phone alpha, Sandbox 2.0, the canvas and PixiJS games, the native V4 blueprint and Remnant. With the YouTube videos from the very first week.",
-  openGraph: { images: ["/media/waterdrop/poster.webp"] },
-}
+export const metadata = share("/games/waterdrop", "waterdrop", "Waterdrop Survivor", "Every Waterdrop Survivor build, first to last: the February 2026 phone alpha, Sandbox 2.0, the canvas and PixiJS games, the native V4 blueprint and Remnant. With the YouTube videos from the very first week.")
 
 const commits = [
   { repo: "The phone alpha", commits: 27, span: "Feb → Mar 2026" },
@@ -111,6 +106,7 @@ export default function Page() {
   const editionIds = ["core", "remnant", "v4", "sandbox"]
   return (
     <div className="[--accent:var(--water)]">
+      <script type="application/ld+json" dangerouslySetInnerHTML={facts("VideoGame", "/games/waterdrop", "waterdrop", "Waterdrop Survivor", String(metadata.description))} />
       <VisitTracker ids={editionIds} />
 
       {/* Hero */}

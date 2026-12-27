@@ -1,11 +1,7 @@
 import { GameView } from "@/components/game-view"
-import type { Metadata } from "next"
+import { share } from "@/lib/share"
 
-export const metadata: Metadata = {
-  title: "Överlev",
-  description: "TimmieTooth × Instinct. A pawn that fell off the board, six zones of Kista after midnight, and a King in H2O-Core.",
-  openGraph: { images: ["/media/loops/overlev.webp"] },
-}
+export const metadata = share("/games/overlev", "overlev", "Överlev", "TimmieTooth × Instinct. A pawn that fell off the board, six zones of Kista after midnight, and a King in H2O-Core.")
 
 const zones = [
   ["Kista City", "The rain never stopped in Kista. Something else started instead."],

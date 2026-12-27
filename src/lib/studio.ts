@@ -102,6 +102,21 @@ export async function leave() {
   await db.auth.signOut()
 }
 
+/** Deletes the account and everything on the server that belongs to it. */
+export async function forgetMe() {
+  const db = await studio()
+  window.clearTimeout(timer)
+  syncing = null
+  const { error } = await db.rpc("forget_me")
+  if (error) return error.message
+  await db.auth.signOut({ scope: "local" })
+  return null
+}
+/** Everything this browser keeps for the site, except how it likes its sound and motion. */
+export function clearBrowser() {
+  for (const key of Object.keys(localStorage)) if (/^tt-(fan|mail|wall|access|been)/.test(key)) localStorage.removeItem(key)
+}
+
 /* ───────────── the Tuffie's copy ───────────── */
 
 let syncing: string | null = null

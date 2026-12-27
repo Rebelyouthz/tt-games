@@ -16,6 +16,7 @@ import { depths } from "@/data/depth"
 import { gameOrder } from "@/data/games"
 import { getPitch } from "@/data/pitch"
 import { prettyDate } from "@/lib/dates"
+import { facts } from "@/lib/share"
 import Image from "next/image"
 import Link from "next/link"
 import type { ReactNode } from "react"
@@ -45,6 +46,7 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
   ].filter((x) => !!x)
   return (
     <article style={{ ["--accent" as string]: entry.accent }}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={facts("VideoGame", `/games/${id}`, id, entry.title, entry.tagline, { genre: entry.kicker })} />
       <VisitTracker ids={[id]} />
 
       {/* Hero */}
@@ -96,7 +98,8 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
               Ask the studio about {entry.title}
             </Link>
           </div>
-          <dl className="grid content-start gap-px self-start border border-[var(--line)] bg-[var(--line)]">
+          <div className="self-start">
+          <dl className="grid content-start gap-px border border-[var(--line)] bg-[var(--line)]">
             {entry.facts.map((fact) => (
               <div key={fact.label} className="grid grid-cols-[7rem_1fr] gap-4 bg-[var(--bg)] px-5 py-4 sm:grid-cols-[9rem_1fr]">
                 <dt className="kicker text-[0.7rem] text-dim">{fact.label}</dt>
@@ -107,12 +110,13 @@ export function GameView({ id, extra }: { id: string; extra?: ReactNode }) {
               <dt className="kicker text-[0.7rem] text-dim">Language</dt>
               <dd className="text-sm">{entry.language}</dd>
             </div>
-            {id === "hnt" ? (
-              <div className="flex justify-end bg-[var(--bg)]">
-                <HiddenGem game={id} />
-              </div>
-            ) : null}
           </dl>
+          {id === "hnt" ? (
+            <div className="flex justify-end">
+              <HiddenGem game={id} />
+            </div>
+          ) : null}
+          </div>
         </div>
       </section>
 

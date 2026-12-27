@@ -1,9 +1,9 @@
 import { shelf } from "@/data/shelf"
-import type { Metadata } from "next"
+import { share } from "@/lib/share"
 import Image from "next/image"
 import Link from "next/link"
 
-export const metadata: Metadata = { title: "Teaser", description: "Every TT Games title on one shelf, with the folders and repositories behind it." }
+export const metadata = share("/teaser", "games", "Teaser", "Every TT Games title on one shelf, with the folders and repositories behind it.")
 
 const art: Record<string, string> = {
   unremembered: "/media/unremembered-title.jpg",
