@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gungvågen</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="robots" content="noindex">
+<style>
+/* Layout: övre halvan av skärmen är vågskålen (millimeterpapper + ring), nedre halvan är display och knappar. Streck mitt på = där rullen ska ligga. */
+:root{
+  --bg:#e9ece8; --plate:#f6f7f3; --panel:#ffffff; --ink:#1c2420; --muted:#5d6a63;
+  --line:#c7cfc9; --grid:#dfe5e0; --brass:#9c6a12; --brass-soft:#f3e6c8;
+  --ok:#2e7a4c; --warn:#b0531b;
+  --f-body:"Inter",system-ui,-apple-system,sans-serif;
+  --f-num:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1311; --plate:#151a17; --panel:#1b211e; --ink:#e6ebe8; --muted:#93a19a;
+  --line:#2f3833; --grid:#202824; --brass:#dba644; --brass-soft:#3a2f17;
+  --ok:#5cc189; --warn:#e88a50; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1311; --plate:#151a17; --panel:#1b211e; --ink:#e6ebe8; --muted:#93a19a;
+  --line:#2f3833; --grid:#202824; --brass:#dba644; --brass-soft:#3a2f17;
+  --ok:#5cc189; --warn:#e88a50; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--f-body);overflow:hidden;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.app{height:100dvh;display:flex;flex-direction:column;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+/* Vågskålen */
+.plate{flex:1 1 50%;position:relative;background-color:var(--plate);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:4mm 4mm;border-bottom:1px solid var(--line);pointer-events:none;min-height:0}
+.ring{position:absolute;left:50%;top:22%;width:30mm;height:30mm;transform:translate(-50%,-50%);
+  border:2px solid var(--brass);border-radius:50%;display:grid;place-items:center}
+.ring::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--brass)}
+.ring-label{position:absolute;left:50%;top:calc(22% + 18mm);transform:translateX(-50%);
+  font:600 11px var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--brass);white-space:nowrap}
+.plate-hint{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:12px;font-size:12px;color:var(--muted);max-width:60%}
+
+/* Rullens streck över hela skärmen, exakt mitt på */
+.axis{position:fixed;left:0;right:0;top:50vh;border-top:2px dashed var(--muted);opacity:.55;pointer-events:none;z-index:2}
+.axis span{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:-20px;font-size:11px;color:var(--muted);
+  letter-spacing:.08em;text-transform:uppercase}
+
+/* Panel */
+.panel{flex:1 1 50%;background:var(--panel);display:flex;flex-direction:column;gap:12px;overflow-y:auto;min-height:0;
+  padding-block:22px 16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.readout{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.big{font:700 clamp(40px,13vw,64px)/1 var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.big small{font-size:.4em;font-weight:500;color:var(--muted);margin-left:4px}
+.pm{font:500 13px var(--f-num);color:var(--muted);margin-top:4px}
+.chip{font:600 12px var(--f-body);padding:5px 10px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.chip.ok{color:var(--ok);border-color:var(--ok)}
+.chip.warn{color:var(--warn);border-color:var(--warn)}
+.meta{display:flex;gap:14px;flex-wrap:wrap;font:500 12px var(--f-num);color:var(--muted)}
+.level{height:6px;background:var(--grid);border-radius:3px;position:relative;overflow:hidden}
+.level i{position:absolute;top:0;bottom:0;width:4px;left:50%;background:var(--brass);border-radius:2px;transform:translateX(-50%)}
+.msg{font-size:14px;min-height:1.45em;color:var(--ink)}
+.msg.warn{color:var(--warn)}
+
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--muted);padding:9px 6px;font:500 13px var(--f-body)}
+.seg button[aria-pressed="true"]{background:var(--brass-soft);color:var(--ink);font-weight:600}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;
+  padding:12px 6px;font:600 14px var(--f-body);min-height:46px}
+.btn.primary{background:var(--brass);border-color:var(--brass);color:var(--panel)}
+.btn:disabled{opacity:.4}
+.btn:focus-visible,.seg button:focus-visible,summary:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{font-weight:600;cursor:pointer;list-style:none}
+summary::after{content:" +";color:var(--muted)}
+details[open] summary::after{content:" −"}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.form label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.form input,.form select{font:500 15px var(--f-num);padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--plate);color:var(--ink);min-width:0;width:100%}
+.form .full{grid-column:1/-1}
+.calmass{font:600 14px var(--f-num)}
+.guide ol{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}
+.guide svg{width:100%;max-width:340px;height:auto;display:block;margin:8px 0}
+.note{font-size:12px;color:var(--muted)}
+
+/* Startskärm */
+.start{position:fixed;inset:0;background:var(--bg);z-index:5;display:flex;flex-direction:column;justify-content:center;gap:14px;
+  padding-block:24px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));overflow-y:auto}
+.start h1{font:700 30px/1.1 var(--f-body);margin:0;text-wrap:balance}
+.start p{margin:0;max-width:34em;color:var(--muted)}
+.start .btn{max-width:340px}
+.start .demo{background:transparent;border-style:dashed}
+.sim{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.sim input{width:100%}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.msg{height:auto!important;min-height:3em;overflow:visible!important}.plate-hint{max-width:6.5rem}.away{display:flex;gap:1.2rem;font-size:.9rem;margin-top:.4rem}.away a{color:var(--muted)}
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="plate" aria-hidden="true">
+    <div class="plate-hint">Vågskål. Lägg det du väger mitt i ringen, alltid på samma ställe.</div>
+    <div class="ring"></div>
+    <div class="ring-label">Lägg här</div>
+  </div>
+  <div class="axis" aria-hidden="true"><span>Rullen under här</span></div>
+
+  <section class="panel">
+    <div class="seg" role="group" aria-label="Rulle">
+      <button id="pFin" aria-pressed="true">Fin · 0–1 g · AA-batteri</button>
+      <button id="pGrov" aria-pressed="false">Grov · 1–10 g · burk</button>
+    </div>
+
+    <div class="readout">
+      <div>
+        <div class="big" id="grams">–<small>g</small></div>
+        <div class="pm" id="pm">tara och kalibrera först</div>
+      </div>
+      <span class="chip" id="chip">väntar</span>
+    </div>
+    <div class="level" aria-hidden="true"><i id="bubble"></i></div>
+    <div class="meta"><span id="tilt">lutning –</span><span id="noise">brus –</span><span id="hz">– Hz</span></div>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+
+    <div class="row">
+      <button class="btn" id="bTare">Tara</button>
+      <button class="btn" id="bCal">Kalibrera</button>
+      <button class="btn primary" id="bWeigh">Väg</button>
+    </div>
+
+    <div class="sim" id="simBox" hidden>
+      <label for="simMass">Demoläge: låtsasvikt i ringen <b id="simVal">0,00 g</b></label>
+      <input id="simMass" type="range" min="0" max="1" step="0.01" value="0">
+    </div>
+
+    <details id="calBox">
+      <summary>Kalibreringsvikt</summary>
+      <div class="form">
+        <label class="full" for="calPreset">Vad lägger du i ringen?
+          <select id="calPreset">
+            <option value="10x10">Papper 10 × 10 cm (vikt ihop)</option>
+            <option value="5x5">Papper 5 × 5 cm</option>
+            <option value="a4">Helt A4-ark (vikt ihop)</option>
+            <option value="custom">Papper, eget mått</option>
+            <option value="grams">Annan sak med känd vikt</option>
+          </select>
+        </label>
+        <label for="gsm">Papperets vikt (g/m²)<input id="gsm" type="number" inputmode="decimal" value="80" step="1"></label>
+        <label for="count">Antal lager<input id="count" type="number" inputmode="numeric" value="1" min="1" step="1"></label>
+        <label for="w">Bredd (cm)<input id="w" type="number" inputmode="decimal" value="10" step="0.1"></label>
+        <label for="h">Höjd (cm)<input id="h" type="number" inputmode="decimal" value="10" step="0.1"></label>
+        <label class="full" for="known" id="knownWrap" hidden>Känd vikt (g)<input id="known" type="number" inputmode="decimal" value="1.00" step="0.01"></label>
+        <div class="full calmass" id="calMass">= 0,800 g</div>
+        <div class="full note">Står på pappersförpackningen, oftast 80 g/m². Vanligt kopieringspapper väger då 0,008 g per cm². Mät noga med linjal: 1 mm fel på 10 cm är 2 % fel.</div>
+      </div>
+    </details>
+
+    <details class="guide" id="guide">
+      <summary>Så ställer du upp vågen</summary>
+      <svg viewBox="0 0 340 120" role="img" aria-label="Sidovy: telefonen ligger som en gungbräda på ett batteri på bordet, en liten vikt ligger nära ena änden">
+        <line x1="10" y1="104" x2="330" y2="104" stroke="currentColor" stroke-width="2" opacity=".5"/>
+        <circle cx="170" cy="94" r="10" fill="none" stroke="currentColor" stroke-width="2"/>
+        <g transform="rotate(-3 170 82)">
+          <rect x="60" y="76" width="220" height="8" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
+          <rect x="88" y="68" width="16" height="8" rx="1" fill="#c9962e"/>
+          <line x1="96" y1="58" x2="96" y2="40" stroke="#c9962e" stroke-width="1.5"/>
+        </g>
+        <text x="62" y="34" font-size="11" fill="currentColor">vikten i ringen</text>
+        <text x="186" y="118" font-size="11" fill="currentColor">AA-batteri / burk</text>
+      </svg>
+      <ol>
+        <li>Lägg ett AA-batteri (fin) eller en burk (grov) på ett stadigt bord, där det inte drar.</li>
+        <li>Lägg luren med skärmen upp, tvärs över rullen, så att rullen ligger rakt under det streckade strecket. Den ska gunga lite och stanna av sig själv. Lås skärmrotationen.</li>
+        <li>Tryck <b>Tara</b> med tom ring. Släpp luren direkt, den mäter själv när den stillnat.</li>
+        <li>Lägg kalibreringsvikten i ringen, tryck <b>Kalibrera</b>. Det behövs en gång per rulle.</li>
+        <li>Byt till det du vill väga, tryck <b>Väg</b>. Siffran överst visar också ett löpande värde.</li>
+      </ol>
+      <p class="note">Varför inte på fingret? Handen darrar mer än 0,01 g får luren att luta. Fingret duger för grova gram, rullen på bordet för hundradelar. En penna är för smal: rullens radie måste vara större än halva lurens tjocklek (med skal), annars välter den.</p>
+    </details>
+  </section>
+</main>
+
+<div class="start" id="start" role="region" aria-label="Start">
+  <h1>Gungvågen</h1>
+  <p>Luren gungar på ett batteri som en gungbräda. Lägger du något på skärmen lutar den en aning, och rörelsesensorn mäter lutningen. Med en kalibreringsvikt av papper blir lutningen gram.</p>
+  <p>Räkna med ungefär ±0,02 g på fin-rullen när bordet står still. Det är en leksaksvåg, inte en apoteksvåg.</p>
+  <button class="btn primary" id="bStart">Starta sensorn</button>
+  <button class="btn demo" id="bDemo">Prova i demoläge (ingen sensor)</button>
+  <p class="note" id="startMsg"></p>
+  <p class="away"><a href="../../apps/gungvagen/">TT Games</a><a href="index.html">English</a></p>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const STABLE_DEG = 0.08;       // std under 1,5 s som räknas som "stilla"
+  const SAMPLE_SEC = 3;          // hur länge en mätning snittar
+  const store = {
+    get(k){ try { return JSON.parse(localStorage.getItem('gungvag.'+k)); } catch { return null; } },
+    set(k,v){ try { localStorage.setItem('gungvag.'+k, JSON.stringify(v)); } catch {} }
+  };
+
+  const S = {
+    buf: [], busy: false, profile: 'fin', last: 0,
+    prof: { fin: { tare: null, k: store.get('k.fin') }, grov: { tare: null, k: store.get('k.grov') } },
+    frozen: null
+  };
+
+  // ---------- Sensor ----------
+  function onSample(v){
+    const t = performance.now();
+    S.buf.push({ t, v });
+    while (S.buf.length && S.buf[0].t < t - 15000) S.buf.shift();
+    S.last = t;
+  }
+  function onMotion(e){
+    const g = e.accelerationIncludingGravity;
+    if (!g || g.y == null) return;
+    // Lutning längs lurens långa axel, oberoende av tecknet på z
+    onSample(Math.atan2(g.y, Math.hypot(g.x, g.z)) * 180 / Math.PI);
+  }
+  function stats(fromT){
+    let n = 0, s = 0, s2 = 0;
+    for (let i = S.buf.length - 1; i >= 0 && S.buf[i].t >= fromT; i--){ const v = S.buf[i].v; n++; s += v; s2 += v*v; }
+    if (!n) return { n: 0, mean: NaN, std: NaN };
+    const mean = s / n;
+    return { n, mean, std: Math.sqrt(Math.max(0, s2/n - mean*mean)) };
+  }
+  const recent = sec => stats(performance.now() - sec*1000);
+  function rate(){
+    const b = S.buf; if (b.length < 10) return 0;
+    const a = b[Math.max(0, b.length - 60)], z = b[b.length - 1];
+    return (b.length - 1 - Math.max(0, b.length - 60)) / ((z.t - a.t) / 1000);
+  }
+
+  async function startSensor(){
+    $('startMsg').textContent = '';
+    try {
+      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function'){
+        const r = await DeviceMotionEvent.requestPermission();
+        if (r !== 'granted'){ $('startMsg').textContent = 'Rörelse nekades. Gå till Inställningar → Safari och tillåt Rörelse och orientering, ladda sedan om.'; return; }
+      }
+    } catch (err){ $('startMsg').textContent = 'Kunde inte fråga om sensorn: ' + err.message; return; }
+    window.addEventListener('devicemotion', onMotion);
+    setTimeout(() => {
+      if (!S.buf.length) $('startMsg').textContent = 'Ingen sensordata kommer. Sidan måste öppnas via https på en telefon. Prova demoläget här.';
+      else hideStart();
+    }, 1200);
+    wake();
+  }
+
+  // ---------- Demoläge: simulerad gungbräda ----------
+  function startDemo(){
+    const kTrue = { fin: 2.2, grov: 0.55 };   // grader per gram
+    let mass = 0, kick = 0, t0 = performance.now(), base = 0.73;
+    $('simBox').hidden = false;
+    $('simMass').addEventListener('input', e => {
+      mass = +e.target.value; kick = 0.6 + Math.random()*0.5; t0 = performance.now();
+      $('simVal').textContent = fmt(mass, 2) + ' g';
+    });
+    const noise = () => (Math.random() + Math.random() + Math.random() - 1.5) * 0.05;
+    setInterval(() => {
+      const t = (performance.now() - t0) / 1000;
+      const osc = kick * Math.exp(-t / 2.2) * Math.sin(2 * Math.PI * t / 1.45);
+      onSample(base + kTrue[S.profile] * mass + osc + noise());
+    }, 1000/60);
+    hideStart();
+  }
+
+  async function wake(){
+    try { S.lock = await navigator.wakeLock?.request('screen'); } catch {}
+    document.addEventListener('visibilitychange', async () => {
+      if (document.visibilityState === 'visible') try { S.lock = await navigator.wakeLock?.request('screen'); } catch {}
+    });
+  }
+  function hideStart(){ $('start').hidden = true; say('Tryck Tara med tom ring.'); }
+
+  // ---------- Mätning ----------
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  function say(t, warn){ $('msg').textContent = t; $('msg').classList.toggle('warn', !!warn); }
+
+  async function measure(what){
+    S.busy = true; S.frozen = null; lockButtons(true);
+    for (let i = 2; i > 0; i--){ say(`Släpp luren · ${what} om ${i} s`); await sleep(1000); }
+    const tw = performance.now();
+    for (;;){
+      const st = recent(1.5);
+      if (st.n > 20 && st.std < STABLE_DEG) break;
+      const waited = (performance.now() - tw) / 1000;
+      if (waited > 25){ say('Den slutar inte gunga. Stoppa den försiktigt med en fingertopp, släpp och försök igen.', true); S.busy = false; lockButtons(false); return null; }
+      say(`Väntar tills den slutat gunga… (${waited.toFixed(0)} s)`);
+      await sleep(150);
+    }
+    const ts = performance.now();
+    while (performance.now() - ts < SAMPLE_SEC * 1000){
+      say(`Mäter ${what}… ${Math.round((performance.now() - ts) / (SAMPLE_SEC * 10))} %`);
+      await sleep(100);
+    }
+    const st = stats(ts);
+    S.busy = false; lockButtons(false);
+    return st;
+  }
+  function lockButtons(b){ ['bTare','bCal','bWeigh'].forEach(id => $(id).disabled = b); }
+
+  // Medelvärdets osäkerhet: ca 5 oberoende sampel per sekund efter lågpass
+  const sem = st => st.std / Math.sqrt(Math.max(1, st.n / 12));
+
+  async function doTare(){
+    const st = await measure('nollan');
+    if (!st) return;
+    P().tare = st.mean;
+    if (Math.abs(st.mean) > 8) say(`Nollad, men luren lutar ${fmt(st.mean,1)}°. Flytta rullen närmare strecket.`, true);
+    else say(P().k ? 'Nollad. Lägg det du vill väga i ringen.' : 'Nollad. Lägg kalibreringsvikten i ringen och tryck Kalibrera.');
+  }
+
+  async function doCal(){
+    if (P().tare == null){ say('Tara först, med tom ring.', true); return; }
+    const m = calMass();
+    if (!(m > 0)){ say('Ange en kalibreringsvikt större än 0.', true); $('calBox').open = true; return; }
+    const st = await measure('kalibreringen');
+    if (!st) return;
+    const d = st.mean - P().tare;
+    if (Math.abs(d) < 4 * sem(st) + 0.02){ say('Nästan inget utslag. Ligger vikten i ringen? Använd en tyngre vikt eller fin-rullen.', true); return; }
+    P().k = d / m;
+    store.set('k.' + S.profile, P().k);
+    say(`Kalibrerad: ${fmt(Math.abs(P().k), 3)}° per gram. Ta bort vikten och väg.`);
+  }
+
+  async function doWeigh(){
+    if (P().tare == null || !P().k){ say('Tara och kalibrera först.', true); return; }
+    const st = await measure('vikten');
+    if (!st) return;
+    const g = (st.mean - P().tare) / P().k;
+    const u = Math.max(sem(st) / Math.abs(P().k), 0.002);
+    S.frozen = { g, u };
+    say(`Uppmätt: ${fmt(g, dec())} g ± ${fmt(u, dec())} g. Tryck Väg igen för att mäta om.`);
+  }
+
+  // ---------- Kalibreringsvikt ----------
+  const presets = { '10x10': [10, 10], '5x5': [5, 5], 'a4': [21, 29.7] };
+  function calMass(){
+    if ($('calPreset').value === 'grams') return +$('known').value;
+    return (+$('gsm').value) * (+$('w').value) * (+$('h').value) * Math.max(1, +$('count').value) / 10000;
+  }
+  function syncCal(){
+    const p = $('calPreset').value, isG = p === 'grams';
+    $('knownWrap').hidden = !isG;
+    ['gsm','count','w','h'].forEach(id => $(id).closest('label').hidden = isG);
+    $('calMass').textContent = '= ' + fmt(calMass(), 3) + ' g';
+  }
+  $('calPreset').addEventListener('change', () => {
+    const p = presets[$('calPreset').value];
+    if (p){ $('w').value = p[0]; $('h').value = p[1]; }
+    syncCal();
+  });
+  ['gsm','count','w','h','known'].forEach(id => $(id).addEventListener('input', syncCal));
+
+  // ---------- Profil ----------
+  const P = () => S.prof[S.profile];
+  const dec = () => S.profile === 'fin' ? 3 : 2;
+  function setProfile(p){
+    S.profile = p; S.frozen = null;
+    $('pFin').setAttribute('aria-pressed', p === 'fin');
+    $('pGrov').setAttribute('aria-pressed', p === 'grov');
+    $('simMass').max = p === 'fin' ? 1 : 10;
+    $('simMass').step = p === 'fin' ? 0.01 : 0.1;
+    if (p === 'fin'){ $('calPreset').value = '10x10'; $('w').value = 10; $('h').value = 10; }
+    else { $('calPreset').value = 'a4'; $('w').value = 21; $('h').value = 29.7; }
+    syncCal();
+    say(p === 'fin' ? 'Fin: AA-batteri under strecket. Tara med tom ring.' : 'Grov: burk eller flaska under strecket. Tara med tom ring.');
+  }
+  $('pFin').onclick = () => setProfile('fin');
+  $('pGrov').onclick = () => setProfile('grov');
+
+  // ---------- Display ----------
+  const nf = {};
+  function fmt(x, d){
+    if (!isFinite(x)) return '–';
+    return (nf[d] ||= new Intl.NumberFormat('sv-SE', { minimumFractionDigits: d, maximumFractionDigits: d })).format(x);
+  }
+  function render(){
+    requestAnimationFrame(render);
+    if (!S.buf.length) return;
+    const live = recent(SAMPLE_SEC), still = recent(1.5);
+    const stable = still.n > 20 && still.std < STABLE_DEG;
+    const stale = performance.now() - S.last > 1000;
+
+    $('tilt').textContent = 'lutning ' + fmt(live.mean, 3) + '°';
+    $('noise').textContent = 'brus ' + fmt(still.std, 3) + '°';
+    $('hz').textContent = Math.round(rate()) + ' Hz';
+    const chip = $('chip');
+    chip.textContent = stale ? 'ingen sensor' : S.busy ? 'mäter' : stable ? 'stilla' : 'gungar';
+    chip.className = 'chip ' + (stale ? 'warn' : stable ? 'ok' : 'warn');
+    const ref = P().tare ?? live.mean;
+    const off = Math.max(-1, Math.min(1, (live.mean - ref) / 3));
+    $('bubble').style.left = (50 + off * 48) + '%';
+
+    if (S.frozen){
+      $('grams').innerHTML = fmt(S.frozen.g, dec()) + '<small>g</small>';
+      $('pm').textContent = '± ' + fmt(S.frozen.u, dec()) + ' g · låst';
+    } else if (P().tare != null && P().k){
+      const g = (live.mean - P().tare) / P().k;
+      $('grams').innerHTML = fmt(g, dec()) + '<small>g</small>';
+      $('pm').textContent = stable ? '± ' + fmt(Math.max(sem(live) / Math.abs(P().k), 0.002), dec()) + ' g · löpande' : 'gungar, vänta…';
+    }
+  }
+
+  $('bStart').onclick = startSensor;
+  $('bDemo').onclick = startDemo;
+  $('bTare').onclick = doTare;
+  $('bCal').onclick = doCal;
+  $('bWeigh').onclick = () => { if (S.frozen && !S.busy) S.frozen = null; doWeigh(); };
+  syncCal();
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>

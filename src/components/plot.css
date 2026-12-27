@@ -1,0 +1,42 @@
+@layer components {
+  .plot { --top: calc(var(--header-h) + 3.1rem); position: relative; }
+  .plot-stage { position: sticky; z-index: 5; top: var(--top); height: min(56.25vw, 38svh); overflow: hidden; background: var(--bg-sunk); border-bottom: 1px solid var(--line); }
+  .plot-pictures { position: absolute; inset: 0; }
+  .plot-picture { position: absolute; inset: 0; overflow: hidden; clip-path: polygon(100% 0, 100% 0, 118% 100%, 118% 100%); transition: clip-path 0.95s var(--ease-in-out); }
+  .plot-picture[data-on] { clip-path: polygon(-18% 0, 100% 0, 118% 100%, 0 100%); }
+  .plot-picture img { width: 100%; height: 100%; object-fit: cover; scale: 1.1; translate: 3% 0; transition: scale 2.4s var(--ease-out), translate 2.4s var(--ease-out); }
+  .plot-picture[data-now] img { scale: 1.01; translate: 0 0; }
+  .plot-steps { position: absolute; z-index: 20; inset: auto 1.1rem 0.7rem; display: flex; gap: 5px; }
+  .plot-steps li { flex: 1; height: 3px; background: oklch(0.95 0.014 85 / 0.28); }
+  .plot-steps li::after { content: ""; display: block; height: 100%; background: var(--accent); scale: 0 1; transform-origin: 0 50%; transition: scale 0.8s var(--ease-out); }
+  .plot-steps li[data-on]::after { scale: 1 1; }
+
+  .plot-text { padding: 2.5rem var(--gutter) 3.5rem; }
+  .plot-text > h2 { max-width: 24ch; line-height: 1.08; }
+  .beat { padding-block: clamp(2.2rem, 9svh, 5rem); border-bottom: 1px solid var(--line); }
+  .beat:last-child { border: 0; }
+  .beat-mark { font-size: 0.9rem; color: var(--accent); }
+  .beat h3 { margin-top: 0.4rem; font-size: var(--step-3); }
+  .beat h3 + p { margin-top: 0.9rem; max-width: 56ch; font-size: var(--step-1); line-height: 1.6; color: oklch(0.88 0.016 82); }
+  .beat-say { display: grid; gap: 0.7rem; margin-top: 1.5rem; }
+  .beat-say p { width: fit-content; max-width: 34rem; padding: 0.7rem 1rem 0.8rem; background: var(--bg-raise); clip-path: polygon(0 0, 100% 0, calc(100% - 0.9rem) 100%, 0 100%); padding-right: 1.9rem; }
+  .beat-say p:nth-child(even) { margin-left: clamp(1rem, 6vw, 4rem); }
+  .beat-say span { display: block; font-size: 0.8rem; color: var(--dim); }
+  .beat-say q { quotes: none; font: 460 1.1rem/1.35 var(--font-display); }
+
+  @media (min-width: 64rem) {
+    .plot { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+    .plot-stage { height: calc(100svh - var(--top)); border-bottom: 0; clip-path: polygon(0 0, 100% 0, calc(100% - 4.5rem) 100%, 0 100%); }
+    .plot-steps { inset: auto 7rem 1.6rem var(--gutter); }
+    .plot-text { padding: 5rem var(--gutter) 6rem clamp(1.5rem, 3vw, 3.5rem); }
+    .beat { min-height: 74svh; display: flex; flex-direction: column; justify-content: center; border: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @media (min-width: 64rem) {
+      .beat > * { transition: opacity 0.6s, translate 0.8s var(--ease-out); }
+      .beat:not([data-now]) > * { opacity: 0.42; }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) { .plot-picture, .plot-picture img, .plot-steps li::after { transition: none; } }
+  [data-motion="paused"] :is(.plot-picture, .plot-picture img) { transition: none; }
+}

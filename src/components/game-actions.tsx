@@ -1,0 +1,143 @@
+"use client"
+
+import { PlayGate } from "@/components/access"
+import { entries } from "@/data/catalog"
+import { toggleLike, toggleWishlist, useFan, visit } from "@/lib/fan"
+import { useEffect, useState } from "react"
+
+const titleOf = (id: string) => entries.find((e) => e.id === id)?.title ?? id
+
+/**
+ * Wishlist and like, saved in this browser. Both feed your Tuffie the first time,
+ * and the line under the buttons says what happened.
+ */
+export function GameActions({ id }: { id: string }) {
+  const fan = useFan()
+  const [note, setNote] = useState("")
+  const title = titleOf(id)
+  const wished = fan.wishlist.includes(id)
+  const liked = fan.likes.includes(id)
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <button
+        type="button"
+        className={wished ? "btn btn-solid" : "btn"}
+        aria-pressed={wished}
+        onClick={() => {
+          toggleWishlist(id, title)
+          setNote(wished ? `${title} is off your wishlist.` : `${title} is on your wishlist. Your Tuffie felt that.`)
+        }}
+      >
+        <Gem on={wished} /> {wished ? "Wishlisted" : "Wishlist"}
+      </button>
+      <button
+        type="button"
+        className="btn"
+        aria-pressed={liked}
+        onClick={() => {
+          toggleLike(id, title)
+          setNote(liked ? "Like removed." : `You like ${title}.`)
+        }}
+      >
+        <span aria-hidden className={liked ? "text-[var(--blood)]" : ""}>
+          {liked ? "♥" : "♡"}
+        </span>{" "}
+        {liked ? "Liked" : "Like"}
+      </button>
+      <p className="w-full min-h-[1.5em] text-sm text-muted" aria-live="polite">
+        {note}
+      </p>
+    </div>
+  )
+}
+
+function Gem({ on }: { on: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className="inline-block size-2 rotate-45 border border-current transition-colors"
+      style={{ background: on ? "currentColor" : "transparent" }}
+    />
+  )
+}
+
+/** Counts a visit to these games (once a day each) toward the Tuffie. */
+export function VisitTracker({ ids }: { ids: string[] }) {
+  const key = ids.join(",")
+  useEffect(() => {
+    key.split(",").forEach((id) => visit(id, titleOf(id)))
+  }, [key])
+  return null
+}
+
+/** The calls to action in a game's hero: ask for the build if there is one, wishlist always. */
+export function HeroActions({ id, play, more = { href: "#features", label: "See it in action" } }: { id: string; play?: boolean; more?: { href: string; label: string } }) {
+  const fan = useFan()
+  const title = titleOf(id)
+  const wished = fan.wishlist.includes(id)
+  return (
+    <div className="mt-9 flex flex-wrap items-center gap-3">
+      {play ? <PlayGate id={id} /> : null}
+      <button type="button" className={play ? "btn bg-black/30" : "btn btn-solid"} aria-pressed={wished} onClick={() => toggleWishlist(id, title)}>
+        <Gem on={wished} /> {wished ? "Wishlisted" : "Wishlist"}
+      </button>
+      <a className="btn bg-black/30" href={more.href}>
+        {more.label} <span aria-hidden>↓</span>
+      </a>
+    </div>
+  )
+}
+
+/**
+ * A slim bar that rises from the bottom once the hero has scrolled away, so the next step
+ * (ask to play, wishlist) is always one tap from wherever the visitor is reading.
+ */
+export function StickyCta({ id, play }: { id: string; play?: boolean }) {
+  const fan = useFan()
+  const [past, setShown] = useState(false)
+  const [tools, setTools] = useState(false)
+  const shown = past && !tools
+  useEffect(() => {
+    const hero = document.querySelector("[data-hero]")
+    const foot = document.querySelector("footer")
+    if (!hero) return
+    let pastHero = false
+    let atFoot = false
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.target === hero) pastHero = !e.isIntersecting && e.boundingClientRect.top < 0
+        if (e.target === foot) atFoot = e.isIntersecting
+      }
+      setShown(pastHero && !atFoot)
+    })
+    io.observe(hero)
+    if (foot) io.observe(foot)
+    // Out of the way while somebody is building a skill tree or fitting a weapon.
+    const busy = new Set<Element>()
+    const quiet = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) busy[e.isIntersecting ? "add" : "delete"](e.target)
+        setTools(busy.size > 0)
+      },
+      { rootMargin: "-50% 0px -35% 0px" },
+    )
+    for (const el of document.querySelectorAll("#tree, #mods")) quiet.observe(el)
+    return () => {
+      io.disconnect()
+      quiet.disconnect()
+    }
+  }, [])
+  const title = titleOf(id)
+  const wished = fan.wishlist.includes(id)
+  return (
+    <div className="sticky-cta" data-shown={shown} inert={!shown}>
+      <p className="min-w-0 truncate font-[family-name:var(--font-display)] text-lg">{title}</p>
+      <div className="flex shrink-0 gap-2">
+        {play ? <PlayGate id={id} short className="btn btn-solid min-h-10 px-4 py-2" /> : null}
+        <button type="button" className={play ? "btn min-h-10 px-4 py-2" : "btn btn-solid min-h-10 px-4 py-2"} aria-pressed={wished} onClick={() => toggleWishlist(id, title)}>
+          <Gem on={wished} /> {wished ? "Wishlisted" : "Wishlist"}
+        </button>
+      </div>
+    </div>
+  )
+}
